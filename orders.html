@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Orders &amp; Track Order · RYTHAM</title>
+<meta name="description" content="Track your RYTHAM order — payment verification, dispatch and delivery status. Vellanapatti, Coimbatore.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Archivo:wght@700;800;900&display=swap">
+<style>
+:root{
+  --bg:#f7f5f2;--white:#ffffff;--ink:#0b0b0b;--mute:#6f6a63;--line:rgba(11,11,11,.1);
+  --accent:#ff5a1f;--ok:#1a8f4f;--err:#d93a2b;--tile:#efece7;--ease:cubic-bezier(.2,.8,.2,1);
+  --safeT:env(safe-area-inset-top,0px);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Inter",system-ui,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font:inherit;color:inherit}
+.lbl{font-family:"Archivo",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.02em;line-height:1}
+.hidden{display:none !important}
+.hdr{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-top:var(--safeT)}
+.hdr-in{max-width:1000px;margin:0 auto;padding:0 20px;height:64px;display:flex;align-items:center;gap:14px}
+.logo{display:inline-flex;align-items:center;gap:10px;font-family:"Archivo",sans-serif;font-weight:900;font-size:21px;letter-spacing:.08em}
+.logo span{font-size:15px;color:var(--mute);letter-spacing:0}
+.hdr nav{margin-left:auto;display:flex;align-items:center;gap:4px}
+.hdr nav > a{height:42px;display:inline-flex;align-items:center;padding:0 14px;border-radius:10px;font-size:13px;font-weight:700}
+.hdr nav > a:hover{background:#f3f1ee}
+.wrap{max-width:1000px;margin:0 auto;padding:26px 20px 70px}
+h1{font-family:"Archivo",sans-serif;font-weight:900;font-size:clamp(30px,5vw,46px);line-height:.95;text-transform:uppercase;letter-spacing:-.02em}
+.lead{color:var(--mute);font-size:13.5px;margin:8px 0 24px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:18px}
+h2{font-family:"Archivo",sans-serif;font-weight:900;font-size:16px;text-transform:uppercase;letter-spacing:.02em;margin-bottom:12px}
+
+/* guest lookup */
+.lookup{padding:20px;margin-bottom:22px}
+.lookup p{font-size:13px;color:var(--mute);margin:-4px 0 14px}
+.lk{display:grid;grid-template-columns:1.3fr 1fr auto;gap:10px}
+.lk input{height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-size:15px;outline:none;min-width:0}
+.lk input:focus{border-color:var(--ink);background:#fff}
+#lkId{text-transform:uppercase;letter-spacing:.04em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 22px;border-radius:12px;background:var(--ink);color:#fff;font-size:12px;white-space:nowrap}
+.btn.alt{background:var(--accent)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{height:38px;padding:0 14px;font-size:11px}
+.lkmsg{font-size:13px;margin-top:10px;min-height:0}
+.lkmsg.bad{color:var(--err)}
+
+/* my orders */
+.mine-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 12px}
+.signin{padding:26px 20px;text-align:center}
+.signin p{color:var(--mute);font-size:13.5px;margin:6px 0 16px;line-height:1.6}
+.list{display:grid;gap:14px}
+.ord{padding:20px}
+.ord-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.ord-top b{font-family:"Archivo",sans-serif;font-size:17px;letter-spacing:.04em}
+.ord-top small{display:block;color:var(--mute);font-size:12px;margin-top:4px}
+.badge{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;font-size:11.5px;font-weight:800;letter-spacing:.02em;background:#fff4dc;color:#8a5a00}
+.badge.s1{background:#e6efff;color:#2353b4}.badge.s2{background:#fff0e9;color:#c1440e}.badge.s3{background:#e3f5ea;color:var(--ok)}.badge.s4{background:#fde8e6;color:var(--err)}
+
+/* stepper */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);margin:22px 0 18px;position:relative}
+.step{position:relative;text-align:center;font-size:11.5px;font-weight:700;color:#a29c94;padding-top:34px;line-height:1.3}
+.step::before{content:"";position:absolute;top:13px;left:-50%;right:50%;height:3px;background:#e5e1db}
+.step:first-child::before{display:none}
+.step i{position:absolute;top:0;left:50%;transform:translateX(-50%);width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid #e0dbd4;display:grid;place-items:center;font-style:normal;font-size:12px;z-index:1;transition:background .4s,border-color .4s}
+.step.done{color:var(--ink)}
+.step.done i{background:var(--ink);border-color:var(--ink);color:#fff}
+.step.done::before,.step.cur::before{background:var(--ink)}
+.step.cur{color:var(--accent)}
+.step.cur i{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 0 6px rgba(255,90,31,.16);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(255,90,31,.06)}}
+.cancel{margin:18px 0;padding:12px 14px;border-radius:12px;background:#fde8e6;color:var(--err);font-size:13px;font-weight:600}
+.items{display:grid;gap:8px}
+.it{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;font-size:13px}
+.it .th{width:48px;height:58px;border-radius:10px;background:var(--tile);overflow:hidden;display:grid;place-items:center}
+.it .th img{width:100%;height:100%;object-fit:contain}
+.it .th span{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
+.it p{color:var(--mute);font-size:12px;margin-top:2px}
+.it b{font-weight:800}
+.ord-f{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);font-size:13px}
+.ord-f .tot{font-weight:900;font-size:16px}
+.ord-f .meta{color:var(--mute);font-size:12px;line-height:1.5}
+.empty{padding:40px 20px;text-align:center;color:var(--mute);font-size:14px;line-height:1.6}
+.sk{height:180px;border-radius:18px;background:linear-gradient(100deg,#efece7 30%,#f8f6f3 50%,#efece7 70%) 0 0/300% 100%;animation:skel 1.3s linear infinite}
+@keyframes skel{from{background-position:150% 0}to{background-position:-150% 0}}
+@media (max-width:640px){
+  .wrap{padding:20px 14px 60px}
+  .lk{grid-template-columns:1fr}
+  .hdr nav > a{display:none}
+  .step{font-size:10px}
+}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-in">
+    <a class="logo" href="collections.html" aria-label="Back to shop"><span>←</span>RYTHAM</a>
+    <nav><a href="collections.html">Shop</a><a href="index.html">Home</a><div data-account></div></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>My Orders &amp; Track Order</h1>
+  <p class="lead">Live status from the RYTHAM studio · Vellanapatti, Coimbatore</p>
+
+  <section class="card lookup" aria-labelledby="lkH">
+    <h2 id="lkH">Track an order</h2>
+    <p>Bought as a guest? Enter your Order ID and the mobile number used at checkout.</p>
+    <form class="lk" id="lkForm" novalidate>
+      <input id="lkId" placeholder="Order ID e.g. RYT-261113-AB12CD" aria-label="Order ID" autocomplete="off">
+      <input id="lkPhone" type="tel" inputmode="numeric" placeholder="10-digit mobile" aria-label="Mobile number" autocomplete="tel">
+      <button class="btn alt lbl" type="submit">Track ↗</button>
+    </form>
+    <div class="lkmsg" id="lkMsg" role="status"></div>
+    <div class="list" id="lkResult" style="margin-top:14px"></div>
+  </section>
+
+  <section aria-labelledby="mineH">
+    <div class="mine-h"><h2 id="mineH" style="margin:0">Your orders</h2><span id="mineN" style="font-size:12px;color:var(--mute)"></span></div>
+    <div id="mine"><div class="list"><div class="sk"></div><div class="sk"></div></div></div>
+  </section>
+</main>
+
+<script src="rytham-core.js"></script>
+<script type="module" src="rytham-cloud.js"></script>
+<script>
+(function () {
+'use strict';
+const R = window.RYTHAM;
+const { inr, esc } = R;
+const $ = s => document.querySelector(s);
+const STEPS = ['Pending Verification', 'Payment Confirmed', 'Dispatched', 'Delivered'];
+const CLS = { 'Pending Verification': 's0', 'Payment Confirmed': 's1', Dispatched: 's2', Delivered: 's3', Cancelled: 's4' };
+const phoneDigits = v => { let d = String(v || '').replace(/\D/g, ''); if (d.length === 12 && d.startsWith('91')) d = d.slice(2); if (d.length === 11 && d.startsWith('0')) d = d.slice(1); return d; };
+const fmtDate = t => { const d = window.RC ? RC.toDate(t) : null; return d && !isNaN(d) ? d.toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'Just now'; };
+
+/* works for a full order (signed-in) and a tracking doc (guest) */
+function orderHTML(o) {
+  const st = o.status || 'Pending Verification';
+  const idx = STEPS.indexOf(st), cancelled = st === 'Cancelled';
+  const mode = o.mode || (o.delivery && o.delivery.mode) || 'Home Delivery';
+  const pickup = mode === 'Store Pickup';
+  const labels = ['Pending Verification', 'Payment Confirmed', pickup ? 'Ready for Pickup' : 'Dispatched', pickup ? 'Collected' : 'Delivered'];
+  const steps = cancelled
+    ? '<div class="cancel">This order was cancelled. If you’ve already paid, the RYTHAM studio will refund you on WhatsApp.</div>'
+    : '<div class="steps" role="list">' + labels.map((l, i) =>
+        '<div class="step ' + (i < idx || (i === idx && idx === 3) ? 'done' : i === idx ? 'cur' : '') + '" role="listitem"' + (i === idx ? ' aria-current="step"' : '') + '><i>' + (i < idx || idx === 3 ? '✓' : i + 1) + '</i>' + esc(l) + '</div>').join('') + '</div>';
+  const items = (o.items || []).map(x =>
+    '<div class="it"><div class="th">' + (x.img ? '<img src="' + esc(R.cdn(x.img, 200)) + '" alt="" loading="lazy">' : '<span style="background:' + esc(x.hex || '#ddd') + '"></span>') + '</div>' +
+    '<div><b>' + esc(x.name) + '</b><p>' + esc(x.color) + ' · Size ' + esc(x.size) + ' · Qty ' + x.qty + '</p></div><div>' + inr((x.price || 0) * x.qty) + '</div></div>').join('');
+  const phone = o.phone || (o.customer && o.customer.phone) || '';
+  const help = 'https://wa.me/' + (window.RC ? RC.WA : '919600787345') + '?text=' + encodeURIComponent('Hi RYTHAM, I have a question about my order ' + o.orderId + '.');
+  return '<article class="card ord"><div class="ord-top"><div><b>' + esc(o.orderId) + '</b><small>Placed ' + esc(fmtDate(o.createdAt)) + ' · ' + esc(pickup ? 'Free Store Pickup, Vellanapatti' : 'Home Delivery') + '</small></div>' +
+    '<span class="badge ' + (CLS[st] || 's0') + '">' + esc(st) + '</span></div>' + steps +
+    '<div class="items">' + items + '</div>' +
+    '<div class="ord-f"><div class="meta">' + (o.utr ? 'UPI UTR ' + esc(o.utr) + '<br>' : '') + (phone ? 'Mobile ' + esc(phone) : '') + '</div>' +
+    '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="tot">' + inr(o.total) + '</span><a class="btn ghost sm lbl" href="' + help + '" target="_blank" rel="noopener">Need help? WhatsApp ↗</a></div></div></article>';
+}
+
+/* ---------- guest lookup (live) ---------- */
+let unLk = null;
+function track(id, phone) {
+  const m = $('#lkMsg');
+  id = String(id || '').trim().toUpperCase(); phone = phoneDigits(phone);
+  if (!/^RYT-[A-Z0-9-]{6,}$/.test(id)) { m.className = 'lkmsg bad'; m.textContent = 'Enter the Order ID from your receipt (starts with RYT-).'; $('#lkId').focus(); return; }
+  if (!/^[6-9]\d{9}$/.test(phone)) { m.className = 'lkmsg bad'; m.textContent = 'Enter the 10-digit mobile number used at checkout.'; $('#lkPhone').focus(); return; }
+  m.className = 'lkmsg'; m.textContent = 'Looking up your order…';
+  R.onCloud(RC => {
+    if (unLk) unLk();
+    unLk = RC.fs.onSnapshot(RC.fs.doc(RC.db, 'tracking', id + '_' + phone), s => {
+      if (!s.exists()) { m.className = 'lkmsg bad'; m.textContent = 'No order found for that Order ID and mobile number.'; $('#lkResult').innerHTML = ''; return; }
+      m.textContent = ''; $('#lkResult').innerHTML = orderHTML(s.data());
+    }, err => { console.warn(err); m.className = 'lkmsg bad'; m.textContent = 'Couldn’t reach the store right now. Please try again.'; });
+  });
+  history.replaceState(null, '', location.pathname + '?id=' + encodeURIComponent(id) + '&phone=' + phone);
+}
+$('#lkForm').addEventListener('submit', e => { e.preventDefault(); track($('#lkId').value, $('#lkPhone').value); });
+$('#lkPhone').addEventListener('input', e => { e.target.value = e.target.value.replace(/[^\d+ ]/g, ''); });
+const qp = new URLSearchParams(location.search);
+const last = R.store.get('rytham_last_order', null);
+if (qp.get('id')) { $('#lkId').value = qp.get('id'); $('#lkPhone').value = qp.get('phone') || (last && last.orderId === qp.get('id') ? last.phone : ''); }
+else if (last && last.orderId) { $('#lkId').value = last.orderId; $('#lkPhone').value = last.phone || ''; }
+if (qp.get('id') && $('#lkPhone').value) track($('#lkId').value, $('#lkPhone').value);
+
+/* ---------- signed-in orders (live) ---------- */
+let unMine = null;
+R.onCloud(RC => RC.onUser(user => {
+  if (unMine) { unMine(); unMine = null; }
+  const box = $('#mine');
+  if (!user) {
+    $('#mineN').textContent = '';
+    box.innerHTML = '<div class="card signin"><h2>Sign in to see all your orders</h2><p>Orders placed while signed in appear here automatically with live status.</p><button class="btn lbl" type="button" data-rc-open="in">Sign In / Create Account</button></div>';
+    return;
+  }
+  box.innerHTML = '<div class="list"><div class="sk"></div></div>';
+  unMine = RC.watchMyOrders(user.uid, list => {
+    $('#mineN').textContent = list.length ? list.length + ' order' + (list.length > 1 ? 's' : '') : '';
+    box.innerHTML = list.length
+      ? '<div class="list">' + list.map(orderHTML).join('') + '</div>'
+      : '<div class="card empty">No orders on this account yet.<br><a class="btn lbl" href="collections.html" style="margin-top:14px">Start Shopping →</a></div>';
+  }, err => { console.warn(err); box.innerHTML = '<div class="card empty">Couldn’t load your orders right now. Please refresh.</div>'; });
+}));
+})();
+</script>
+</body>
+</html>

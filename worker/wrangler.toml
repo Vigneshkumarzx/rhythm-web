@@ -1,0 +1,7 @@
+name = "rytham-tryon-proxy"
+main = "tryon-worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+# Matches firebaseConfig.apiKey in rytham-cloud.js (used only to verify your Firebase admin ID token)
+FIREBASE_WEB_API_KEY = "AIzaSyAv57XoFLASK4nxVSSNO7p02jq58KJ8JCw"

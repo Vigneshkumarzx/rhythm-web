@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shop RYTHAM — Men's, Women's &amp; Kids Fashion | Coimbatore</title>
+<meta name="description" content="Shop RYTHAM streetwear — oversized tees, linen overshirts, fleece and heavyweight hoodies. Studio in Vellanapatti, Coimbatore.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Archivo:wght@700;800;900&display=swap">
+<style>
+:root{
+  --bg:#f7f5f2;--white:#ffffff;--ink:#0b0b0b;--mute:#6f6a63;--line:rgba(11,11,11,.09);
+  --accent:#ff5a1f;--ok:#1a8f4f;--tile:#efece7;--ease:cubic-bezier(.2,.8,.2,1);
+  --safeT:env(safe-area-inset-top,0px);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:"Inter",system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;min-height:100vh}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select{font:inherit;color:inherit}
+.lbl{font-family:"Archivo",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.02em;line-height:1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- promo strip ---------- */
+.promo{background:var(--ink);color:#fff;text-align:center;font-size:12px;font-weight:600;letter-spacing:.02em;padding:calc(8px + var(--safeT)) 12px 8px}
+.promo b{color:var(--accent)}
+
+/* ---------- sticky header ---------- */
+.hdr{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.hdr-in{max-width:1320px;margin:0 auto;padding:0 24px}
+.row1{display:flex;align-items:center;gap:18px;height:66px}
+.logo{display:inline-flex;align-items:center;gap:10px;font-family:"Archivo",sans-serif;font-weight:900;font-size:22px;letter-spacing:.08em;flex:none}
+.logo span{font-size:16px;color:var(--mute);letter-spacing:0;transition:transform .3s var(--ease)}
+.logo:hover span{transform:translateX(-3px)}
+.search{flex:1;max-width:520px;margin:0 auto;position:relative}
+.search input{width:100%;height:42px;border-radius:10px;border:1px solid transparent;background:#f3f1ee;padding:0 16px 0 40px;font-size:14px;outline:none;transition:border-color .2s,background .2s}
+.search input:focus{background:#fff;border-color:var(--ink)}
+.search svg{position:absolute;left:13px;top:50%;width:17px;height:17px;transform:translateY(-50%);color:var(--mute)}
+.icons{display:flex;align-items:center;gap:6px;flex:none}
+.ibtn{position:relative;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 14px;border-radius:10px;font-size:13px;font-weight:700;transition:background .2s}
+.ibtn:hover{background:#f3f1ee}
+.ibtn svg{width:20px;height:20px}
+.ibtn .n{min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--accent);color:#fff;font-size:10px;font-weight:800;display:inline-grid;place-items:center}
+.ibtn .n.zero{background:#d9d5cf}
+.row2{display:flex;align-items:center;justify-content:space-between;gap:12px;height:50px}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{position:relative;height:50px;padding:0 16px;font-size:13px;font-weight:700;color:var(--mute);white-space:nowrap;transition:color .2s}
+.tabs button::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--accent);transform:scaleX(0);transition:transform .3s var(--ease)}
+.tabs button.on{color:var(--ink)}
+.tabs button.on::after{transform:scaleX(1)}
+.tabs button small{font-size:11px;font-weight:600;color:var(--mute);margin-left:4px}
+.sort{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);flex:none}
+.sort select{height:34px;border-radius:8px;border:1px solid var(--line);background:#fff;padding:0 10px;font-size:13px;font-weight:600;color:var(--ink);outline:none}
+
+/* ---------- page ---------- */
+main{max-width:1320px;margin:0 auto;padding:22px 24px 70px}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px}
+.head h1{font-family:"Archivo",sans-serif;font-weight:900;font-size:clamp(24px,3vw,34px);text-transform:uppercase;letter-spacing:-.01em;line-height:1}
+.head p{font-size:13px;color:var(--mute);margin-top:6px}
+.tryon{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--ink);font-size:12px;transition:background .25s,color .25s}
+.tryon:hover{background:var(--ink);color:#fff}
+
+/* ---------- grid ---------- */
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 16px}
+.pc{display:block;position:relative;border-radius:12px;background:var(--white);overflow:hidden;transition:box-shadow .3s ease,transform .3s var(--ease)}
+.pc:hover{box-shadow:0 14px 36px rgba(30,24,18,.12);transform:translateY(-2px)}
+.pimg{position:relative;aspect-ratio:3/4;background:var(--tile);overflow:hidden}
+.pimg img{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .45s ease,transform .7s var(--ease)}
+.pimg img.ready{opacity:1}
+.pimg .g{object-fit:contain;padding:12%}
+.pimg .m,.pimg .m.ready{object-fit:contain;object-position:bottom center;padding-top:4%;opacity:0}
+/* hover swap → model wearing photo */
+.pc.has-model:hover .pimg .m.ready,.pc.has-model:focus-visible .pimg .m.ready{opacity:1}
+.pc.has-model:hover .pimg .g.ready,.pc.has-model:focus-visible .pimg .g.ready{opacity:0}
+.pc:hover .pimg img{transform:scale(1.03)}
+/* touch screens can't hover → lead with the model wearing photo when there is one */
+@media (hover:none){
+  .pc.has-model .pimg .m.ready{opacity:1}
+  .pc.has-model .pimg .g.ready{opacity:0}
+}
+.pimg::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);background-size:220% 100%;animation:shimmer 1.4s linear infinite;pointer-events:none}
+.pc.loaded .pimg::after{display:none}
+@keyframes shimmer{from{background-position:120% 0}to{background-position:-120% 0}}
+.badge{position:absolute;left:10px;top:10px;z-index:2;padding:5px 8px;border-radius:6px;background:rgba(255,255,255,.92);font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.wl{position:absolute;right:10px;top:10px;z-index:2;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.08);transition:transform .25s var(--ease)}
+.wl:hover{transform:scale(1.1)}
+.wl svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:1.8;transition:fill .2s,stroke .2s}
+.wl.on svg{fill:var(--accent);stroke:var(--accent)}
+.view{position:absolute;left:10px;bottom:10px;z-index:2;padding:5px 9px;border-radius:999px;background:rgba(11,11,11,.78);color:#fff;font-size:10px;font-weight:700;letter-spacing:.04em;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s var(--ease)}
+.pc.has-model:hover .view{opacity:1;transform:none}
+.sold{position:absolute;inset:auto 0 0;z-index:2;padding:8px;text-align:center;background:rgba(255,255,255,.9);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#d93a2b}
+.pinfo{padding:12px 12px 14px}
+.brand{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--mute);text-transform:uppercase}
+.pinfo h3{font-size:14px;font-weight:600;line-height:1.35;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.price{display:flex;align-items:baseline;gap:8px;margin-top:8px;flex-wrap:wrap}
+.price b{font-size:16px;font-weight:800}
+.price s{font-size:12.5px;color:var(--mute)}
+.price em{font-style:normal;font-size:12px;font-weight:800;color:var(--ok)}
+.dots{display:flex;gap:6px;margin-top:10px;align-items:center}
+.dots button{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.16);position:relative;transition:transform .2s var(--ease)}
+.dots button:hover{transform:scale(1.15)}
+.dots button.on::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid var(--ink)}
+.dots button.none{opacity:.45}
+.dots small{font-size:11px;color:var(--mute);margin-left:2px}
+
+/* ---------- kids coming soon / empty ---------- */
+.soon{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:20px;border-radius:18px;overflow:hidden;background:var(--ink);color:#fff;min-height:340px}
+.soon .txt{padding:44px 40px}
+.soon .k{font-size:11px;font-weight:700;letter-spacing:.3em;color:rgba(255,255,255,.55)}
+.soon h2{font-family:"Archivo",sans-serif;font-weight:900;font-size:clamp(34px,5vw,58px);line-height:.92;text-transform:uppercase;letter-spacing:-.02em;margin:16px 0 14px}
+.soon h2 em{font-style:normal;color:var(--accent)}
+.soon p{color:rgba(255,255,255,.72);font-size:15px;line-height:1.6;max-width:420px;margin-bottom:24px}
+.soon a{display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 26px;border-radius:12px;background:var(--accent);color:#fff;font-size:13px;transition:transform .25s var(--ease),background .25s}
+.soon a:hover{transform:translateY(-2px);background:#ff6c35}
+.soon .art{height:100%;min-height:340px;background:radial-gradient(circle at 60% 40%,rgba(255,90,31,.55),transparent 55%),radial-gradient(circle at 30% 80%,rgba(255,255,255,.12),transparent 50%);display:grid;place-items:center;font-family:"Archivo",sans-serif;font-weight:900;font-size:clamp(70px,12vw,150px);color:rgba(255,255,255,.08);letter-spacing:-.04em}
+.empty{padding:70px 20px;text-align:center;color:var(--mute);font-size:15px;line-height:1.6;background:#fff;border-radius:16px}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+
+/* ---------- footer ---------- */
+.foot{border-top:1px solid var(--line);padding:28px 24px calc(28px + env(safe-area-inset-bottom,0px));text-align:center;font-size:12px;color:var(--mute);line-height:1.8}
+.foot a{color:var(--ink);font-weight:700}
+
+/* ---------- responsive ---------- */
+@media (max-width:1100px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:820px){
+  .hdr-in{padding:0 12px}
+  .row1{height:58px;gap:8px}
+  .logo{font-size:19px}
+  .search{order:3;flex-basis:100%;max-width:none;margin:0 0 10px}
+  .row1{flex-wrap:wrap;height:auto;padding-top:8px}
+  .icons{margin-left:auto}
+  .ibtn{padding:0 10px}
+  .ibtn .t{display:none}
+  .row2{height:44px}
+  .tabs button{height:44px;padding:0 10px}
+  .tabs button small{display:none}
+  .sort span{display:none}
+  .sort select{width:104px;padding:0 6px;font-size:12px}
+  .tabs{flex:1;min-width:0}
+  main{padding:16px 12px 60px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
+  .pinfo{padding:10px 10px 12px}
+  .pinfo h3{font-size:13px}
+  .price b{font-size:15px}
+  .wl{width:32px;height:32px}
+  .badge{font-size:9px;padding:4px 6px}
+  .soon{grid-template-columns:1fr}
+  .soon .txt{padding:32px 22px}
+  .soon .art{min-height:160px}
+  .head .tryon{display:none}
+}
+/* ---------- skeleton loaders (first load before Firestore answers) ---------- */
+.sk{pointer-events:none}
+.sk .pimg,.sk-l{background:linear-gradient(100deg,#efece7 30%,#f8f6f3 50%,#efece7 70%) 0 0/300% 100%;animation:skel 1.3s linear infinite}
+.sk-l{display:block;height:12px;border-radius:6px;margin-top:10px}
+.sk-l.w60{width:60%}.sk-l.w40{width:40%}.sk-l.w80{width:80%}
+@keyframes skel{from{background-position:150% 0}to{background-position:-150% 0}}
+.loaderr{padding:60px 20px;text-align:center;color:var(--mute);font-size:14px;line-height:1.6}
+.loaderr b{display:block;color:var(--ink);font-size:16px;margin-bottom:6px}
+.loaderr button{margin-top:14px;height:42px;padding:0 20px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms !important;animation:none !important}}
+</style>
+</head>
+<body>
+
+<div class="promo">Free store pickup at Vellanapatti, Coimbatore · Use <b>RYTHAM10</b> for 10% off</div>
+
+<header class="hdr">
+  <div class="hdr-in">
+    <div class="row1">
+      <a class="logo" href="index.html" aria-label="RYTHAM home"><span>←</span>RYTHAM</a>
+      <label class="search">
+        <span class="sr">Search products</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search tees, hoodies, colours…" autocomplete="off">
+      </label>
+      <div class="icons">
+        <div data-account></div>
+        <button class="ibtn" type="button" data-open="wish" aria-label="Open wishlist">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+          <span class="t">Wishlist</span><span class="n" data-count="wish">0</span>
+        </button>
+        <button class="ibtn" type="button" data-open="bag" aria-label="Open bag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+          <span class="t">Bag</span><span class="n" data-count="bag">0</span>
+        </button>
+      </div>
+    </div>
+    <div class="row2">
+      <nav class="tabs" aria-label="Categories">
+        <button type="button" data-cat="all" class="on">All<small id="cAll"></small></button>
+        <button type="button" data-cat="mens">Men's<small id="cMens"></small></button>
+        <button type="button" data-cat="womens">Women's<small id="cWomens"></small></button>
+        <button type="button" data-cat="kids">Kids<small id="cKids"></small></button>
+      </nav>
+      <label class="sort"><span>Sort by</span>
+        <select id="sort" aria-label="Sort products">
+          <option value="pop">Popular</option>
+          <option value="new">New arrivals</option>
+          <option value="lo">Price: Low to High</option>
+          <option value="hi">Price: High to Low</option>
+          <option value="off">Discount</option>
+        </select>
+      </label>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="head">
+    <div><h1 id="title">All Products</h1><p id="sub">RYTHAM Studio · Vellanapatti, Coimbatore</p></div>
+    <a class="tryon lbl" href="tryon.html">3D Virtual Try-On ↗</a>
+  </div>
+  <section id="view" aria-live="polite"></section>
+</main>
+
+<footer class="foot">
+  © 2026 RYTHAM Clothing · Vellanapatti, Coimbatore · <a href="https://wa.me/919600787345" target="_blank" rel="noopener">WhatsApp +91 96007 87345 ↗</a>
+</footer>
+
+<script src="rytham-core.js"></script>
+<script src="rytham-shop.js"></script>
+<script type="module" src="rytham-cloud.js"></script>
+<script>
+(function () {
+'use strict';
+const R = window.RYTHAM, S = R.shop;
+const { inr, esc } = R;
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const TITLES = { all: 'All Products', mens: "Men's Collection", womens: "Women's Collection", kids: 'Kids' };
+
+let P = R.loadCatalog();
+const params = new URLSearchParams(location.search);
+const state = {
+  cat: ['all', 'mens', 'womens', 'kids'].includes(params.get('cat')) ? params.get('cat') : 'all',
+  q: params.get('q') || '',
+  sort: 'pop',
+  color: {},           /* per-card selected colour index */
+};
+$('#q').value = state.q;
+
+const heart = '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
+const firstInStock = p => { const i = p.colors.findIndex(c => c[2] > 0); return i < 0 ? 0 : i; };
+const totalStock = p => p.colors.reduce((s, c) => s + c[2], 0);
+
+function filtered() {
+  const q = state.q.trim().toLowerCase();
+  let list = P.filter(p => state.cat === 'all' || p.cat === state.cat);
+  if (q) list = list.filter(p => (p.name + ' ' + p.fabric + ' ' + (R.CAT_LABEL[p.cat] || '') + ' ' + p.colors.map(c => c[0]).join(' ')).toLowerCase().includes(q));
+  const idx = new Map(P.map((p, i) => [p.id, i]));
+  if (state.sort === 'lo') list.sort((a, b) => a.price - b.price);
+  else if (state.sort === 'hi') list.sort((a, b) => b.price - a.price);
+  else if (state.sort === 'off') list.sort((a, b) => R.discountPct(b) - R.discountPct(a));
+  else if (state.sort === 'new') list.sort((a, b) => idx.get(a.id) - idx.get(b.id));          /* admin adds new items to the top */
+  else list.sort((a, b) => (totalStock(b) > 0) - (totalStock(a) > 0) || idx.get(a.id) - idx.get(b.id));
+  return list;
+}
+
+function counts() {
+  const n = c => P.filter(p => c === 'all' || p.cat === c).length;
+  $('#cAll').textContent = '(' + n('all') + ')';
+  $('#cMens').textContent = '(' + n('mens') + ')';
+  $('#cWomens').textContent = '(' + n('womens') + ')';
+  $('#cKids').textContent = n('kids') ? '(' + n('kids') + ')' : '';
+}
+
+function cardHTML(p) {
+  const ci = state.color[p.id] != null ? state.color[p.id] : firstInStock(p);
+  const off = R.discountPct(p), fit = R.fitOf(p), sold = totalStock(p) <= 0;
+  return '<a class="pc" href="' + S.link(p) + '" data-id="' + esc(p.id) + '">' +
+    '<div class="pimg"><img class="g" alt="' + esc(p.name) + '" decoding="async"><img class="m" alt="' + esc(p.name) + ' worn by model" decoding="async">' +
+      (fit ? '<span class="badge">' + esc(fit) + '</span>' : '') +
+      '<button type="button" class="wl' + (S.isFav(p.id) ? ' on' : '') + '" data-fav aria-label="Add ' + esc(p.name) + ' to wishlist" aria-pressed="' + S.isFav(p.id) + '">' + heart + '</button>' +
+      '<span class="view">Model view</span>' +
+      (sold ? '<span class="sold">Sold out</span>' : '') +
+    '</div>' +
+    '<div class="pinfo"><div class="brand">RYTHAM</div><h3>' + esc(p.name) + '</h3>' +
+      '<div class="price"><b>' + inr(p.price) + '</b>' + (off ? '<s>' + inr(p.mrp) + '</s><em>' + off + '% OFF</em>' : '') + '</div>' +
+      '<div class="dots">' + p.colors.slice(0, 5).map((c, i) =>
+        '<button type="button" data-ci="' + i + '" class="' + (i === ci ? 'on ' : '') + (c[2] <= 0 ? 'none' : '') + '" style="background:' + c[1] + '" title="' + esc(c[0]) + (c[2] <= 0 ? ' (sold out)' : '') + '" aria-label="' + esc(c[0]) + '"></button>').join('') +
+        (p.colors.length > 5 ? '<small>+' + (p.colors.length - 5) + '</small>' : '') + '</div>' +
+    '</div></a>';
+}
+
+/* images load when the card scrolls into view */
+function loadCard(card) {
+  const p = P.find(x => x.id === card.dataset.id); if (!p) return;
+  const ci = state.color[p.id] != null ? state.color[p.id] : firstInStock(p);
+  const g = card.querySelector('.g'), m = card.querySelector('.m');
+  const want = p.id + '|' + ci; card.dataset.want = want;
+  R.garmentUrl(p, ci).then(u => {
+    if (card.dataset.want !== want) return;
+    g.onload = () => { g.classList.add('ready'); card.classList.add('loaded'); };
+    g.src = u;
+  }).catch(() => card.classList.add('loaded'));
+  R.modelUrl(p, ci).then(u => {
+    if (!u || card.dataset.want !== want) return;
+    m.onload = () => m.classList.add('ready');
+    m.src = u;
+    card.classList.add('has-model');
+  }).catch(() => {});
+}
+const io = 'IntersectionObserver' in window
+  ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); loadCard(e.target); } }), { rootMargin: '300px' })
+  : null;
+
+function render() {
+  counts();
+  $$('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.cat === state.cat));
+  $('#title').textContent = state.q ? 'Results for “' + state.q + '”' : TITLES[state.cat];
+  const view = $('#view');
+  const list = filtered();
+  if (state.cat === 'kids' && !P.some(p => p.cat === 'kids')) {
+    $('#sub').textContent = 'New little drops are on the way';
+    view.innerHTML = '<div class="soon"><div class="txt"><div class="k">RYTHAM STUDIO · VELLANAPATTI</div>' +
+      '<h2>RYTHAM KIDS —<br><em>Coming Soon</em></h2>' +
+      '<p>Our Kids collection is being finished in the studio. Get a WhatsApp ping the moment it drops.</p>' +
+      '<a class="lbl" href="https://wa.me/919600787345?text=Hi%20RYTHAM%2C%20notify%20me%20when%20the%20Kids%20collection%20launches!" target="_blank" rel="noopener">Notify Me on WhatsApp ↗</a></div>' +
+      '<div class="art" aria-hidden="true">KIDS</div></div>';
+    return;
+  }
+  $('#sub').textContent = list.length + ' product' + (list.length === 1 ? '' : 's') + ' · RYTHAM Studio · Vellanapatti, Coimbatore';
+  if (!list.length) {
+    view.innerHTML = '<div class="empty"><b>No products found</b>Try another search or browse <a href="#" data-reset style="color:var(--accent);font-weight:700">all products</a>.</div>';
+    return;
+  }
+  view.innerHTML = '<div class="grid">' + list.map(cardHTML).join('') + '</div>';
+  $$('.pc').forEach(c => (io ? io.observe(c) : loadCard(c)));
+}
+function syncURL() {
+  const u = new URLSearchParams();
+  if (state.cat !== 'all') u.set('cat', state.cat);
+  if (state.q) u.set('q', state.q);
+  history.replaceState(null, '', location.pathname + (u.toString() ? '?' + u : ''));
+}
+
+/* ---------- events ---------- */
+$('.tabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-cat]'); if (!b || b.dataset.cat === state.cat) return;
+  state.cat = b.dataset.cat; syncURL(); render();
+  b.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+});
+let qT = 0;
+$('#q').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(() => { state.q = $('#q').value.trim(); syncURL(); render(); }, 160); });
+$('#sort').addEventListener('change', () => { state.sort = $('#sort').value; render(); });
+$('#view').addEventListener('click', e => {
+  if (e.target.closest('[data-reset]')) { e.preventDefault(); state.q = ''; state.cat = 'all'; $('#q').value = ''; syncURL(); render(); return; }
+  const card = e.target.closest('.pc'); if (!card) return;
+  const fav = e.target.closest('[data-fav]');
+  if (fav) {
+    e.preventDefault(); e.stopPropagation();
+    const on = S.toggleFav(card.dataset.id);
+    fav.classList.toggle('on', on); fav.setAttribute('aria-pressed', String(on));
+    S.toast(on ? '♥ Added to wishlist' : 'Removed from wishlist');
+    return;
+  }
+  const dot = e.target.closest('[data-ci]');
+  if (dot) {
+    e.preventDefault(); e.stopPropagation();
+    state.color[card.dataset.id] = +dot.dataset.ci;
+    card.querySelectorAll('.dots button').forEach(b => b.classList.toggle('on', b === dot));
+    card.classList.remove('has-model');
+    card.querySelectorAll('.pimg img').forEach(i => i.classList.remove('ready'));
+    loadCard(card);
+  }
+});
+/* keep the product's chosen colour when opening the product page */
+$('#view').addEventListener('click', e => {
+  const card = e.target.closest('.pc'); if (!card || e.defaultPrevented) return;
+  const ci = state.color[card.dataset.id];
+  if (ci != null) card.href = card.href.split('&')[0] + '&c=' + ci;
+}, true);
+document.addEventListener('rytham:change', () => {
+  $$('.pc').forEach(c => { const b = c.querySelector('[data-fav]'); const on = S.isFav(c.dataset.id); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+});
+addEventListener('storage', e => { if (e.key === R.KEY.catalog && booted) { sig = sigNow(); P = R.loadCatalog(); render(); } });
+
+/* ---------- live catalog (Firestore → rytham-cloud.js → cache) ---------- */
+function skeleton() {
+  $('#sub').textContent = 'Loading the latest drop…';
+  $('#view').innerHTML = '<div class="grid">' + Array.from({ length: 8 }, () =>
+    '<div class="pc sk" aria-hidden="true"><div class="pimg"></div><div class="pinfo"><span class="sk-l w40"></span><span class="sk-l w80"></span><span class="sk-l w60"></span></div></div>').join('') + '</div>';
+}
+let booted = false, sig = '';
+const sigNow = () => JSON.stringify((R.store.get(R.KEY.catalog, null) || {}).products || null);
+function boot() {
+  booted = true; sig = sigNow();
+  P = R.loadCatalog();
+  render();
+  R.warm(P.filter(p => p.cat !== 'kids'), P[0] && P[0].id);
+}
+document.addEventListener('rytham:catalog', () => {
+  if (!booted || sigNow() === sig) return;
+  sig = sigNow(); P = R.loadCatalog(); render();
+});
+if (R.catalogCached()) boot();
+else {
+  skeleton();
+  R.whenCatalog(boot, () => {
+    $('#sub').textContent = 'RYTHAM Studio · Vellanapatti, Coimbatore';
+    $('#view').innerHTML = '<div class="loaderr"><b>Couldn’t reach the RYTHAM store</b>Check your internet connection and try again.<br><button type="button" onclick="location.reload()">Retry</button></div>';
+  });
+}
+})();
+</script>
+</body>
+</html>

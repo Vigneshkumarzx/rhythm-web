@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Checkout · RYTHAM</title>
+<meta name="description" content="RYTHAM secure checkout — pay with GPay / any UPI app and track your order. Vellanapatti, Coimbatore.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Archivo:wght@700;800;900&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
+<style>
+:root{
+  --bg:#f7f5f2;--white:#ffffff;--ink:#0b0b0b;--mute:#6f6a63;--line:rgba(11,11,11,.1);
+  --accent:#ff5a1f;--ok:#1a8f4f;--err:#d93a2b;--tile:#efece7;--ease:cubic-bezier(.2,.8,.2,1);
+  --safeT:env(safe-area-inset-top,0px);--safeB:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Inter",system-ui,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+.lbl{font-family:"Archivo",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.02em;line-height:1}
+.hidden{display:none !important}
+
+/* header */
+.hdr{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-top:var(--safeT)}
+.hdr-in{max-width:1160px;margin:0 auto;padding:0 20px;height:64px;display:flex;align-items:center;gap:14px}
+.logo{display:inline-flex;align-items:center;gap:10px;font-family:"Archivo",sans-serif;font-weight:900;font-size:21px;letter-spacing:.08em}
+.logo span{font-size:15px;color:var(--mute);letter-spacing:0}
+.secure{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ok);margin-left:auto}
+.secure svg{width:15px;height:15px}
+
+.wrap{max-width:1160px;margin:0 auto;padding:24px 20px 70px}
+h1{font-family:"Archivo",sans-serif;font-weight:900;font-size:clamp(30px,5vw,48px);line-height:.95;text-transform:uppercase;letter-spacing:-.02em}
+.lead{color:var(--mute);font-size:13.5px;margin:8px 0 22px}
+.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:20px;align-items:start}
+.card{background:var(--white);border:1px solid var(--line);border-radius:18px}
+.panel{padding:22px}
+.sec+.sec{margin-top:24px;padding-top:22px;border-top:1px solid var(--line)}
+.sec h2{font-family:"Archivo",sans-serif;font-weight:900;font-size:15px;text-transform:uppercase;letter-spacing:.02em;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.sec h2 i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:11px;font-family:"Inter";font-weight:800}
+.acct{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:var(--bg);font-size:13px;margin-bottom:14px}
+.acct button,.acct a{font-weight:700;color:var(--accent);text-decoration:underline}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.field input,.field textarea{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:15px;outline:none;transition:border-color .2s,background .2s}
+.field textarea{min-height:84px;resize:vertical}
+.field input:focus,.field textarea:focus{border-color:var(--ink);background:#fff}
+.field.bad input,.field.bad textarea{border-color:var(--err);background:#fff}
+.err{font-size:11.5px;color:var(--err);display:none}
+.field.bad .err{display:block}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{position:relative;display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--white);cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt .dot{flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(11,11,11,.35);margin-top:1px;display:grid;place-items:center}
+.opt .dot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);transform:scale(0);transition:transform .25s var(--ease)}
+.opt strong{display:block;font-size:13.5px}
+.opt small{display:block;font-size:12px;color:var(--mute);margin-top:3px;line-height:1.4}
+.opt:has(input:checked){border-color:var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.06)}
+.opt:has(input:checked) .dot{border-color:var(--accent)}
+.opt:has(input:checked) .dot::after{transform:scale(1)}
+.opt:has(input:focus-visible){box-shadow:0 0 0 3px rgba(255,90,31,.35)}
+.addr{margin-top:14px}
+.pickup{margin-top:14px;padding:14px;border-radius:14px;background:rgba(255,90,31,.08);font-size:13px;line-height:1.55}
+.save{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-top:4px}
+.save input{width:17px;height:17px;accent-color:var(--accent)}
+
+/* UPI pay box */
+.pay{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:center;padding:18px;border-radius:16px;background:var(--bg);border:1px solid var(--line)}
+.qr{position:relative;width:200px;height:200px;border-radius:14px;background:#fff;display:grid;place-items:center;padding:10px;border:1px solid var(--line)}
+.qr img{width:100%;height:100%;image-rendering:pixelated;display:block}
+.qr .ql{font-size:12px;color:var(--mute);text-align:center;padding:10px}
+.amt{font-family:"Archivo",sans-serif;font-weight:900;font-size:34px;letter-spacing:-.01em}
+.amt small{display:block;font-family:"Inter";font-weight:700;font-size:11px;letter-spacing:.12em;color:var(--mute);text-transform:uppercase;margin-bottom:4px}
+.vpa{font-size:13px;margin-top:8px;line-height:1.6}
+.vpa b{font-weight:800}
+#vpa{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.copy{margin-left:6px;font-size:11px;font-weight:700;color:var(--accent);text-decoration:underline}
+.gpay{display:none;margin-top:14px;height:52px;border-radius:12px;background:var(--ink);color:#fff;align-items:center;justify-content:center;gap:10px;font-size:13px}
+.apps{font-size:11.5px;color:var(--mute);margin-top:10px;line-height:1.5}
+.steps{list-style:none;counter-reset:s;margin:16px 0 14px;display:grid;gap:8px}
+.steps li{counter-increment:s;display:flex;gap:10px;font-size:13px;line-height:1.45}
+.steps li::before{content:counter(s);flex:none;width:20px;height:20px;border-radius:50%;background:rgba(255,90,31,.14);color:var(--accent);font-weight:800;font-size:11px;display:grid;place-items:center}
+#utr{font-family:ui-monospace,Menlo,monospace;letter-spacing:.14em;font-size:17px}
+.utrhint{font-size:11.5px;color:var(--mute);line-height:1.5}
+
+/* summary */
+.items{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.it{display:grid;grid-template-columns:62px 1fr auto;gap:12px;align-items:center;padding:8px;border-radius:14px;background:var(--bg)}
+.it.bad{outline:1.5px solid var(--err)}
+.thumb{width:62px;height:74px;border-radius:10px;background:var(--tile);display:grid;place-items:center;overflow:hidden}
+.gv{position:relative;width:56px;height:56px;isolation:isolate}
+.gv i{position:absolute;inset:0;display:block}
+.gs{background-repeat:no-repeat;background-size:320% 212.5%}
+.gv img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;opacity:0}
+.gv img.on{opacity:1}
+.it h3{font-size:13px;font-weight:700;line-height:1.25}
+.it p{font-size:11.5px;color:var(--mute);margin-top:3px}
+.it .warn{color:var(--err);font-weight:700}
+.qty{display:flex;align-items:center;gap:6px;margin-top:7px}
+.qty button{width:26px;height:26px;border-radius:8px;border:1px solid rgba(11,11,11,.14);background:#fff;font-weight:800;font-size:13px}
+.qty span{min-width:18px;text-align:center;font-weight:700;font-size:12px}
+.pr{font-weight:800;font-size:13.5px;text-align:right}
+.rm{display:block;margin:6px 0 0 auto;font-size:11px;color:var(--mute);text-decoration:underline}
+.promo{display:flex;gap:8px;margin-bottom:6px}
+.promo input{flex:1;min-width:0;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:13.5px;text-transform:uppercase;outline:none}
+.promo input:focus{border-color:var(--ink);background:#fff}
+.promo button{height:44px;padding:0 18px;border-radius:12px;background:var(--ink);color:#fff;font-size:12px}
+.pmsg{font-size:12px;min-height:18px;margin-bottom:8px}
+.pmsg.ok{color:var(--ok)}.pmsg.bad{color:var(--err)}
+.bl{display:flex;justify-content:space-between;font-size:13.5px;padding:5px 0}
+.bl span:first-child{color:var(--mute)}
+.bl.disc span:last-child{color:var(--ok);font-weight:700}
+.bl.tot{font-size:18px;font-weight:900;padding-top:12px;margin-top:6px;border-top:1px dashed rgba(11,11,11,.18)}
+.bl.tot span:first-child{color:var(--ink)}
+.tax{font-size:11px;color:var(--mute);margin-top:2px}
+.oid{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--bg);display:flex;justify-content:space-between;align-items:center;font-size:12px;gap:10px}
+.oid b{font-family:"Archivo",sans-serif;font-size:14px;letter-spacing:.04em}
+.place{margin-top:14px;width:100%;height:56px;border-radius:12px;background:var(--accent);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 10px 30px rgba(255,90,31,.3);transition:transform .3s var(--ease),background .2s}
+.place:hover{transform:translateY(-2px)}
+.place:disabled{background:rgba(11,11,11,.25);box-shadow:none;cursor:wait;transform:none}
+.formerr{margin-top:10px;font-size:12.5px;color:var(--err);line-height:1.45;min-height:0}
+.fine{font-size:11.5px;color:var(--mute);line-height:1.5;margin-top:12px;text-align:center}
+.sticky{position:sticky;top:84px}
+
+/* states */
+.empty,.done{padding:46px 26px;text-align:center;max-width:640px;margin:20px auto}
+.empty p,.done p{color:var(--mute);margin:10px 0 20px;line-height:1.6}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 24px;border-radius:12px;background:var(--ink);color:#fff;font-size:12px}
+.btn.alt{background:var(--accent)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.tick{width:68px;height:68px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:30px;margin:0 auto 18px}
+.done h2{font-family:"Archivo",sans-serif;font-weight:900;font-size:28px;text-transform:uppercase}
+.done .oid{max-width:380px;margin:16px auto}
+.done .pill{display:inline-block;margin-top:6px;padding:6px 12px;border-radius:999px;background:#fff4dc;color:#8a5a00;font-size:12px;font-weight:700}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.loading{padding:80px 20px;text-align:center;color:var(--mute)}
+
+@media (max-width:900px){
+  .grid{grid-template-columns:1fr}
+  .sticky{position:static}
+}
+@media (max-width:600px){
+  .wrap{padding:18px 14px 60px}
+  .panel{padding:18px}
+  .row,.opts{grid-template-columns:1fr}
+  .pay{grid-template-columns:1fr;justify-items:center;text-align:center}
+  .qr{width:220px;height:220px}
+  .secure span{display:none}
+}
+@media (hover:none) and (pointer:coarse){.gpay{display:flex}}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-in">
+    <a class="logo" href="collections.html" aria-label="Back to shop"><span>←</span>RYTHAM</a>
+    <span class="secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Secure UPI checkout</span></span>
+    <div data-account></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="loading" id="loadView">Loading your bag…</div>
+
+  <section class="card empty hidden" id="emptyView">
+    <h1>Your bag is empty</h1>
+    <p>Pick something from the Men's, Women's &amp; Kids drops first.</p>
+    <a class="btn lbl" href="collections.html">Shop Collections →</a>
+  </section>
+
+  <section class="card done hidden" id="doneView">
+    <div class="tick">✓</div>
+    <h2>Order placed!</h2>
+    <span class="pill">Pending Verification</span>
+    <p>We’ve received your order and UPI reference. The RYTHAM studio will verify your payment and confirm on WhatsApp. Please tap <b>Send</b> on the WhatsApp receipt so we have it instantly.</p>
+    <div class="oid"><span>Order ID</span><b id="doneId">—</b></div>
+    <div class="acts">
+      <a class="btn alt lbl" id="doneWa" href="https://wa.me/919600787345" target="_blank" rel="noopener">Send Receipt on WhatsApp ↗</a>
+      <a class="btn lbl" id="doneTrack" href="orders.html">Track Order</a>
+      <a class="btn ghost lbl" href="collections.html">Continue Shopping</a>
+    </div>
+  </section>
+
+  <div id="checkout" class="hidden">
+    <h1>Checkout</h1>
+    <p class="lead">RYTHAM · Men's, Women's &amp; Kids Fashion · Vellanapatti, Coimbatore</p>
+    <div class="grid">
+      <form class="card panel" id="form" novalidate>
+        <div class="sec">
+          <h2><i>1</i>Your details</h2>
+          <div class="acct" id="acctBox"></div>
+          <div class="row">
+            <div class="field" id="fName"><label for="cname">Full name</label><input id="cname" autocomplete="name" placeholder="Full name"><span class="err">Please enter your name.</span></div>
+            <div class="field" id="fPhone"><label for="cphone">Mobile (WhatsApp)</label><input id="cphone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="98765 43210"><span class="err">Enter a valid 10-digit Indian mobile number.</span></div>
+          </div>
+          <div class="field" id="fEmail"><label for="cemail">Email (optional)</label><input id="cemail" type="email" autocomplete="email" placeholder="you@example.com"><span class="err">Enter a valid email or leave it empty.</span></div>
+        </div>
+
+        <div class="sec">
+          <h2><i>2</i>Delivery</h2>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="mode" value="Home Delivery" checked><span class="dot"></span><span><strong>Home Delivery</strong><small>Free · 2–4 days in Coimbatore &amp; Tamil Nadu, 4–7 days rest of India</small></span></label>
+            <label class="opt"><input type="radio" name="mode" value="Store Pickup"><span class="dot"></span><span><strong>Free Store Pickup</strong><small>RYTHAM Studio, Vellanapatti, Coimbatore</small></span></label>
+          </div>
+          <div class="addr" id="addrWrap">
+            <div class="field" id="fAddr"><label for="caddr">Delivery address</label><textarea id="caddr" autocomplete="street-address" placeholder="House / street, area, city"></textarea><span class="err">Please enter your full delivery address.</span></div>
+            <div class="field" id="fPin" style="max-width:220px"><label for="cpin">PIN code</label><input id="cpin" inputmode="numeric" maxlength="6" autocomplete="postal-code" placeholder="641xxx"><span class="err">Enter a valid 6-digit PIN code.</span></div>
+          </div>
+          <div class="pickup hidden" id="pickupNote">📍 <b>RYTHAM Studio</b>, Vellanapatti, Coimbatore · We’ll WhatsApp you when your order is packed and ready to collect.</div>
+          <label class="save hidden" id="saveRow"><input type="checkbox" id="saveAddr" checked> Save name, phone &amp; address to my account</label>
+        </div>
+
+        <div class="sec">
+          <h2><i>3</i>Pay with GPay / UPI</h2>
+          <div class="pay">
+            <div class="qr" id="qr"><div class="ql">Generating QR…</div></div>
+            <div>
+              <div class="amt"><small>Amount to pay</small><span id="payAmt">₹0</span></div>
+              <div class="vpa">UPI ID: <b id="vpa">9600787345@okbizaxis</b><button type="button" class="copy" id="copyVpa">Copy</button><br>Payee: <b>RYTHAM STUDIO</b> · Note: <b id="payNote">—</b></div>
+              <a class="gpay lbl" id="gpay" href="#">Pay on GPay / UPI App ↗</a>
+              <p class="apps">Scan with Google Pay, PhonePe, Paytm, BHIM or any UPI app. The exact amount and order ID are pre-filled.</p>
+            </div>
+          </div>
+          <ol class="steps">
+            <li>Scan the QR (or tap Pay on GPay on your phone) and pay the exact amount.</li>
+            <li>Open the payment receipt and copy the 12-digit UPI Transaction ID / UTR.</li>
+            <li>Paste it below and tap <b>Place Order</b>.</li>
+          </ol>
+          <div class="field" id="fUtr" style="margin-bottom:6px"><label for="utr">12-digit UPI UTR / Transaction ID</label><input id="utr" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="e.g. 412345678901"><span class="err">Enter the 12-digit UTR number from your UPI receipt.</span></div>
+          <p class="utrhint">GPay: tap the payment → “UPI transaction ID”. PhonePe: “UTR”. Paytm: “UPI Ref No.”</p>
+        </div>
+      </form>
+
+      <aside class="card panel sticky" aria-label="Order summary">
+        <div class="sec">
+          <h2>Order summary</h2>
+          <div class="items" id="items"></div>
+          <div class="promo"><input id="promo" placeholder="Promo code" aria-label="Promo code" autocomplete="off"><button type="button" class="lbl" id="applyPromo">Apply</button></div>
+          <div class="pmsg" id="pmsg" role="status"></div>
+          <div class="bl"><span>Items (<span id="nItems">0</span>)</span><span id="subT">₹0</span></div>
+          <div class="bl disc hidden" id="discRow"><span>Promo RYTHAM10 (10% off)</span><span id="discT">−₹0</span></div>
+          <div class="bl"><span id="delL">Home delivery</span><span>Free</span></div>
+          <div class="bl tot"><span>Total</span><span id="totT">₹0</span></div>
+          <div class="tax">Inclusive of all taxes</div>
+          <div class="oid"><span>Order ID</span><b id="oid">—</b></div>
+          <button type="button" class="place lbl" id="place">Place Order</button>
+          <div class="formerr" id="formErr" role="alert"></div>
+          <p class="fine">Your order is saved instantly and the receipt opens in WhatsApp (+91 96007 87345). Payment is verified by the RYTHAM studio against your UTR.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<script src="rytham-core.js"></script>
+<script type="module" src="rytham-cloud.js"></script>
+<script>
+(function () {
+'use strict';
+const R = window.RYTHAM;
+const $ = s => document.querySelector(s);
+const { inr, esc, store } = R;
+const PROMOS = { RYTHAM10: 0.10 };
+document.querySelectorAll('.gs').forEach(e => { e.style.backgroundImage = 'url("' + R.GARM_URL + '")'; });
+
+let catalog = [];
+let cart = R.cart().filter(x => x && x.id && x.qty > 0);
+let promo = store.get(R.KEY.promo, null);
+if (promo && !PROMOS[promo]) promo = null;
+let orderId = '';
+let placing = false;
+
+const byId = id => catalog.find(p => p.id === id);
+const colorOf = x => { const p = byId(x.id); return p ? p.colors.find(c => c[0] === x.color) || null : null; };
+const stockOf = x => { const c = colorOf(x); return c ? c[2] : 0; };
+const priceOf = x => { const p = byId(x.id); return p ? p.price : x.price; };
+const mode = () => document.querySelector('input[name="mode"]:checked').value;
+const pickup = () => mode() === 'Store Pickup';
+function phoneDigits(v) {
+  let d = String(v || '').replace(/\D/g, '');
+  if (d.length === 12 && d.startsWith('91')) d = d.slice(2);
+  if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
+  return d;
+}
+function totals() {
+  const sub = cart.reduce((s, x) => s + priceOf(x) * x.qty, 0);
+  const disc = promo ? Math.round(sub * PROMOS[promo]) : 0;
+  return { sub, disc, total: sub - disc, n: cart.reduce((s, x) => s + x.qty, 0) };
+}
+function show(view) {
+  ['#loadView', '#emptyView', '#doneView', '#checkout'].forEach(id => $(id).classList.toggle('hidden', id !== view));
+}
+function msg(t, cls) { const m = $('#pmsg'); m.textContent = t; m.className = 'pmsg ' + (cls || ''); }
+
+/* ---------- render ---------- */
+function render() {
+  if (!cart.length) { show('#emptyView'); return; }
+  show('#checkout');
+  $('#items').innerHTML = cart.map((x, i) => {
+    const p = byId(x.id), left = stockOf(x);
+    const warn = !p ? 'No longer available' : left <= 0 ? 'Sold out' : x.qty > left ? 'Only ' + left + ' left' : '';
+    return '<div class="it' + (warn ? ' bad' : '') + '" data-i="' + i + '"><div class="thumb">' + R.garmentHTML() + '</div>' +
+      '<div><h3>' + esc(p ? p.name : x.name) + '</h3><p>' + esc(x.color) + ' · Size ' + esc(x.size) + ' · ' + inr(priceOf(x)) +
+      (warn ? ' · <span class="warn">' + warn + '</span>' : '') + '</p>' +
+      '<div class="qty"><button type="button" data-q="-1" aria-label="Decrease quantity">−</button><span>' + x.qty + '</span><button type="button" data-q="1" aria-label="Increase quantity">+</button></div></div>' +
+      '<div><div class="pr">' + inr(priceOf(x) * x.qty) + '</div><button type="button" class="rm" data-rm>Remove</button></div></div>';
+  }).join('');
+  document.querySelectorAll('#items .it').forEach((row, i) => {
+    const gs = row.querySelector('.gs'); if (gs) gs.style.backgroundImage = 'url("' + R.GARM_URL + '")';
+    R.paintGarment(row.querySelector('.gv'), byId(cart[i].id), cart[i].hex);
+  });
+  const t = totals();
+  $('#nItems').textContent = t.n;
+  $('#subT').textContent = inr(t.sub);
+  $('#discRow').classList.toggle('hidden', !promo);
+  $('#discT').textContent = '−' + inr(t.disc);
+  $('#delL').textContent = pickup() ? 'Store pickup' : 'Home delivery';
+  $('#totT').textContent = inr(t.total);
+  $('#oid').textContent = orderId || '—';
+  renderPay(t.total);
+}
+let lastQR = '';
+function renderPay(total) {
+  $('#payAmt').textContent = inr(total);
+  $('#payNote').textContent = orderId;
+  if (!window.RC || !orderId) return;
+  const link = RC.upiLink(total, orderId);
+  $('#gpay').href = link;
+  if (link === lastQR) return;
+  const box = $('#qr');
+  if (typeof window.qrcode !== 'function') { box.innerHTML = '<div class="ql">QR loading…</div>'; setTimeout(() => renderPay(totals().total), 400); return; }
+  lastQR = link;
+  const q = window.qrcode(0, 'M'); q.addData(link); q.make();
+  box.innerHTML = '<img alt="UPI QR code to pay ' + esc(inr(total)) + ' to RYTHAM STUDIO" src="' + q.createDataURL(8, 0) + '">';
+}
+
+/* ---------- cart edits ---------- */
+$('#items').addEventListener('click', e => {
+  const row = e.target.closest('.it'); if (!row) return;
+  const i = +row.dataset.i, x = cart[i];
+  const q = e.target.closest('[data-q]');
+  if (q) {
+    const nq = x.qty + Number(q.dataset.q), max = stockOf(x);
+    if (nq > max) { msg(max ? 'Only ' + max + ' in stock for ' + x.color : x.color + ' is out of stock', 'bad'); return; }
+    if (nq <= 0) cart.splice(i, 1); else x.qty = nq;
+  } else if (e.target.closest('[data-rm]')) cart.splice(i, 1);
+  else return;
+  R.setCart(cart);
+  render();
+});
+
+/* ---------- promo ---------- */
+function applyPromo() {
+  const code = $('#promo').value.trim().toUpperCase();
+  if (!code) { promo = null; store.set(R.KEY.promo, null); msg(''); render(); return; }
+  if (PROMOS[code]) { promo = code; store.set(R.KEY.promo, code); msg('✓ ' + code + ' applied — 10% off your order', 'ok'); }
+  else { promo = null; store.set(R.KEY.promo, null); msg('That code isn’t valid. Try RYTHAM10.', 'bad'); }
+  render();
+}
+$('#applyPromo').addEventListener('click', applyPromo);
+$('#promo').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyPromo(); } });
+if (promo) { $('#promo').value = promo; msg('✓ ' + promo + ' applied — 10% off your order', 'ok'); }
+
+/* ---------- delivery ---------- */
+document.querySelectorAll('input[name="mode"]').forEach(r => r.addEventListener('change', () => {
+  $('#addrWrap').classList.toggle('hidden', pickup());
+  $('#pickupNote').classList.toggle('hidden', !pickup());
+  render();
+}));
+$('#copyVpa').addEventListener('click', () => {
+  const v = $('#vpa').textContent;
+  (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => { $('#copyVpa').textContent = 'Copied'; }, () => { $('#copyVpa').textContent = 'Select & copy'; });
+  setTimeout(() => { $('#copyVpa').textContent = 'Copy'; }, 1800);
+});
+$('#utr').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 12); });
+$('#cpin').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); });
+['#cname', '#cphone', '#cemail', '#caddr', '#cpin', '#utr'].forEach(id => $(id).addEventListener('input', e => e.target.closest('.field').classList.remove('bad')));
+
+/* ---------- account + autofill ---------- */
+function renderAcct() {
+  const box = $('#acctBox');
+  if (!window.RC || !RC.ready) { box.innerHTML = 'Checking your account…'; return; }
+  const u = RC.user;
+  $('#saveRow').classList.toggle('hidden', !u);
+  if (!u) { box.innerHTML = '<span>Checking out as a guest</span><button type="button" data-rc-open="in">Sign in for faster checkout</button>'; return; }
+  box.innerHTML = '<span>Signed in as <b>' + esc(u.email || u.displayName || '') + '</b></span><a href="orders.html">My Orders</a>';
+  const pr = RC.profile || {};
+  const fill = (id, v) => { if (v && !$(id).value.trim()) $(id).value = v; };
+  fill('#cname', pr.name || u.displayName);
+  fill('#cphone', pr.phone);
+  fill('#cemail', pr.email || u.email);
+  fill('#caddr', pr.savedAddress);
+  fill('#cpin', pr.savedPincode);
+}
+document.addEventListener('rc:user', renderAcct);
+
+/* ---------- validation ---------- */
+function validate() {
+  let ok = true, first = null;
+  const set = (id, bad, input) => { $(id).classList.toggle('bad', bad); if (bad) { ok = false; first = first || input; } };
+  set('#fName', $('#cname').value.trim().length < 2, $('#cname'));
+  set('#fPhone', !/^[6-9]\d{9}$/.test(phoneDigits($('#cphone').value)), $('#cphone'));
+  const em = $('#cemail').value.trim();
+  set('#fEmail', !!em && !/^\S+@\S+\.\S+$/.test(em), $('#cemail'));
+  if (!pickup()) {
+    set('#fAddr', $('#caddr').value.trim().length < 10, $('#caddr'));
+    set('#fPin', !/^[1-9]\d{5}$/.test($('#cpin').value.trim()), $('#cpin'));
+  } else { $('#fAddr').classList.remove('bad'); $('#fPin').classList.remove('bad'); }
+  set('#fUtr', !/^\d{12}$/.test($('#utr').value.trim()), $('#utr'));
+  if (first) { first.focus(); first.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  return ok;
+}
+
+/* ---------- place order: Firestore transaction → WhatsApp receipt ---------- */
+function receipt(o) {
+  const L = [
+    'Hi RYTHAM! I’ve placed an order ✅', '',
+    'Order ID: ' + o.orderId,
+    'Name: ' + o.customer.name,
+    'Phone: +91 ' + o.customer.phone,
+    'Delivery: ' + (o.delivery.mode === 'Store Pickup' ? 'Free Store Pickup — Vellanapatti, Coimbatore' : 'Home Delivery'),
+  ];
+  if (o.delivery.mode !== 'Store Pickup') L.push('Address: ' + o.delivery.address.replace(/\s*\n\s*/g, ', ') + ' — ' + o.delivery.pincode);
+  L.push('', 'Items:');
+  o.items.forEach((x, i) => L.push((i + 1) + '. ' + x.name + ' — ' + x.color + ' / ' + x.size + ' × ' + x.qty + ' = ' + inr(x.price * x.qty)));
+  L.push('', 'Subtotal: ' + inr(o.subtotal));
+  if (o.discount) L.push('Promo ' + o.promo + ': −' + inr(o.discount));
+  L.push('Delivery: Free', 'Total paid: ' + inr(o.total), 'Paid via UPI · UTR: ' + o.utr, '', 'Track my order: ' + RC.trackingUrl(o.orderId, o.customer.phone));
+  return 'https://wa.me/' + RC.WA + '?text=' + encodeURIComponent(L.join('\n'));
+}
+function formErr(t) { $('#formErr').textContent = t || ''; }
+$('#place').addEventListener('click', async () => {
+  if (placing || !cart.length) return;
+  formErr('');
+  if (!window.RC) { formErr('Still connecting to the RYTHAM store — please try again in a moment.'); return; }
+  const bad = cart.find(x => !byId(x.id) || x.qty > stockOf(x));
+  if (bad) { formErr('Please fix the highlighted item in your bag before placing the order.'); return; }
+  if (!validate()) return;
+  placing = true;
+  const btn = $('#place'); btn.disabled = true; btn.textContent = 'Placing order…';
+  /* open the WhatsApp tab inside the click so mobile browsers don't block it */
+  let win = null;
+  try { win = window.open('', '_blank'); if (win) win.document.write('<p style="font:16px system-ui;padding:24px">Placing your RYTHAM order…</p>'); } catch (e) { win = null; }
+  const t = totals();
+  const input = {
+    orderId,
+    customer: { name: $('#cname').value.trim(), phone: phoneDigits($('#cphone').value), email: $('#cemail').value.trim() },
+    delivery: { mode: mode(), address: pickup() ? '' : $('#caddr').value.trim(), pincode: pickup() ? '' : $('#cpin').value.trim() },
+    items: cart.map(x => ({ id: x.id, color: x.color, size: x.size, qty: x.qty })),
+    promo, utr: $('#utr').value.trim(), expectedTotal: t.total,
+  };
+  try {
+    const order = await RC.placeOrder(input);
+    if (RC.user && $('#saveAddr').checked) {
+      RC.saveProfile({ name: input.customer.name, phone: input.customer.phone, savedAddress: input.delivery.address || (RC.profile && RC.profile.savedAddress) || '', savedPincode: input.delivery.pincode || (RC.profile && RC.profile.savedPincode) || '' }).catch(() => {});
+    }
+    const wa = receipt(order);
+    store.set('rytham_last_order', { orderId: order.orderId, phone: order.customer.phone });
+    R.setCart([]); cart = [];
+    store.set(R.KEY.promo, null);
+    try { sessionStorage.removeItem('rytham_oid'); } catch (e) {}
+    $('#doneId').textContent = order.orderId;
+    $('#doneWa').href = wa;
+    $('#doneTrack').href = 'orders.html?id=' + encodeURIComponent(order.orderId) + '&phone=' + order.customer.phone;
+    show('#doneView');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (win && !win.closed) { try { win.opener = null; } catch (e) {} win.location.href = wa; }
+    else location.href = wa;
+  } catch (e) {
+    if (win && !win.closed) win.close();
+    console.error(e);
+    if (e && e.code === 'stock') {
+      const it = e.info, x = cart.find(c => c.id === it.id && c.color === it.color && c.size === it.size);
+      formErr(e.message + ' Your bag has been updated.');
+      if (x) { if (it.left <= 0) cart = cart.filter(c => c !== x); else x.qty = Math.min(x.qty, it.left); R.setCart(cart); }
+      render();
+    } else if (e && e.code === 'price') { formErr(e.message); render(); }
+    else if (e && e.code === 'gone') { formErr(e.message + ' Please remove it from your bag.'); render(); }
+    else if (e && e.code === 'permission-denied') formErr('The order could not be saved (permission denied). Please WhatsApp us on +91 96007 87345 with your UTR.');
+    else if (e && e.code === 'unavailable') formErr('You seem to be offline. Check your connection and tap Place Order again.');
+    else formErr('Something went wrong placing your order. Please try again, or WhatsApp us on +91 96007 87345.');
+  } finally {
+    placing = false; btn.disabled = false; btn.textContent = 'Place Order';
+  }
+});
+
+/* ---------- boot ---------- */
+function newId() {
+  const saved = (() => { try { return sessionStorage.getItem('rytham_oid'); } catch (e) { return null; } })();
+  orderId = saved || window.RC.newOrderId();
+  try { sessionStorage.setItem('rytham_oid', orderId); } catch (e) {}
+}
+let loaded = false;
+function boot() {
+  loaded = true;
+  catalog = R.loadCatalog();
+  if (!cart.length) { show('#emptyView'); return; }
+  render();
+}
+R.onCloud(() => { newId(); renderAcct(); if (loaded && cart.length) render(); });
+document.addEventListener('rytham:catalog', () => { if (!loaded) return; catalog = R.loadCatalog(); if (cart.length && !placing && $('#doneView').classList.contains('hidden')) render(); });
+addEventListener('storage', e => { if (e.key === R.KEY.cart && !placing && loaded) { cart = R.cart(); render(); } });
+if (!cart.length) show('#emptyView');
+else if (R.catalogCached()) boot();
+else R.whenCatalog(boot, () => { $('#loadView').textContent = 'Couldn’t reach the RYTHAM store. Check your connection and refresh.'; });
+renderAcct();
+})();
+</script>
+</body>
+</html>

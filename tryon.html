@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RYTHAM — 3D Virtual Try-On</title>
+<meta name="description" content="Try on RYTHAM Men's & Women's collections in a spatial 3D fitting room. Vellanapatti, Coimbatore.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Archivo:wght@700;800;900&display=swap">
+<style>
+:root{
+  --model:url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261104_080717_e02cb856-b812-4c9b-9b86-8a741c7f65eb.png&w=2688&q=85");
+  --garm:url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261104_080719_f5a4cca2-cf42-4957-ab3b-ddec34d2b71a.png&w=2048&q=85");
+  --roomimg:url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261104_080623_c94c85a3-23d5-4a0c-afff-41be1b5b8191.png&w=2400&q=85");
+  --ink:#0b0b0b;
+  --mute:#5f5b55;
+  --accent:#ff5a1f;
+  --ok:#1f9d57;
+  --low:#e08a00;
+  --out:#d93a2b;
+  --glass:rgba(255,255,255,.22);
+  --glass-hi:rgba(255,255,255,.62);
+  --stroke:rgba(255,255,255,.55);
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --MH:min(86vh,880px);
+  /* buy card sits above the iPhone home indicator; --buyH is measured live by JS */
+  --safeT:env(safe-area-inset-top,0px);
+  --buyB:calc(16px + env(safe-area-inset-bottom,0px));
+  --MW:min(calc(var(--MH) * .68),94vw);   /* generous stage box for studio cutouts & AI-fitted models */
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  font-family:"Inter",system-ui,sans-serif;color:var(--ink);background:#d9d4cc;overflow:hidden;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font:inherit}
+.glass{
+  background:var(--glass);border:1px solid var(--stroke);
+  -webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);
+  box-shadow:0 18px 50px rgba(30,24,18,.16),inset 0 1px 0 rgba(255,255,255,.6);
+}
+.lbl{font-family:"Archivo",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.02em;line-height:1}
+.roll{display:inline-block;will-change:transform}
+
+/* ---------- room ---------- */
+.room{
+  position:fixed;inset:0;z-index:0;background:var(--roomimg) center/cover no-repeat;
+  filter:blur(2.5px) saturate(1.05);transform:scale(1.08);transition:transform 1.2s var(--ease);
+}
+.room::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,rgba(255,255,255,0) 40%,rgba(40,32,24,.18) 100%)}
+.ghost{
+  position:fixed;left:50%;top:38%;z-index:1;pointer-events:none;white-space:nowrap;
+  font-family:"Archivo",sans-serif;font-weight:900;font-size:min(27vw,420px);line-height:.8;letter-spacing:-.04em;
+  color:rgba(255,255,255,.32);-webkit-text-stroke:1px #fff;transform:translate(-50%,-50%);
+}
+
+/* ---------- model ---------- */
+.mbox{
+  position:fixed;left:50%;bottom:0;z-index:2;height:var(--MH);width:min(calc(var(--MH) * .75),94vw);
+  transform:translateX(-50%);pointer-events:none;transition:opacity .5s ease;
+}
+.mfig{position:absolute;inset:0;filter:drop-shadow(0 34px 38px rgba(30,22,14,.28)) drop-shadow(0 6px 10px rgba(30,22,14,.18))}
+.mfig > div{display:none}
+.mfig.av-mens .mframe,.mfig.av-womens .wfig,.mfig.av-kids .kfig{display:block}
+/* men's: studio sprite frame + cached tinted frame + uploaded-garment overlay */
+.mframe{position:absolute;bottom:0;left:50%;height:100%;width:var(--MW);transform:translateX(-50%)}
+.mvar{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;object-position:bottom center;opacity:0}
+.mvar.on{opacity:1}
+/* women's: realistic studio model composite */
+.wfig{position:absolute;bottom:0;left:50%;height:100%;width:var(--MW);transform:translateX(-50%)}
+.wimg{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;object-position:bottom center}
+.wbadge{display:none}
+/* kids: product view (no adult avatar) */
+.kfig{position:absolute;left:50%;top:9%;width:min(80%,460px);aspect-ratio:1;transform:translateX(-50%)}
+.kfig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:float 5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-10px) rotate(1deg)}}
+#mNext{visibility:hidden;clip-path:inset(0 0 100% 0)}
+.scan{
+  position:absolute;left:-6%;right:-6%;top:0;height:2px;z-index:3;opacity:0;pointer-events:none;
+  background:linear-gradient(90deg,transparent,#fff 18%,#fff 82%,transparent);
+  box-shadow:0 0 14px 3px rgba(255,255,255,.95),0 0 40px 10px rgba(255,140,90,.55);
+}
+.grid{
+  position:absolute;inset:0;z-index:2;opacity:0;pointer-events:none;clip-path:inset(0 0 100% 0);
+  background-image:linear-gradient(rgba(255,255,255,.55) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.55) 1px,transparent 1px);
+  background-size:22px 22px;
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);
+}
+.avatar-tag{
+  position:fixed;left:50%;top:calc(76px + var(--safeT));z-index:4;transform:translateX(-50%);padding:7px 14px;border-radius:999px;font-size:11px;
+  opacity:.9;pointer-events:none;transition:opacity .4s ease;
+}
+
+/* ---------- top bar ---------- */
+.top{position:fixed;left:0;right:0;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(16px + var(--safeT)) 22px 16px;pointer-events:none}
+.top > *{pointer-events:auto}
+.chip{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;font-size:12px;transition:background .35s var(--ease),transform .35s var(--ease)}
+.chip:hover{background:var(--glass-hi);transform:translateY(-1px)}
+.chip .n{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--ink);color:#fff;display:inline-grid;place-items:center;font-size:10px;font-family:"Inter";font-weight:700}
+.top-r{display:flex;gap:10px}
+.tabs{position:absolute;left:50%;top:calc(16px + var(--safeT));transform:translateX(-50%);display:flex;padding:4px;border-radius:999px}
+.tabs button{position:relative;z-index:1;height:34px;padding:0 18px;border-radius:999px;font-size:12px;white-space:nowrap;transition:color .4s ease;color:rgba(11,11,11,.62)}
+.tabs button.on{color:var(--ink)}
+.tabs .pill{position:absolute;z-index:0;top:4px;height:34px;border-radius:999px;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.1);transition:left .6s cubic-bezier(.2,.8,.2,1),width .6s cubic-bezier(.2,.8,.2,1)}
+
+/* ---------- tool rail ---------- */
+.rail{position:fixed;left:18px;top:50%;z-index:10;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:30px;transition:opacity .4s ease}
+.rail button{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;transition:background .3s ease,transform .3s var(--ease)}
+.rail button:hover{background:var(--glass-hi);transform:scale(1.06)}
+.rail svg{width:19px;height:19px}
+.rail button span{
+  position:absolute;left:54px;top:50%;transform:translate(-6px,-50%);white-space:nowrap;padding:7px 11px;border-radius:10px;
+  background:rgba(11,11,11,.86);color:#fff;font-size:11px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;
+}
+.rail button:hover span,.rail button:focus-visible span{opacity:1;transform:translate(0,-50%)}
+
+/* ---------- arc ---------- */
+.arc{
+  position:fixed;left:0;right:0;z-index:3;bottom:calc(var(--buyB) + var(--buyH,118px) + 10px);height:230px;perspective:1300px;
+  touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:opacity .45s ease;
+}
+@media (pointer:fine){.arc{cursor:none}}
+.card{
+  position:absolute;left:50%;top:50%;width:150px;height:184px;margin:-92px 0 0 -75px;border-radius:24px;
+  display:flex;flex-direction:column;align-items:center;padding:10px 10px 12px;will-change:transform;
+  transition:background .4s ease,box-shadow .4s ease;
+}
+.card.glass{-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3)}
+.card.on{background:rgba(255,255,255,.5);box-shadow:0 22px 60px rgba(30,24,18,.22),0 0 0 2px rgba(255,255,255,.9),inset 0 1px 0 #fff}
+.gv{position:relative;width:118px;height:118px;isolation:isolate;flex:none}
+.gv i{position:absolute;inset:0;display:block}
+.gs{background:var(--garm) 0 0/320% 212.5% no-repeat}
+.gv img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;opacity:0}
+.gv img.on{opacity:1}
+.gv.custom img{padding:6%}
+.card .cn{margin-top:6px;font-size:11px;font-weight:700;text-align:center;line-height:1.2;max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .cp{margin-top:3px;font-size:11px;font-weight:600;color:var(--mute)}
+.cursor{
+  position:fixed;left:0;top:0;z-index:50;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;pointer-events:none;
+  display:grid;place-items:center;font-size:9px;letter-spacing:.08em;opacity:0;transform:scale(.6);
+  transition:opacity .25s ease,transform .3s var(--ease),background .3s ease;
+}
+.cursor.show{opacity:1;transform:scale(1)}
+.cursor.down{transform:scale(.86)}
+.cursor.try{background:rgba(255,90,31,.85);color:#fff;border-color:rgba(255,255,255,.8)}
+
+/* ---------- buy card ---------- */
+.buy{
+  position:fixed;left:50%;bottom:var(--buyB);z-index:8;transform:translateX(-50%);width:min(1000px,calc(100vw - 28px));
+  max-height:calc(100svh - var(--buyB) - 130px);overflow:auto;overscroll-behavior:contain;
+  border-radius:26px;padding:14px 16px;display:grid;grid-template-columns:auto minmax(190px,1.15fr) minmax(220px,1.3fr) auto;
+  gap:18px;align-items:center;transition:opacity .45s ease,transform .45s var(--ease);
+}
+.thumb{width:64px;height:64px;border-radius:16px;background:rgba(255,255,255,.55);display:grid;place-items:center;overflow:hidden}
+.thumb .gv{width:58px;height:58px}
+.b-name{font-family:"Archivo",sans-serif;font-weight:800;font-size:15px;line-height:1.15;overflow:hidden}
+.b-fab{font-size:11px;color:var(--mute);margin-top:4px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.b-row{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap;overflow:hidden}
+.b-price{font-weight:800;font-size:15px}
+.mrp{font-size:12px;color:var(--mute);text-decoration:line-through}
+.stock{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.6)}
+.stock.ok{color:var(--ok)}.stock.low{color:var(--low)}.stock.out{color:var(--out)}
+.opt-l{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:6px;overflow:hidden;white-space:nowrap}
+.sizes{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.sizes button{min-width:40px;height:30px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.7);transition:background .25s,color .25s,transform .25s var(--ease)}
+.sizes button:hover{transform:translateY(-1px)}
+.sizes button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.colors{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.colors button{position:relative;width:24px;height:24px;border-radius:50%;border:1px solid rgba(0,0,0,.18);transition:transform .25s var(--ease)}
+.colors button:hover{transform:scale(1.12)}
+.colors button.on::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--ink)}
+.colors button.none::before{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1.5px;background:var(--out);transform:translateX(-50%) rotate(45deg)}
+.acts{display:flex;align-items:center;gap:8px}
+.fav{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.55);display:grid;place-items:center;font-size:19px;color:rgba(11,11,11,.55);transition:transform .3s var(--ease),color .3s,background .3s}
+.fav:hover{transform:scale(1.08)}
+.fav.on{color:var(--accent);background:#fff}
+.add{height:46px;padding:0 22px;border-radius:999px;background:var(--ink);color:#fff;font-size:12px;white-space:nowrap;transition:background .3s var(--ease),transform .3s var(--ease)}
+.add:hover{background:#262626;transform:translateY(-1px)}
+.add:disabled{background:rgba(11,11,11,.3);cursor:not-allowed;transform:none}
+.proceed{
+  display:none;align-items:center;height:46px;padding:0 20px;border-radius:999px;background:var(--accent);color:#fff;font-size:12px;white-space:nowrap;
+  box-shadow:0 0 0 0 rgba(255,90,31,.6);animation:glow 1.8s ease-in-out infinite;
+}
+.proceed.show{display:inline-flex}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,90,31,.55),0 8px 24px rgba(255,90,31,.35)}50%{box-shadow:0 0 0 8px rgba(255,90,31,0),0 8px 30px rgba(255,90,31,.55)}}
+
+/* ---------- coming soon ---------- */
+.soon{
+  position:fixed;left:50%;top:52%;z-index:9;width:min(520px,calc(100vw - 32px));padding:38px 30px 32px;border-radius:30px;text-align:center;
+  transform:translate(-50%,-46%) scale(.97);opacity:0;visibility:hidden;transition:opacity .5s ease,transform .6s var(--ease),visibility 0s linear .5s;
+}
+.soon .k{font-size:11px;letter-spacing:.3em;color:var(--mute)}
+.soon h2{font-family:"Archivo",sans-serif;font-weight:900;font-size:clamp(30px,6vw,46px);line-height:.95;text-transform:uppercase;letter-spacing:-.02em;margin:14px 0 12px}
+.soon h2 em{font-style:normal;color:var(--accent)}
+.soon p{font-size:14px;line-height:1.55;color:#3c3934;margin-bottom:22px}
+.soon a{display:inline-flex;align-items:center;gap:10px;height:50px;padding:0 24px;border-radius:999px;background:var(--ink);color:#fff;font-size:12px;transition:background .3s ease,transform .3s var(--ease)}
+.soon a:hover{background:var(--accent);transform:translateY(-1px)}
+body.is-soon .soon{opacity:1;visibility:visible;transform:translate(-50%,-50%) scale(1);transition:opacity .5s ease .1s,transform .6s var(--ease) .1s,visibility 0s}
+body.is-soon .arc,body.is-soon .mbox,body.is-soon .avatar-tag,body.is-soon .rail{opacity:0;pointer-events:none}
+body.is-soon .buy{opacity:0;pointer-events:none;transform:translate(-50%,20px)}
+
+/* ---------- drawers ---------- */
+.scrim{position:fixed;inset:0;z-index:20;background:rgba(20,16,12,.28);opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s linear .4s}
+.scrim.show{opacity:1;visibility:visible;transition:opacity .4s ease}
+.drawer{
+  position:fixed;top:10px;right:10px;bottom:10px;z-index:21;width:min(420px,calc(100vw - 20px));border-radius:28px;
+  background:rgba(250,248,245,.78);display:flex;flex-direction:column;transform:translateX(calc(100% + 20px));transition:transform .55s var(--ease);
+}
+.drawer.show{transform:none}
+.d-h{display:flex;align-items:center;justify-content:space-between;padding:22px 22px 14px}
+.d-h h2{font-family:"Archivo",sans-serif;font-weight:900;font-size:22px;text-transform:uppercase;letter-spacing:-.01em}
+.x{width:38px;height:38px;border-radius:50%;background:rgba(11,11,11,.06);font-size:16px}
+.x:hover{background:rgba(11,11,11,.12)}
+.d-list{flex:1;overflow:auto;padding:4px 16px 10px}
+.empty{padding:40px 10px;text-align:center;color:var(--mute);font-size:14px;line-height:1.5}
+.it{display:grid;grid-template-columns:62px 1fr auto;gap:12px;align-items:center;padding:10px;border-radius:18px;background:rgba(255,255,255,.65);margin-bottom:8px}
+.it .thumb{width:62px;height:62px}
+.it .thumb .gv{width:56px;height:56px}
+.it h3{font-size:13px;font-weight:700;line-height:1.25}
+.it p{font-size:11.5px;color:var(--mute);margin-top:3px}
+.it .pr{font-weight:800;font-size:13px;text-align:right}
+.qty{display:flex;align-items:center;gap:6px;margin-top:8px}
+.qty button{width:26px;height:26px;border-radius:50%;background:rgba(11,11,11,.07);font-weight:700}
+.qty button:hover{background:rgba(11,11,11,.14)}
+.qty span{min-width:18px;text-align:center;font-weight:700;font-size:12px}
+.rm{font-size:11px;color:var(--mute);text-decoration:underline;margin-top:8px;display:block;margin-left:auto}
+.rm:hover{color:var(--out)}
+.tryb{font-size:11px;font-weight:700;padding:6px 12px;border-radius:999px;background:var(--ink);color:#fff;margin-top:8px}
+.d-f{padding:16px 22px 22px;border-top:1px solid rgba(11,11,11,.08)}
+.sub{display:flex;justify-content:space-between;font-weight:800;font-size:16px;margin-bottom:4px}
+.note{font-size:11px;color:var(--mute);margin-bottom:14px}
+.d-f .proceed{display:flex;justify-content:center;width:100%;height:50px;animation:none}
+.d-f .proceed.dis{pointer-events:none;opacity:.4}
+
+.toast{
+  position:fixed;left:50%;bottom:150px;z-index:40;transform:translate(-50%,20px);padding:12px 18px;border-radius:999px;
+  background:rgba(11,11,11,.88);color:#fff;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .35s ease,transform .45s var(--ease);
+  max-width:calc(100vw - 32px);text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- mobile ---------- */
+@media (max-width:820px){
+  /* phone stack: top bar + tabs → model (torso clear) → arc → compact buy card */
+  :root{
+    --buyB:calc(10px + env(safe-area-inset-bottom,0px));
+    --MH:min(46vh,calc(100svh - var(--buyH,186px) - var(--buyB) - 236px - var(--safeT)),460px);
+  }
+  /* model stands just above the arc, which stands just above the measured buy card */
+  .mbox{bottom:calc(var(--buyB) + var(--buyH,186px) + 104px)}
+  .top{padding:calc(12px + var(--safeT)) 12px 12px}
+  .tabs{top:calc(62px + var(--safeT))}
+  .tabs button{padding:0 12px;font-size:11px;height:32px}
+  .tabs .pill{height:32px}
+  .chip{height:38px;padding:0 13px;font-size:11px}
+  .chip .t{display:none}
+  .avatar-tag{top:calc(112px + var(--safeT))}
+  .rail{left:10px;top:44%;padding:6px}
+  .rail button{width:38px;height:38px}
+  .rail button span{display:none}
+  .arc{bottom:calc(var(--buyB) + var(--buyH,186px) + 6px);height:180px}
+  .card{width:112px;height:144px;margin:-72px 0 0 -56px;border-radius:20px;padding:8px}
+  .card .gv{width:86px;height:86px}
+  .card .cn{font-size:10px;max-width:96px}
+  .card .cp{font-size:10px}
+  .buy{grid-template-columns:auto 1fr;gap:10px 12px;padding:12px 12px 14px;border-radius:22px;max-height:calc(100svh - var(--buyB) - 120px)}
+  .b-fab{display:none}
+  .opts{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .opts .opt-l{display:none}
+  .opts .sizes{margin:0}
+  .acts{grid-column:1 / -1}
+  .add{flex:1}
+  .proceed{flex:1;justify-content:center}
+  .sizes{margin-bottom:8px}
+  .toast{bottom:calc(var(--buyB) + var(--buyH,186px) + 16px)}
+  .ghost{top:30%}
+  .soon{top:50%;padding:30px 22px 26px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms !important;animation:none !important}
+}
+</style>
+</head>
+<body>
+<div class="room" aria-hidden="true"></div>
+<div class="ghost" aria-hidden="true">RYTHAM</div>
+
+<!-- model: current + incoming (revealed by scan / crossfade) -->
+<div class="mbox" aria-hidden="true">
+  <div class="mfig av-mens" id="mCur">
+    <div class="mframe"><img class="mvar on" alt=""></div>
+    <div class="wfig"><img class="wimg" alt=""></div>
+    <div class="kfig"><img class="kimg" alt=""></div>
+  </div>
+  <div class="mfig av-mens" id="mNext">
+    <div class="mframe"><img class="mvar on" alt=""></div>
+    <div class="wfig"><img class="wimg" alt=""></div>
+    <div class="kfig"><img class="kimg" alt=""></div>
+  </div>
+  <div class="grid"></div>
+  <div class="scan"></div>
+</div>
+<div class="avatar-tag glass lbl" id="avatarTag">Men's Model</div>
+
+<!-- top bar -->
+<header class="top">
+  <a class="chip glass lbl" href="collections.html">← <span class="t">Back to Shop</span><span class="sr">Back to Shop</span></a>
+  <nav class="tabs glass" aria-label="Collections">
+    <span class="pill" aria-hidden="true"></span>
+    <button class="lbl" data-tab="mens">Men's</button>
+    <button class="lbl" data-tab="womens">Women's</button>
+    <button class="lbl" data-tab="kids">Kids</button>
+    <button class="lbl on" data-tab="all">All Drops</button>
+  </nav>
+  <div class="top-r">
+    <button class="chip glass lbl" id="favBtn" aria-label="Open favourites">♥ <span class="t">Favourites</span> <span class="n" id="favN">0</span></button>
+    <button class="chip glass lbl" id="bagBtn" aria-label="Open bag">Bag <span class="n" id="bagN">0</span></button>
+  </div>
+</header>
+
+<!-- tool rail -->
+<aside class="rail glass" aria-label="Fitting room tools">
+  <button id="prevBtn" aria-label="Previous garment">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6 8.5 12l6 6"/></svg>
+    <span>Previous Garment</span>
+  </button>
+  <button id="nextBtn" aria-label="Next garment">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 6 6 6-6 6"/></svg>
+    <span>Next Garment</span>
+  </button>
+  <button id="swapModelBtn" aria-label="Switch Men's / Women's model">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+    <span id="swapModelLbl">Switch Model</span>
+  </button>
+</aside>
+
+<!-- 3D arc -->
+<section class="arc" id="arc" aria-label="Garment arc — drag, scroll or use arrow keys"></section>
+<div class="cursor glass lbl" id="cursor">DRAG</div>
+
+<!-- coming soon -->
+<section class="soon glass" id="soon" aria-live="polite">
+  <div class="k lbl">RYTHAM STUDIO · VELLANAPATTI</div>
+  <h2 id="soonTitle">RYTHAM KIDS —<br><em>Coming Soon</em></h2>
+  <p id="soonText">Our Kids collection is being finished in the studio. Get a WhatsApp ping the moment it drops.</p>
+  <a class="lbl" id="soonLink" href="https://wa.me/919600787345?text=Hi%20RYTHAM%2C%20notify%20me%20when%20the%20Kids%20collection%20launches!" target="_blank" rel="noopener">Notify Me on WhatsApp ↗</a>
+</section>
+
+<!-- buy card -->
+<section class="buy glass" aria-label="Selected garment">
+  <div class="thumb" id="bThumb"><div class="gv"><i class="gs"></i><img alt=""></div></div>
+  <div>
+    <div class="b-name"><span class="roll" id="bName">—</span></div>
+    <div class="b-fab" id="bFab"></div>
+    <div class="b-row">
+      <span class="b-price roll" id="bPrice">₹0</span>
+      <span class="mrp" id="bMrp"></span>
+      <span class="stock" id="bStock">●</span>
+    </div>
+  </div>
+  <div class="opts">
+    <div class="opt-l">Size</div>
+    <div class="sizes" id="bSizes"></div>
+    <div class="opt-l">Color · <span class="roll" id="bColor">—</span></div>
+    <div class="colors" id="bColors"></div>
+  </div>
+  <div class="acts">
+    <button class="fav" id="bFav" aria-label="Add to favourites" aria-pressed="false">♥</button>
+    <button class="add lbl" id="bAdd">Add to Cart</button>
+    <a class="proceed lbl" id="bProceed" href="billing.html">Proceed to Buy →</a>
+  </div>
+</section>
+
+<!-- drawers -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer glass" id="favDrawer" aria-label="Favourites" aria-hidden="true">
+  <div class="d-h"><h2>Favourites</h2><button class="x" data-close aria-label="Close">✕</button></div>
+  <div class="d-list" id="favList"></div>
+</aside>
+<aside class="drawer glass" id="bagDrawer" aria-label="Bag" aria-hidden="true">
+  <div class="d-h"><h2>Your Bag</h2><button class="x" data-close aria-label="Close">✕</button></div>
+  <div class="d-list" id="bagList"></div>
+  <div class="d-f">
+    <div class="sub"><span>Subtotal</span><span id="bagSub">₹0</span></div>
+    <div class="note">Inclusive of all taxes · Delivery &amp; pickup options at checkout</div>
+    <a class="proceed lbl show" id="bagProceed" href="billing.html">Proceed to Buy →</a>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="rytham-core.js"></script>
+<script type="module" src="rytham-cloud.js"></script>
+<script>
+(function () {
+'use strict';
+const R = window.RYTHAM;
+const { inr, clamp, esc, tintOn, CAT_LABEL } = R;
+
+/* ================= helpers ================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const mod = (a, n) => ((a % n) + n) % n;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let toastT = 0;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('show'), 2200);
+}
+/* rolling text: the target text is committed on a timer (not onfinish), so it can never get stuck */
+function roll(el, txt) {
+  if (el.dataset.t === txt && el.textContent === txt) return;
+  el.dataset.t = txt;
+  clearTimeout(el._rollT);
+  if (reduce || !el.animate) { el.textContent = txt; return; }
+  if (el._rollOut) el._rollOut.cancel();
+  el._rollOut = el.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-70%)', opacity: 0 }], { duration: 150, easing: 'ease-in', fill: 'forwards' });
+  el._rollT = setTimeout(() => {
+    el.textContent = el.dataset.t;
+    if (el._rollOut) { el._rollOut.cancel(); el._rollOut = null; }
+    el.animate([{ transform: 'translateY(70%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }, 150);
+}
+const CAL = k => CAT_LABEL[k] || "Men's";
+
+/* ================= catalog (localStorage 'rytham_catalog' → default seed) ================= */
+const isDemo = new URLSearchParams(location.search).get('demo') === '1';
+let P = isDemo ? R.seedCatalog() : R.loadCatalog();
+if (!P.length) P = R.seedCatalog();   /* empty store → studio demo garments so the try-on still works */
+const byId = id => P.find(p => p.id === id);
+
+/* ================= state ================= */
+const S = { tab: 'all', list: [], pos: 0, vel: 0, snap: 0, sel: 0, colorIdx: {}, size: {}, model: null, modelBase: null, modelOverride: null };
+function syncState() {
+  P.forEach(p => {
+    if (S.colorIdx[p.id] == null || S.colorIdx[p.id] >= p.colors.length) {
+      const firstIn = p.colors.findIndex(c => c[2] > 0);
+      S.colorIdx[p.id] = firstIn < 0 ? 0 : firstIn;
+    }
+    if (!p.sizes.includes(S.size[p.id])) S.size[p.id] = ['M', '6Y'].find(s => p.sizes.includes(s)) || p.sizes[0];
+  });
+}
+syncState();
+const listFor = tab => (tab === 'all' ? P.slice() : P.filter(p => p.cat === tab));
+const cur = () => (S.list.length ? S.list[mod(S.sel, 10) % S.list.length] : null);
+const curColor = p => p.colors[S.colorIdx[p.id]] || p.colors[0];
+const avatarOf = p => (p.cat === 'kids' ? 'kids' : (S.modelOverride || (p.cat === 'womens' ? 'womens' : 'mens')));
+
+/* ================= model render + try-on ================= */
+const mCur = $('#mCur'), mNext = $('#mNext'), scanEl = $('.scan'), gridEl = $('.grid');
+function setImg(im, url, jobs) {
+  if (im.getAttribute('src') !== url) { im.src = url; if (im.decode) jobs.push(im.decode().catch(() => {})); }
+}
+const gUrl = async (p, ci) => R.readyUrl(p, ci, 'g') || (p.src === 'custom' && !tintOn(p, p.colors[ci][1]) ? p.img : await R.variant(p, ci, 'g'));
+/* resolves once every image in the figure is decoded → swaps never flash */
+async function renderModel(box, st) {
+  const p = st.p, ci = st.ci, jobs = [];
+  if (st.av === 'mens') {
+    const mv = box.querySelector('.mvar');
+    setImg(mv, R.readyUrl(p, ci, 'm') || await R.variant(p, ci, 'm'), jobs);
+    mv.classList.add('on');
+  } else if (st.av === 'womens') {
+    setImg(box.querySelector('.wimg'), R.readyUrl(p, ci, 'w') || await R.variant(p, ci, 'w'), jobs);
+  } else {
+    setImg(box.querySelector('.kimg'), await gUrl(p, ci), jobs);
+  }
+  await Promise.all(jobs);
+  box.classList.remove('av-mens', 'av-womens', 'av-kids');
+  box.classList.add('av-' + st.av);
+}
+let scanAnims = [], trySeq = 0;
+/* full 950ms scan for a new garment/avatar; 180ms crossfade for a colour change on the same garment */
+async function tryOn(force, colorOnly) {
+  const p = cur(); if (!p) return;
+  const st = { p, ci: S.colorIdx[p.id] || 0, av: avatarOf(p) };
+  const key = [st.av, p.id, p.rev, st.ci, p.colors[st.ci][1]].join('|'), base = st.av + '|' + p.id + '|' + p.rev;
+  const swapBtn = $('#swapModelBtn');
+  if (swapBtn) {
+    swapBtn.style.display = st.av === 'kids' ? 'none' : '';
+    $('#swapModelLbl').textContent = st.av === 'mens' ? "Switch to Women's Model" : "Switch to Men's Model";
+  }
+  if (!force && S.model === key) return;
+  const first = S.model === null, sameGarment = S.modelBase === base;
+  S.model = key; S.modelBase = base;
+  const my = ++trySeq;
+  $('#avatarTag').textContent = st.av === 'mens' ? "Men's Model" : st.av === 'womens' ? "Women's Model" : 'Kids · Product View';
+  try {
+    if (first || reduce) { await renderModel(mCur, st); return; }
+    await renderModel(mNext, st);
+  } catch (e) { console.warn('[RYTHAM] try-on render failed', e); return; }
+  if (my !== trySeq) return;
+  scanAnims.forEach(a => a.cancel());
+  mNext.style.visibility = 'visible';
+  const done = async () => {
+    await renderModel(mCur, st).catch(() => {});
+    if (my !== trySeq) return;
+    mNext.style.visibility = 'hidden';
+    mNext.style.clipPath = '';
+    scanAnims.forEach(a => a.cancel());
+  };
+  if (colorOnly && sameGarment) {
+    mNext.style.clipPath = 'none';
+    scanAnims = [mNext.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out', fill: 'forwards' })];
+  } else {
+    const D = 950, E = 'cubic-bezier(.45,.05,.25,1)';
+    scanAnims = [
+      mNext.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)' }], { duration: D, easing: E, fill: 'forwards' }),
+      scanEl.animate([{ top: '0%', opacity: 0 }, { top: '6%', opacity: 1, offset: .08 }, { top: '94%', opacity: 1, offset: .92 }, { top: '100%', opacity: 0 }], { duration: D, easing: E }),
+      gridEl.animate([{ clipPath: 'inset(0 0 100% 0)', opacity: .9 }, { clipPath: 'inset(0 0 0% 0)', opacity: .5, offset: .85 }, { clipPath: 'inset(0 0 0% 0)', opacity: 0 }], { duration: D + 250, easing: E }),
+    ];
+  }
+  scanAnims[0].onfinish = done;
+}
+
+/* ================= arc ================= */
+const arc = $('#arc');
+const N = 10, STEP = 14;
+const cards = Array.from({ length: N }, (_, i) => {
+  const c = document.createElement('div');
+  c.className = 'card glass';
+  c.dataset.i = i;
+  c.innerHTML = R.garmentHTML() + '<div class="cn"></div><div class="cp"></div>';
+  arc.appendChild(c);
+  return c;
+});
+function fillCards() {
+  if (!S.list.length) return;
+  cards.forEach((c, i) => {
+    const p = S.list[i % S.list.length];
+    c.dataset.id = p.id;
+    R.paintGarment(c.querySelector('.gv'), p, curColor(p)[1]);
+    c.querySelector('.cn').textContent = p.name;
+    c.querySelector('.cp').textContent = inr(p.price);
+    c.setAttribute('aria-label', p.name + ', ' + inr(p.price));
+  });
+}
+const radius = () => clamp(innerWidth * .5, 340, 760);
+function placeCards(t) {
+  const R0 = radius();
+  cards.forEach((c, i) => {
+    const d = mod(i - S.pos + N / 2, N) - N / 2;            /* -5..5 */
+    const ad = Math.abs(d);
+    const th = -d * STEP;
+    const bob = reduce ? 0 : Math.sin(t / 900 + i * .8) * 5;
+    const sc = 1 + Math.max(0, .5 - ad) * .16;
+    c.style.transform = 'translateZ(' + R0 + 'px) rotateY(' + th + 'deg) translateZ(' + (-R0) + 'px) translateY(' + bob.toFixed(2) + 'px) scale(' + sc.toFixed(3) + ')';
+    c.style.opacity = clamp(1 - (ad - 3.3) * .9, 0, 1).toFixed(3);
+    c.style.filter = ad > 1.2 ? 'blur(' + ((ad - 1.2) * 1.3).toFixed(2) + 'px)' : 'none';
+    c.style.zIndex = String(100 - Math.round(ad * 10));
+    c.style.visibility = ad > 4.6 ? 'hidden' : 'visible';
+    c.classList.toggle('on', ad < .5);
+  });
+}
+
+/* physics: drag, flick, wheel, keys → settle on a slot */
+let drag = null, settled = true;
+function goTo(slotPos) { S.snap = slotPos; S.vel = 0; settled = false; }
+function step(n) { goTo(Math.round(S.snap == null ? S.pos : S.snap) + n); }
+function tick(t) {
+  if (!drag) {
+    if (S.snap == null) {
+      S.pos += S.vel;
+      S.vel *= .93;
+      if (Math.abs(S.vel) < .008) S.snap = Math.round(S.pos);
+    } else {
+      S.pos += (S.snap - S.pos) * .13;
+      if (Math.abs(S.snap - S.pos) < .002) {
+        S.pos = S.snap;
+        if (!settled) { settled = true; onSettle(); }
+      }
+    }
+  }
+  placeCards(t);
+  requestAnimationFrame(tick);
+}
+function onSettle() {
+  if (!S.list.length) return;
+  const slot = mod(Math.round(S.pos), N);
+  if (slot !== S.sel) { S.sel = slot; updateBuy(); tryOn(); }
+}
+const PX = () => (innerWidth <= 820 ? 105 : 150);
+const cursor = $('#cursor');
+arc.addEventListener('pointerdown', e => {
+  if (document.body.classList.contains('is-soon')) return;
+  drag = { x: e.clientX, lx: e.clientX, lt: performance.now(), v: 0, moved: false };
+  S.snap = null; S.vel = 0; settled = false;
+  arc.setPointerCapture(e.pointerId);
+  cursor.classList.add('down');
+});
+arc.addEventListener('pointermove', e => {
+  moveCursor(e);
+  if (!drag) return;
+  const now = performance.now(), dx = e.clientX - drag.lx;
+  if (Math.abs(e.clientX - drag.x) > 6) { drag.moved = true; cursor.textContent = 'DRAG'; cursor.classList.remove('try'); }
+  S.pos -= dx / PX();
+  const dt = Math.max(1, now - drag.lt);
+  drag.v = drag.v * .6 + (-dx / PX() / (dt / 16.7)) * .4;
+  drag.lx = e.clientX; drag.lt = now;
+});
+function endDrag(e) {
+  if (!drag) return;
+  const d = drag; drag = null;
+  cursor.classList.remove('down');
+  if (!d.moved) {
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const card = el && el.closest('.card');
+    if (card) {
+      const i = +card.dataset.i;
+      const delta = mod(i - S.pos + N / 2, N) - N / 2;
+      if (Math.abs(delta) < .5) { goTo(Math.round(S.pos)); tryOn(true); }
+      else goTo(Math.round(S.pos + delta));
+      return;
+    }
+    S.snap = Math.round(S.pos);
+    return;
+  }
+  S.vel = clamp(d.v, -.55, .55);
+  S.snap = null;
+}
+arc.addEventListener('pointerup', endDrag);
+arc.addEventListener('pointercancel', endDrag);
+addEventListener('wheel', e => {
+  if (e.target.closest('.drawer') || document.body.classList.contains('is-soon')) return;
+  e.preventDefault();
+  S.snap = null; settled = false;
+  S.vel = clamp(S.vel + (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * .0011, -.5, .5);
+}, { passive: false });
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeDrawers(); return; }
+  if (openDrawer || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) || document.body.classList.contains('is-soon')) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+});
+$('#prevBtn').addEventListener('click', () => step(-1));
+$('#nextBtn').addEventListener('click', () => step(1));
+$('#swapModelBtn').addEventListener('click', () => {
+  const p = cur(); if (!p || p.cat === 'kids') return;
+  const next = avatarOf(p) === 'mens' ? 'womens' : 'mens';
+  S.modelOverride = next;
+  tryOn(true);
+});
+
+/* glass cursor */
+const fine = matchMedia('(pointer: fine)').matches;
+function moveCursor(e) {
+  if (!fine) return;
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+  if (!drag) {
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const onCard = !!(el && el.closest('.card'));
+    cursor.textContent = onCard ? 'TRY ON' : 'DRAG';
+    cursor.classList.toggle('try', onCard);
+  }
+}
+arc.addEventListener('pointerenter', e => { if (fine) { cursor.classList.add('show'); moveCursor(e); } });
+arc.addEventListener('pointerleave', () => { if (!drag) cursor.classList.remove('show'); });
+
+/* parallax: ghost + room */
+const ghost = $('.ghost'), room = $('.room');
+addEventListener('pointermove', e => {
+  if (reduce || !fine) return;
+  const nx = e.clientX / innerWidth - .5, ny = e.clientY / innerHeight - .5;
+  ghost.style.transform = 'translate(calc(-50% + ' + (nx * -34).toFixed(1) + 'px), calc(-50% + ' + (ny * -18).toFixed(1) + 'px))';
+  room.style.transform = 'scale(1.08) translate(' + (nx * 10).toFixed(1) + 'px,' + (ny * 6).toFixed(1) + 'px)';
+});
+
+/* ================= tabs + coming soon ================= */
+const pillEl = $('.tabs .pill');
+function movePill() {
+  const b = $('.tabs button.on');
+  pillEl.style.left = b.offsetLeft + 'px';
+  pillEl.style.width = b.offsetWidth + 'px';
+}
+function showSoon(tab) {
+  const label = tab === 'all' ? 'New Drops' : CAL(tab);
+  $('#soonTitle').innerHTML = 'RYTHAM ' + esc(label.toUpperCase()) + ' —<br><em>Coming Soon</em>';
+  $('#soonText').textContent = tab === 'kids'
+    ? 'Our Kids collection is being finished in the studio. Get a WhatsApp ping the moment it drops.'
+    : 'Fresh ' + label + ' pieces are being restocked in the studio. Get a WhatsApp ping the moment they drop.';
+  $('#soonLink').href = tab === 'kids'
+    ? 'https://wa.me/919600787345?text=Hi%20RYTHAM%2C%20notify%20me%20when%20the%20Kids%20collection%20launches!'
+    : 'https://wa.me/' + R.WA + '?text=' + encodeURIComponent('Hi RYTHAM, notify me when the ' + label + ' collection drops!');
+  document.body.classList.add('is-soon');
+  cursor.classList.remove('show');
+}
+function setTab(tab, keepPos) {
+  S.tab = tab;
+  if (!keepPos) S.modelOverride = null;
+  $$('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  movePill();
+  S.list = listFor(tab);
+  if (!S.list.length) { showSoon(tab); return; }
+  document.body.classList.remove('is-soon');
+  fillCards();
+  R.warm(S.list, S.list[0].id);
+  if (keepPos) { updateBuy(); tryOn(); return; }
+  /* spin the arc into the new collection */
+  S.sel = -1;
+  S.pos = Math.round(S.pos) - (reduce ? 0 : 3);
+  goTo(Math.round(S.pos) + (reduce ? 0 : 3));
+  if (reduce) onSettle();
+}
+$('.tabs').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (b && b.dataset.tab !== S.tab) setTab(b.dataset.tab); });
+
+/* ================= buy card ================= */
+const bName = $('#bName'), bPrice = $('#bPrice'), bStock = $('#bStock'), bColor = $('#bColor'), bMrp = $('#bMrp'), bFab = $('#bFab');
+const bSizes = $('#bSizes'), bColors = $('#bColors'), bFav = $('#bFav'), bAdd = $('#bAdd'), bThumb = $('#bThumb .gv');
+function updateBuy() {
+  const p = cur(); if (!p) return;
+  const c = curColor(p);
+  roll(bName, p.name);
+  roll(bPrice, inr(p.price));
+  roll(bColor, c[0]);
+  bMrp.textContent = p.mrp > p.price ? inr(p.mrp) : '';
+  bFab.textContent = p.fabric;
+  const [cls, txt] = R.stockInfo(c[2]);
+  bStock.className = 'stock ' + cls;
+  bStock.textContent = txt;
+  R.paintGarment(bThumb, p, c[1]);
+  bSizes.innerHTML = p.sizes.map(s => '<button type="button" class="' + (s === S.size[p.id] ? 'on' : '') + '" data-size="' + esc(s) + '" aria-pressed="' + (s === S.size[p.id]) + '">' + esc(s) + '</button>').join('');
+  bColors.innerHTML = p.colors.map((col, i) =>
+    '<button type="button" data-ci="' + i + '" class="' + (i === S.colorIdx[p.id] ? 'on ' : '') + (col[2] <= 0 ? 'none' : '') +
+    '" style="background:' + col[1] + '" title="' + esc(col[0]) + (col[2] <= 0 ? ' — sold out' : '') + '" aria-label="' + esc(col[0]) + '"></button>').join('');
+  bAdd.disabled = c[2] <= 0;
+  bAdd.textContent = c[2] <= 0 ? 'Out of Stock' : 'Add to Cart';
+  const fav = favs().includes(p.id);
+  bFav.classList.toggle('on', fav);
+  bFav.setAttribute('aria-pressed', String(fav));
+}
+bSizes.addEventListener('click', e => {
+  const b = e.target.closest('button[data-size]'); if (!b) return;
+  S.size[cur().id] = b.dataset.size;
+  $$('button', bSizes).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+});
+bColors.addEventListener('click', e => {
+  const b = e.target.closest('button[data-ci]'); if (!b) return;
+  const p = cur();
+  if (S.colorIdx[p.id] === +b.dataset.ci) return;
+  S.colorIdx[p.id] = +b.dataset.ci;
+  updateBuy();
+  cards.forEach(c => { if (c.dataset.id === p.id) R.paintGarment(c.querySelector('.gv'), p, curColor(p)[1]); });
+  tryOn(false, true);  /* 180ms crossfade, no scan */
+});
+
+/* favourites */
+const favs = () => R.store.get(R.KEY.favs, []);
+function setFavs(a) { R.store.set(R.KEY.favs, a); $('#favN').textContent = a.filter(byId).length; }
+bFav.addEventListener('click', () => {
+  const p = cur(); if (!p) return;
+  let a = favs();
+  if (a.includes(p.id)) { a = a.filter(x => x !== p.id); toast('Removed from favourites'); }
+  else { a.push(p.id); toast('♥ Saved ' + p.name + ' to favourites'); }
+  setFavs(a); updateBuy(); if (openDrawer === 'fav') renderFavs();
+});
+
+/* cart */
+function refreshCartUI() {
+  const n = R.cart().reduce((s, x) => s + x.qty, 0);
+  $('#bagN').textContent = n;
+  $('#bProceed').classList.toggle('show', n > 0);
+  $('#bagProceed').classList.toggle('dis', n === 0);
+}
+function setCart(a) { R.setCart(a); refreshCartUI(); }
+bAdd.addEventListener('click', () => {
+  const p = cur(); if (!p) return;
+  const c = curColor(p), size = S.size[p.id];
+  if (c[2] <= 0) return;
+  const key = p.id + '|' + c[0] + '|' + size;
+  const a = R.cart();
+  const ex = a.find(x => x.key === key);
+  if (ex) {
+    if (ex.qty >= c[2]) { toast('Only ' + c[2] + ' in stock for ' + c[0]); return; }
+    ex.qty++;
+  } else {
+    a.push({ key, id: p.id, name: p.name, category: CAL(p.cat), color: c[0], hex: c[1], size, price: p.price, qty: 1 });
+  }
+  setCart(a);
+  toast('Added to bag · ' + p.name + ' · ' + c[0] + ' / ' + size);
+  if (openDrawer === 'bag') renderBag();
+});
+
+/* ================= drawers ================= */
+let openDrawer = null;
+const scrim = $('#scrim');
+function showDrawer(which) {
+  closeDrawers(true);
+  openDrawer = which;
+  const d = which === 'fav' ? $('#favDrawer') : $('#bagDrawer');
+  which === 'fav' ? renderFavs() : renderBag();
+  d.classList.add('show'); d.setAttribute('aria-hidden', 'false');
+  scrim.classList.add('show');
+}
+function closeDrawers(silent) {
+  $$('.drawer').forEach(d => { d.classList.remove('show'); d.setAttribute('aria-hidden', 'true'); });
+  if (!silent) scrim.classList.remove('show');
+  openDrawer = null;
+}
+$('#favBtn').addEventListener('click', () => showDrawer('fav'));
+$('#bagBtn').addEventListener('click', () => showDrawer('bag'));
+scrim.addEventListener('click', () => closeDrawers());
+$$('[data-close]').forEach(b => b.addEventListener('click', () => closeDrawers()));
+
+const thumbHTML = () => '<div class="thumb">' + R.garmentHTML() + '</div>';
+const stockOf = x => { const p = byId(x.id); if (!p) return 0; const c = p.colors.find(k => k[0] === x.color); return c ? c[2] : 0; };
+function renderBag() {
+  const a = R.cart(), list = $('#bagList');
+  if (!a.length) {
+    list.innerHTML = '<div class="empty">Your bag is empty.<br>Pick a drop from the arc and tap <b>Add to Cart</b>.</div>';
+  } else {
+    list.innerHTML = a.map((x, i) =>
+      '<div class="it" data-i="' + i + '">' + thumbHTML() +
+      '<div><h3>' + esc(x.name) + '</h3><p>' + esc(x.category) + ' · ' + esc(x.color) + ' · ' + esc(x.size) + '</p>' +
+      '<div class="qty"><button type="button" data-q="-1" aria-label="Decrease quantity">−</button><span>' + x.qty + '</span><button type="button" data-q="1" aria-label="Increase quantity">+</button></div></div>' +
+      '<div><div class="pr">' + inr(x.price * x.qty) + '</div><button type="button" class="rm" data-rm>Remove</button></div></div>').join('');
+    $$('.it', list).forEach((row, i) => R.paintGarment($('.gv', row), byId(a[i].id), a[i].hex));
+  }
+  $('#bagSub').textContent = inr(a.reduce((s, x) => s + x.price * x.qty, 0));
+}
+$('#bagList').addEventListener('click', e => {
+  const row = e.target.closest('.it'); if (!row) return;
+  const a = R.cart(), i = +row.dataset.i, x = a[i];
+  const q = e.target.closest('[data-q]');
+  if (q) {
+    const nq = x.qty + +q.dataset.q, max = stockOf(x);
+    if (nq > max) { toast(max ? 'Only ' + max + ' in stock' : 'This colour is now out of stock'); return; }
+    if (nq <= 0) a.splice(i, 1); else x.qty = nq;
+  } else if (e.target.closest('[data-rm]')) {
+    a.splice(i, 1);
+    toast('Removed ' + x.name);
+  } else return;
+  setCart(a); renderBag();
+});
+function renderFavs() {
+  const a = favs().filter(byId), list = $('#favList');
+  if (!a.length) { list.innerHTML = '<div class="empty">No favourites yet.<br>Tap ♥ on any garment to save it here.</div>'; return; }
+  list.innerHTML = a.map(id => {
+    const p = byId(id);
+    return '<div class="it" data-id="' + esc(id) + '">' + thumbHTML() +
+      '<div><h3>' + esc(p.name) + '</h3><p>' + CAL(p.cat) + ' · ' + inr(p.price) + '</p><button type="button" class="tryb" data-try>Try On</button></div>' +
+      '<div><button type="button" class="rm" data-rm>Remove</button></div></div>';
+  }).join('');
+  $$('.it', list).forEach(row => { const p = byId(row.dataset.id); R.paintGarment($('.gv', row), p, curColor(p)[1]); });
+}
+$('#favList').addEventListener('click', e => {
+  const row = e.target.closest('.it'); if (!row) return;
+  const id = row.dataset.id;
+  if (e.target.closest('[data-rm]')) { setFavs(favs().filter(x => x !== id)); renderFavs(); updateBuy(); return; }
+  if (e.target.closest('[data-try]')) {
+    closeDrawers();
+    const p = byId(id); if (!p) return;
+    if (S.tab !== 'all' && S.tab !== p.cat) setTab(p.cat);
+    const li = S.list.indexOf(p);
+    const base = Math.round(S.pos), slot = mod(base, N);
+    let best = null;
+    for (let i = 0; i < N; i++) if (i % S.list.length === li) { const d = mod(i - slot + N / 2, N) - N / 2; if (best === null || Math.abs(d) < Math.abs(best)) best = d; }
+    if (best !== null) goTo(base + best);
+  }
+});
+
+/* ================= live updates from admin.html / billing.html (other tabs) ================= */
+let catSig = JSON.stringify(P);
+function applyCatalog() {
+  if (isDemo) return;
+  let np = R.loadCatalog();
+  if (!np.length) np = R.seedCatalog();
+  const sg = JSON.stringify(np);
+  if (sg === catSig) return;
+  catSig = sg; P = np;
+  syncState();
+  S.model = null; S.modelBase = null;
+  setTab(S.tab, true);
+  if (openDrawer === 'bag') renderBag();
+  if (openDrawer === 'fav') renderFavs();
+}
+document.addEventListener('rytham:catalog', applyCatalog);   /* live Firestore products via rytham-cloud.js */
+addEventListener('storage', e => {
+  if (e.key === R.KEY.catalog) applyCatalog();
+  if (e.key === R.KEY.cart) { refreshCartUI(); if (openDrawer === 'bag') renderBag(); }
+  if (e.key === R.KEY.favs) { setFavs(favs()); updateBuy(); }
+});
+
+/* ================= boot ================= */
+/* measure the buy card so the arc + model always stack above it (no bottom cut-off on any phone) */
+const buyEl = $('.buy');
+const setBuyH = () => document.documentElement.style.setProperty('--buyH', Math.ceil(buyEl.getBoundingClientRect().height) + 'px');
+setBuyH();
+if ('ResizeObserver' in window) new ResizeObserver(setBuyH).observe(buyEl);
+addEventListener('resize', setBuyH);
+setFavs(favs());
+refreshCartUI();
+movePill();
+addEventListener('resize', movePill);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(movePill);
+S.list = listFor('all');
+fillCards();
+R.warm(S.list, S.list[0] && S.list[0].id);
+S.sel = 0;
+updateBuy();
+tryOn(true);
+S.pos = reduce ? 0 : -4;
+goTo(0);
+/* deep link from product.html: tryon.html?id=<productId> → spin straight to that garment */
+(function () {
+  const want = new URLSearchParams(location.search).get('id');
+  const p = want && byId(want);
+  if (!p) return;
+  if (p.cat === 'kids') { setTab('kids'); return; }
+  const li = S.list.indexOf(p);
+  if (li >= 0 && li < N) goTo(li);
+})();
+requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

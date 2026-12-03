@@ -1,0 +1,100 @@
+rules_version = '2';
+
+// RYTHAM — Cloud Firestore security rules (heyrytham.in)
+// Publish: Firebase Console → Firestore Database → Rules → paste → Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    // Owner account only, and only with a verified email (stops anyone from
+    // registering the owner's address with email/password before the owner does).
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() == 'aanandh.chand@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+    function signedIn() { return request.auth != null; }
+    function orderPath(id) { return /databases/$(database)/documents/orders/$(id); }
+
+    // one colour entry may only lose stock: same name + hex, stock is a whole number >= 0 and <= before
+    function colourOk(b, a, i) {
+      return i >= b.size() || (
+        a[i].name == b[i].name
+        && a[i].hex == b[i].hex
+        && a[i].stock is int
+        && a[i].stock >= 0
+        && a[i].stock <= b[i].stock
+      );
+    }
+
+    // public checkout: decrement colour stock, only inside the same transaction
+    // that creates a brand-new order (lastOrder = that order's ID)
+    function isCheckoutDecrement() {
+      let b = resource.data;
+      let a = request.resource.data;
+      return a.diff(b).affectedKeys().hasOnly(['colors', 'lastOrder'])
+        && a.lastOrder is string
+        && a.lastOrder != b.get('lastOrder', '')
+        && !exists(orderPath(a.lastOrder))
+        && existsAfter(orderPath(a.lastOrder))
+        && a.colors is list
+        && a.colors.size() == b.colors.size()
+        && b.colors.size() <= 10
+        && colourOk(b.colors, a.colors, 0) && colourOk(b.colors, a.colors, 1)
+        && colourOk(b.colors, a.colors, 2) && colourOk(b.colors, a.colors, 3)
+        && colourOk(b.colors, a.colors, 4) && colourOk(b.colors, a.colors, 5)
+        && colourOk(b.colors, a.colors, 6) && colourOk(b.colors, a.colors, 7)
+        && colourOk(b.colors, a.colors, 8) && colourOk(b.colors, a.colors, 9);
+    }
+
+    function validOrder(orderId) {
+      let o = request.resource.data;
+      return o.orderId == orderId
+        && o.status == 'Pending Verification'
+        && o.utr is string && o.utr.matches('^[0-9]{12}$')
+        && o.customer.name is string && o.customer.name.size() >= 2 && o.customer.name.size() <= 80
+        && o.customer.phone is string && o.customer.phone.matches('^[6-9][0-9]{9}$')
+        && o.delivery.mode in ['Home Delivery', 'Store Pickup']
+        && o.items is list && o.items.size() >= 1 && o.items.size() <= 30
+        && o.total is number && o.total > 0
+        && o.createdAt == request.time
+        && (o.userId == null || (signedIn() && o.userId == request.auth.uid));
+    }
+
+    // ---------- products: public catalogue ----------
+    match /products/{productId} {
+      allow read: if true;
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || isCheckoutDecrement();
+    }
+
+    // ---------- customer profiles: owner only ----------
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+      allow read: if isAdmin();
+    }
+
+    // ---------- orders ----------
+    match /orders/{orderId} {
+      allow create: if validOrder(orderId);
+      allow read: if isAdmin() || (signedIn() && resource.data.userId == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
+    // ---------- guest tracking: doc ID = <orderId>_<10-digit phone>, no address/PII ----------
+    match /tracking/{key} {
+      allow get: if true;                 // needs both the order ID and the phone number
+      allow list: if isAdmin();
+      allow create: if isAdmin() || (
+        request.resource.data.orderId is string
+        && request.resource.data.phone is string
+        && key == request.resource.data.orderId + '_' + request.resource.data.phone
+        && request.resource.data.status == 'Pending Verification'
+        && !exists(orderPath(request.resource.data.orderId))
+        && existsAfter(orderPath(request.resource.data.orderId))
+      );
+      allow update, delete: if isAdmin();
+    }
+  }
+}
