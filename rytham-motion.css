@@ -1,0 +1,49 @@
+/* RYTHAM shared motion tokens — loaded by index.html, collections.html, product.html.
+   Rules: animate transform / opacity / clip-path only; states driven by classes or
+   cancellable WAAPI so they can be interrupted; everything rests under reduced motion. */
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);      /* entrances, reveals, drawers */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* bag / badge pops only */
+  --press: scale(0.97);
+  --t-xfade: 180ms;   /* swatch crossfade */
+  --t-reveal: 900ms;  /* line-mask reveal */
+}
+
+/* ---------- line-mask reveal (index: .p-head, .footer .quote) ----------
+   JS splits a heading into .rv-line > span and adds .rv-wait to the block only when
+   IntersectionObserver exists and motion is allowed, so without JS nothing is hidden. */
+.rv-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: .1em;
+  margin-bottom: -.1em
+}
+
+.rv-line > span {
+  display: block;
+  transition: transform var(--t-reveal) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 90ms)
+}
+
+.rv-wait .rv-line > span {
+  transform: translateY(105%)
+}
+
+.rv-clip {
+  transition: clip-path var(--t-reveal) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 90ms)
+}
+
+.rv-wait .rv-clip {
+  clip-path: inset(0 0 100% 0)
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rv-wait .rv-line > span {
+    transform: none
+  }
+
+  .rv-wait .rv-clip {
+    clip-path: none
+  }
+}

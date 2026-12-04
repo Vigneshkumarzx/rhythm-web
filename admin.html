@@ -212,8 +212,8 @@ details.fit[open] summary::after{content:" −"}
 .chead,.crow{grid-template-columns:44px 1fr 92px 92px 36px}
 .progress{font-size:12px;color:var(--mute);margin-right:auto;align-self:center}
 .orders-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.orders-top button{height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:700;color:var(--mute)}
-.orders-top button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.orders-top [data-f]{height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:700;color:var(--mute)}
+.orders-top [data-f].on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .orders-top input{margin-left:auto;height:36px;min-width:220px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;outline:none}
 .order .utr{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 10px;border-radius:10px;background:#fff4dc;font-family:ui-monospace,Menlo,monospace;font-size:13px;font-weight:700}
 .order .utr button{font-family:"Inter";font-size:11px;color:var(--accent);text-decoration:underline}
@@ -394,6 +394,8 @@ details.fit[open] summary::after{content:" −"}
       <button data-f="Delivered">Delivered</button>
       <button data-f="Cancelled">Cancelled</button>
       <input id="oSearch" type="search" placeholder="Search ID, name, phone, UTR…" aria-label="Search orders">
+      <button class="btn ghost sm lbl" type="button" id="oExportCsv" title="Download filtered orders as Excel CSV">Export Excel (.csv)</button>
+      <button class="btn alt sm lbl" type="button" id="oCopySheets" title="Copy filtered orders to paste into Google Sheets">Copy for Sheets</button>
     </div>
     <div class="orders" id="orders"><div class="card empty">Loading orders…</div></div>
   </section>
@@ -1015,11 +1017,14 @@ function waText(o, st) {
   };
   return 'Hi ' + n + ', ' + (M[st] || 'update on your RYTHAM order ' + id + ': ' + st) + '\nTrack: ' + RC.trackingUrl(id, o.customer && o.customer.phone);
 }
+function filteredOrders() {
+  const q = ($('#oSearch').value || '').trim().toLowerCase();
+  return orders.filter(o => (oFilter === 'all' || o.status === oFilter) &&
+    (!q || [o.orderId, o.utr, o.customer && o.customer.name, o.customer && o.customer.phone].join(' ').toLowerCase().includes(q)));
+}
 function renderOrders() {
   const box = $('#orders');
-  const q = ($('#oSearch').value || '').trim().toLowerCase();
-  const list = orders.filter(o => (oFilter === 'all' || o.status === oFilter) &&
-    (!q || [o.orderId, o.utr, o.customer && o.customer.name, o.customer && o.customer.phone].join(' ').toLowerCase().includes(q)));
+  const list = filteredOrders();
   if (!orders.length) { box.innerHTML = '<div class="card empty">No orders yet. New checkouts appear here instantly.</div>'; return; }
   if (!list.length) { box.innerHTML = '<div class="card empty">No orders match this filter.</div>'; return; }
   box.innerHTML = list.map(o => {
@@ -1043,6 +1048,70 @@ $('#oFilter').addEventListener('click', e => {
   oFilter = b.dataset.f; $$('#oFilter [data-f]').forEach(x => x.classList.toggle('on', x === b)); renderOrders();
 });
 $('#oSearch').addEventListener('input', renderOrders);
+function orderRows(list, forSheets) {
+  const HEAD = ['Order ID', 'Date', 'Status', 'Customer Name', 'Phone', 'Email', 'Delivery Mode', 'Address', 'Pincode', 'Items', 'Qty', 'Promo', 'Discount (INR)', 'Total (INR)', 'Payment', 'UTR', 'Account'];
+  const safe = v => {
+    let s = String(v == null ? '' : v).replace(/[\r\n]+/g, ', ').trim();
+    if (/^[=+\-@\t]/.test(s)) s = "'" + s;
+    return s;
+  };
+  const digits = v => {
+    const d = String(v == null ? '' : v).replace(/\D/g, '');
+    if (!d) return '';
+    return forSheets ? "'" + d : '="' + d + '"'; /* keeps 10/12-digit numbers out of scientific notation */
+  };
+  const rows = list.map(o => {
+    const c = o.customer || {}, d = o.delivery || {}, items = o.items || [];
+    const when = RC.toDate(o.createdAt);
+    const itemsText = items.map(x => x.name + ' (' + x.color + ' / ' + x.size + ' x' + x.qty + ')').join('; ');
+    const qty = items.reduce((s, x) => s + (Number(x.qty) || 0), 0);
+    return [
+      safe(o.orderId),
+      safe(when ? when.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : ''),
+      safe(o.status || 'Pending Verification'),
+      safe(c.name),
+      digits(c.phone),
+      safe(c.email),
+      safe(d.mode),
+      safe(d.mode === 'Store Pickup' ? 'Free Store Pickup — Vellanapatti' : d.address),
+      safe(d.pincode),
+      safe(itemsText),
+      qty,
+      safe(o.promo),
+      Number(o.discount || 0),
+      Number(o.total || 0),
+      safe(o.payment || 'UPI'),
+      digits(o.utr),
+      o.userId ? 'Signed-in' : 'Guest',
+    ];
+  });
+  return [HEAD].concat(rows);
+}
+$('#oExportCsv').addEventListener('click', () => {
+  const list = filteredOrders();
+  if (!list.length) { toast('No orders to export'); return; }
+  const csv = orderRows(list, false)
+    .map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(','))
+    .join('\r\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'rytham-orders-' + new Date().toISOString().slice(0, 10) + '.csv';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast('Exported ' + list.length + ' order' + (list.length === 1 ? '' : 's') + ' to Excel CSV');
+});
+$('#oCopySheets').addEventListener('click', async () => {
+  const list = filteredOrders();
+  if (!list.length) { toast('No orders to copy'); return; }
+  const tsv = orderRows(list, true)
+    .map(r => r.map(v => String(v).replace(/\t/g, ' ')).join('\t'))
+    .join('\n');
+  try {
+    await navigator.clipboard.writeText(tsv);
+    toast('Copied ' + list.length + ' order' + (list.length === 1 ? '' : 's') + ' — paste into Google Sheets (Cmd+V)');
+  } catch (ex) { toast('Clipboard blocked — use Export Excel (.csv) instead'); }
+});
 $('#orders').addEventListener('click', e => {
   const cp = e.target.closest('[data-copy]');
   if (cp && navigator.clipboard) navigator.clipboard.writeText(cp.dataset.copy).then(() => toast('UTR copied'));

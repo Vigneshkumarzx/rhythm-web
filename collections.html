@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Archivo:wght@700;800;900&display=swap">
+<link rel="stylesheet" href="rytham-motion.css">
 <style>
 :root{
   --bg:#f7f5f2;--white:#ffffff;--ink:#0b0b0b;--mute:#6f6a63;--line:rgba(11,11,11,.09);
@@ -30,6 +31,10 @@ input,select{font:inherit;color:inherit}
 
 /* ---------- sticky header ---------- */
 .hdr{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+/* scroll elevation: a soft shade under the stuck header, faded by opacity only */
+.hdr::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;background:linear-gradient(180deg,rgba(30,24,18,.09),rgba(30,24,18,0));opacity:0;transition:opacity .3s var(--ease-out);pointer-events:none}
+.hdr.up::after{opacity:1}
+.hdr-sentinel{height:1px;margin-bottom:-1px;pointer-events:none}
 .hdr-in{max-width:1320px;margin:0 auto;padding:0 24px}
 .row1{display:flex;align-items:center;gap:18px;height:66px}
 .logo{display:inline-flex;align-items:center;gap:10px;font-family:"Archivo",sans-serif;font-weight:900;font-size:22px;letter-spacing:.08em;flex:none}
@@ -84,6 +89,12 @@ main{max-width:1320px;margin:0 auto;padding:22px 24px 70px}
 }
 .pimg::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);background-size:220% 100%;animation:shimmer 1.4s linear infinite;pointer-events:none}
 .pc.loaded .pimg::after{display:none}
+/* entrance: JS adds .pre only when motion is allowed; the WAAPI entrance takes over from it */
+.pc.pre{opacity:0}
+/* swatch crossfade: a snapshot of the old colour sits on top and fades over 180ms */
+.pimg .xf{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;pointer-events:none;opacity:1;transition:opacity var(--t-xfade) var(--ease-out)}
+.pimg .xf.out{opacity:0}
+.pc.swap .pimg img:not(.xf){transition:none}
 @keyframes shimmer{from{background-position:120% 0}to{background-position:-120% 0}}
 .badge{position:absolute;left:10px;top:10px;z-index:2;padding:5px 8px;border-radius:6px;background:rgba(255,255,255,.92);font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
 .wl{position:absolute;right:10px;top:10px;z-index:2;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.08);transition:transform .25s var(--ease)}
@@ -169,6 +180,7 @@ main{max-width:1320px;margin:0 auto;padding:22px 24px 70px}
 
 <div class="promo">Free store pickup at Vellanapatti, Coimbatore · Use <b>RYTHAM10</b> for 10% off</div>
 
+<div class="hdr-sentinel" aria-hidden="true"></div>
 <header class="hdr">
   <div class="hdr-in">
     <div class="row1">
@@ -295,9 +307,9 @@ function loadCard(card) {
   const want = p.id + '|' + ci; card.dataset.want = want;
   R.garmentUrl(p, ci).then(u => {
     if (card.dataset.want !== want) return;
-    g.onload = () => { g.classList.add('ready'); card.classList.add('loaded'); };
+    g.onload = () => { g.classList.add('ready'); card.classList.add('loaded'); settleSwap(card); };
     g.src = u;
-  }).catch(() => card.classList.add('loaded'));
+  }).catch(() => { card.classList.add('loaded'); settleSwap(card); });
   R.modelUrl(p, ci).then(u => {
     if (!u || card.dataset.want !== want) return;
     m.onload = () => m.classList.add('ready');
@@ -308,6 +320,63 @@ function loadCard(card) {
 const io = 'IntersectionObserver' in window
   ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); loadCard(e.target); } }), { rootMargin: '300px' })
   : null;
+
+/* ---------- motion ---------- */
+const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
+const still = () => reduceMQ.matches;
+const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+/* staggered card entrance: cards arriving together stagger 60ms apart, capped at 360ms */
+const enterIO = 'IntersectionObserver' in window
+  ? new IntersectionObserver(es => {
+      es.filter(e => e.isIntersecting)
+        .sort((a, b) => (a.target.compareDocumentPosition(b.target) & 4) ? -1 : 1)
+        .forEach((e, k) => {
+          const c = e.target;
+          enterIO.unobserve(c);
+          c.classList.remove('pre');
+          if (still()) return;
+          c.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }],
+            { duration: 560, delay: Math.min(k, 6) * 60, easing: EASE_OUT, fill: 'backwards' });
+        });
+    }, { rootMargin: '0px 0px -6% 0px' })
+  : null;
+function enterCards() {
+  if (!enterIO || still()) return;
+  $$('.pc:not(.sk)').forEach(c => { c.classList.add('pre'); enterIO.observe(c); });
+}
+
+/* swatch crossfade: freeze the current picture on top, fade it out once the new colour is ready */
+function snapSwap(card) {
+  if (still()) return;
+  const box = card.querySelector('.pimg');
+  if (!box || box.querySelector('.xf')) { card.classList.add('swap'); return; } /* rapid clicks keep the first snapshot */
+  const vis = Array.from(box.querySelectorAll('img.ready')).find(i => getComputedStyle(i).opacity > 0.5);
+  if (!vis) return;
+  const x = vis.cloneNode();
+  x.classList.remove('ready');
+  x.classList.add('xf');
+  x.alt = '';
+  x.setAttribute('aria-hidden', 'true');
+  box.appendChild(x);
+  card.classList.add('swap');
+}
+function settleSwap(card) {
+  const x = card.querySelector('.pimg .xf');
+  if (!x) { card.classList.remove('swap'); return; }
+  const done = () => { x.remove(); card.classList.remove('swap'); };
+  requestAnimationFrame(() => {
+    x.classList.add('out');
+    x.addEventListener('transitionend', done, { once: true });
+    setTimeout(done, 400); /* fallback if transitionend never fires */
+  });
+}
+
+/* header elevation once the page scrolls under it */
+const hdr = $('.hdr'), hdrSentinel = $('.hdr-sentinel');
+if (hdr && hdrSentinel && 'IntersectionObserver' in window) {
+  new IntersectionObserver(([e]) => hdr.classList.toggle('up', !e.isIntersecting)).observe(hdrSentinel);
+}
 
 function render() {
   counts();
@@ -330,6 +399,7 @@ function render() {
     return;
   }
   view.innerHTML = '<div class="grid">' + list.map(cardHTML).join('') + '</div>';
+  enterCards();
   $$('.pc').forEach(c => (io ? io.observe(c) : loadCard(c)));
 }
 function syncURL() {
@@ -364,6 +434,7 @@ $('#view').addEventListener('click', e => {
     e.preventDefault(); e.stopPropagation();
     state.color[card.dataset.id] = +dot.dataset.ci;
     card.querySelectorAll('.dots button').forEach(b => b.classList.toggle('on', b === dot));
+    snapSwap(card);
     card.classList.remove('has-model');
     card.querySelectorAll('.pimg img').forEach(i => i.classList.remove('ready'));
     loadCard(card);

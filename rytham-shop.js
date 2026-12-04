@@ -11,8 +11,12 @@ const css = `
 .rs-scrim{position:fixed;inset:0;z-index:90;background:rgba(11,11,11,.32);opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s linear .35s}
 .rs-scrim.show{opacity:1;visibility:visible;transition:opacity .35s ease}
 .rs-drawer{position:fixed;top:0;right:0;bottom:0;z-index:91;width:min(420px,100vw);background:#fff;display:flex;flex-direction:column;
-  transform:translateX(100%);visibility:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1),visibility 0s linear .45s;box-shadow:-20px 0 60px rgba(0,0,0,.12);font-family:"Inter",system-ui,sans-serif;color:#0b0b0b}
-.rs-drawer.show{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.2,.8,.2,1),visibility 0s}
+  transform:translateX(100%);visibility:hidden;transition:transform .52s var(--ease-out,cubic-bezier(.22,1,.36,1)),visibility 0s linear .52s;box-shadow:-20px 0 60px rgba(0,0,0,.12);font-family:"Inter",system-ui,sans-serif;color:#0b0b0b}
+.rs-drawer.show{transform:none;visibility:visible;transition:transform .52s var(--ease-out,cubic-bezier(.22,1,.36,1)),visibility 0s}
+.rs-fly{position:fixed;left:0;top:0;z-index:96;width:96px;height:112px;border-radius:16px;background:#fff;border:1px solid rgba(11,11,11,.08);
+  box-shadow:0 18px 42px rgba(11,11,11,.22),0 4px 12px rgba(11,11,11,.08);overflow:hidden;pointer-events:none;will-change:transform,opacity}
+.rs-fly img{width:100%;height:100%;display:block;object-fit:contain;padding:10%;background:#f7f5f2}
+.rs-bag-ring{position:fixed;left:0;top:0;z-index:95;width:44px;height:44px;border-radius:999px;border:2px solid #ff5a1f;pointer-events:none;will-change:transform,opacity}
 .rs-h{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid rgba(11,11,11,.08)}
 .rs-h h2{font-family:"Archivo",sans-serif;font-weight:900;font-size:18px;text-transform:uppercase;letter-spacing:.01em}
 .rs-x{width:36px;height:36px;border-radius:50%;background:#f3f1ee;border:0;font-size:15px;cursor:pointer}
@@ -31,7 +35,8 @@ const css = `
 .rs-it p{font-size:12px;color:#6f6a63;margin-top:3px}
 .rs-q{display:flex;align-items:center;gap:6px;margin-top:8px}
 .rs-q button{width:28px;height:28px;border-radius:8px;border:1px solid rgba(11,11,11,.14);background:#fff;font-weight:800;cursor:pointer}
-.rs-q span{min-width:20px;text-align:center;font-weight:700;font-size:13px}
+.rs-q .rs-n{display:inline-block;min-width:20px;height:20px;line-height:20px;overflow:hidden;text-align:center;font-weight:700;font-size:13px}
+.rs-q .rs-n b{display:block;font-weight:inherit}
 .rs-pr{font-weight:800;font-size:14px;text-align:right}
 .rs-rm{display:block;margin:8px 0 0 auto;background:none;border:0;font-size:11.5px;color:#6f6a63;text-decoration:underline;cursor:pointer}
 .rs-rm:hover{color:#d93a2b}
@@ -89,8 +94,9 @@ function stockOf(item) {
   const p = catalog().find(x => x.id === item.id); if (!p) return 0;
   const c = p.colors.find(k => k[0] === item.color); return c ? c[2] : 0;
 }
-/* add one unit of product p in colour index ci and size; returns {ok, msg} */
-function addToCart(p, ci, size) {
+/* add one unit of product p in colour index ci and size; returns {ok, msg}.
+   opts.hold keeps the header bag count unchanged until flyToBag lands. */
+function addToCart(p, ci, size, opts) {
   const c = p.colors[ci];
   if (!c || c[2] <= 0) return { ok: false, msg: 'This colour is out of stock' };
   if (!size) return { ok: false, msg: 'Please select a size' };
@@ -102,30 +108,175 @@ function addToCart(p, ci, size) {
     a.push({ key, id: p.id, name: p.name, category: R.CAT_LABEL[p.cat] || '', color: c[0], hex: c[1], size, price: p.price, qty: 1 });
   }
   R.setCart(a);
+  if (opts && opts.hold) holdBag = true;
   refresh();
   return { ok: true, msg: 'Added to bag · ' + p.name + ' · ' + c[0] + ' / ' + size };
 }
 
+/* ---------- motion helpers ---------- */
+const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
+const still = () => reduceMQ.matches;
+const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';     /* = --ease-out in rytham-motion.css */
+const EASE_SPRING = 'cubic-bezier(0.34, 1.56, 0.64, 1)'; /* = --ease-spring */
+const running = new WeakMap();                          /* element -> its current pop, so a new one replaces it */
+function play(el, frames, opts) {
+  if (!el || still() || !el.animate) return null;
+  const prev = running.get(el); if (prev) prev.cancel();
+  const a = el.animate(frames, opts);
+  running.set(el, a);
+  return a;
+}
+const bagCount = () => R.cart().reduce((s, x) => s + x.qty, 0);
+const bagTarget = () => Array.from(document.querySelectorAll('[data-open="bag"]'))
+  .find(b => { const r = b.getBoundingClientRect(); return r.width && r.height && r.bottom > 0 && r.top < innerHeight; }) || null;
+
+/* spring-catch bounce on the bag button + expanding accent ring + badge pop */
+function bumpBag(target) {
+  const b = target || bagTarget();
+  play(b, [
+    { transform: 'scale(1)', offset: 0 },
+    { transform: 'scale(1.2, 0.86) translateY(3px)', offset: 0.28 },
+    { transform: 'scale(0.94, 1.08) translateY(-2px)', offset: 0.62 },
+    { transform: 'scale(1)', offset: 1 },
+  ], { duration: 520, easing: EASE_OUT });
+  const n = (b && b.querySelector('[data-count="bag"]')) || document.querySelector('[data-count="bag"]');
+  play(n, [
+    { transform: 'scale(0.35)', offset: 0 },
+    { transform: 'scale(1.28)', offset: 0.6 },
+    { transform: 'scale(1)', offset: 1 },
+  ], { duration: 440, easing: EASE_SPRING });
+  if (b && !still() && document.body.animate) {
+    const r = b.getBoundingClientRect();
+    if (r.width && r.height) {
+      const ring = document.createElement('div');
+      ring.className = 'rs-bag-ring';
+      ring.setAttribute('aria-hidden', 'true');
+      ring.style.left = (r.left + r.width / 2 - 22) + 'px';
+      ring.style.top = (r.top + r.height / 2 - 22) + 'px';
+      document.body.appendChild(ring);
+      const ra = ring.animate([
+        { transform: 'scale(0.55)', opacity: 0.7 },
+        { transform: 'scale(1.95)', opacity: 0 },
+      ], { duration: 520, easing: EASE_OUT, fill: 'forwards' });
+      ra.finished.then(() => ring.remove(), () => ring.remove());
+    }
+  }
+}
+
+/* fly a product card clone from sourceEl (or fallbackEl when scrolled offscreen) to the bag along
+   a deliberate 3-beat arc (~760ms): lift -> glide -> tuck into bag. Resolves when caught. */
+let flight = null, holdBag = false;
+function flyToBag(sourceEl, targetEl, fallbackEl) {
+  const target = targetEl || bagTarget();
+  if (flight) flight.cancel();
+  const finish = () => { holdBag = false; writeCounts(); bumpBag(target); };
+  if (!sourceEl || !target || still() || !document.body.animate) { finish(); return Promise.resolve(); }
+  let originEl = sourceEl;
+  let s = originEl.getBoundingClientRect();
+  const offscreen = !s.width || !s.height || s.bottom < 40 || s.top > innerHeight - 40;
+  if (offscreen && fallbackEl) {
+    const fr = fallbackEl.getBoundingClientRect();
+    if (fr.width && fr.height) { originEl = fallbackEl; s = fr; }
+  }
+  const t = target.getBoundingClientRect();
+  if (!s.width || !s.height || !t.width || !t.height) { finish(); return Promise.resolve(); }
+
+  const W = 96, H = 112;
+  const x0 = s.left + s.width / 2, y0 = s.top + s.height / 2;
+  const x2 = t.left + t.width / 2, y2 = t.top + t.height / 2;
+  const liftY = Math.max(48, Math.min(y0, y2) - Math.min(160, Math.max(90, Math.abs(y0 - y2) * 0.35)));
+  const x1 = x0 + (x2 - x0) * 0.32, y1 = liftY;
+  const s0 = originEl === sourceEl ? Math.min(1.35, Math.max(0.85, Math.min(s.width, s.height) * 0.36 / W)) : 0.72;
+  const easeInOut = u => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+
+  /* gentle recoil on the visible gallery image as the clone lifts out */
+  if (originEl === sourceEl) {
+    play(sourceEl, [
+      { transform: 'scale(1)', offset: 0 },
+      { transform: 'scale(0.96)', offset: 0.35 },
+      { transform: 'scale(1)', offset: 1 },
+    ], { duration: 340, easing: EASE_OUT });
+  }
+
+  const frames = [];
+  for (let k = 0, N = 28; k <= N; k++) {
+    const raw = k / N;
+    let x, y, sc, rot, op;
+    if (raw <= 0.18) {
+      /* Beat 1: soft lift & tilt toward travel direction */
+      const p = raw / 0.18;
+      const ep = 1 - Math.pow(1 - p, 3);
+      x = x0;
+      y = y0 - 20 * ep;
+      sc = s0 * (0.9 + 0.16 * ep);
+      rot = (x2 >= x0 ? -6 : 6) * ep;
+      op = Math.min(1, p * 2.2);
+    } else {
+      /* Beat 2 & 3: smooth Bezier arc into the bag mouth */
+      const u = easeInOut((raw - 0.18) / 0.82);
+      const v = 1 - u;
+      const startY = y0 - 20;
+      x = v * v * x0 + 2 * v * u * x1 + u * u * x2;
+      y = v * v * startY + 2 * v * u * y1 + u * u * y2;
+      sc = s0 * 1.06 + (0.14 - s0 * 1.06) * Math.pow(u, 0.85);
+      const tiltDir = x2 >= x0 ? 1 : -1;
+      rot = tiltDir * (-6 + 14 * Math.sin(u * Math.PI));
+      op = u > 0.78 ? Math.max(0, 1 - (u - 0.78) / 0.22) : 1;
+    }
+    frames.push({
+      offset: raw,
+      opacity: op,
+      transform: 'translate(' + (x - W / 2).toFixed(1) + 'px,' + (y - H / 2).toFixed(1) + 'px) scale(' + sc.toFixed(3) + ') rotate(' + rot.toFixed(1) + 'deg)',
+    });
+  }
+
+  const clone = document.createElement('div');
+  clone.className = 'rs-fly';
+  clone.setAttribute('aria-hidden', 'true');
+  const src = sourceEl.currentSrc || sourceEl.src || (sourceEl.querySelector && (sourceEl.querySelector('img') || {}).currentSrc);
+  if (src) { const im = new Image(); im.alt = ''; im.src = src; clone.appendChild(im); }
+  clone.style.transform = frames[0].transform;
+  document.body.appendChild(clone);
+  holdBag = true;
+  const a = clone.animate(frames, { duration: 760, easing: 'linear', fill: 'forwards' });
+  flight = a;
+  const cleanup = () => { clone.remove(); if (flight === a) flight = null; };
+  return a.finished.then(() => { cleanup(); finish(); }, () => { cleanup(); });
+}
+
 /* ---------- counts ---------- */
-function refresh() {
+function writeCounts() {
   const cat = catalog();
-  const n = R.cart().reduce((s, x) => s + x.qty, 0);
+  const n = bagCount();
   const w = favs().filter(id => cat.some(p => p.id === id)).length;
-  document.querySelectorAll('[data-count="bag"]').forEach(e => { e.textContent = n; e.classList.toggle('zero', !n); });
+  if (!holdBag) document.querySelectorAll('[data-count="bag"]').forEach(e => { e.textContent = n; e.classList.toggle('zero', !n); });
   document.querySelectorAll('[data-count="wish"]').forEach(e => { e.textContent = w; e.classList.toggle('zero', !w); });
   $('#rsGo').classList.toggle('dis', !n);
-  if (open === 'bag') renderBag();
+}
+let quietBag = false; /* set while the bag list is being updated in place */
+function refresh() {
+  writeCounts();
+  if (open === 'bag' && !quietBag) renderBag();
   if (open === 'wish') renderWish();
   document.dispatchEvent(new CustomEvent('rytham:change'));
 }
 
 /* ---------- drawers ---------- */
 let open = null;
-function show(which) {
+function show(which, highlightKey) {
   close(true);
   open = which;
   const d = which === 'bag' ? $('#rsBag') : $('#rsWish');
   which === 'bag' ? renderBag() : renderWish();
+  /* rows follow the drawer in, 50ms apart, capped */
+  d.querySelectorAll('.rs-it').forEach((row, k) => {
+    const isNew = highlightKey && row.dataset.key === highlightKey;
+    play(row,
+      isNew
+        ? [{ opacity: 0, transform: 'translateX(36px) scale(0.97)' }, { opacity: 1, transform: 'none' }]
+        : [{ opacity: 0, transform: 'translateX(28px)' }, { opacity: 1, transform: 'none' }],
+      { duration: isNew ? 540 : 460, delay: 140 + Math.min(k, 6) * 50, easing: EASE_OUT, fill: 'backwards' });
+  });
   d.classList.add('show'); d.setAttribute('aria-hidden', 'false');
   $('#rsScrim').classList.add('show');
   document.documentElement.style.overflow = 'hidden';
@@ -143,14 +294,41 @@ function renderBag() {
   } else {
     list.innerHTML = a.map((x, i) => {
       const p = cat.find(q => q.id === x.id);
-      return '<div class="rs-it" data-i="' + i + '"><a class="rs-th"' + (p ? ' href="' + link(p) + '"' : '') + '>' + R.garmentHTML() + '</a>' +
+      return '<div class="rs-it" data-key="' + esc(x.key) + '"><a class="rs-th"' + (p ? ' href="' + link(p) + '"' : '') + '>' + R.garmentHTML() + '</a>' +
         '<div><h3>' + (p ? '<a href="' + link(p) + '">' + esc(x.name) + '</a>' : esc(x.name)) + '</h3><p>' + esc(x.color) + ' · Size ' + esc(x.size) + '</p>' +
-        '<div class="rs-q"><button type="button" data-q="-1" aria-label="Decrease quantity">−</button><span>' + x.qty + '</span><button type="button" data-q="1" aria-label="Increase quantity">+</button></div></div>' +
+        '<div class="rs-q"><button type="button" data-q="-1" aria-label="Decrease quantity">−</button><span class="rs-n" aria-live="polite"><b>' + x.qty + '</b></span><button type="button" data-q="1" aria-label="Increase quantity">+</button></div></div>' +
         '<div><div class="rs-pr">' + inr(x.price * x.qty) + '</div><button type="button" class="rs-rm" data-rm>Remove</button></div></div>';
     }).join('');
     list.querySelectorAll('.rs-it').forEach((row, i) => R.paintGarment(row.querySelector('.gv'), cat.find(q => q.id === a[i].id), a[i].hex));
   }
-  $('#rsSub').textContent = inr(a.reduce((s, x) => s + x.price * x.qty, 0));
+  writeSub(a);
+}
+const writeSub = a => { $('#rsSub').textContent = inr(a.reduce((s, x) => s + x.price * x.qty, 0)); };
+
+/* remove a bag row: it slides out, then the rows below glide up (FLIP, transform only) */
+function removeRow(row) {
+  row.dataset.gone = '1';
+  const list = row.parentNode;
+  const done = () => {
+    const below = [];
+    for (let n = row.nextElementSibling; n; n = n.nextElementSibling) below.push([n, n.getBoundingClientRect().top]);
+    row.remove();
+    below.forEach(([n, y0]) => {
+      const dy = y0 - n.getBoundingClientRect().top;
+      if (dy) play(n, [{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: 320, easing: EASE_OUT });
+    });
+    if (!list.querySelector('.rs-it')) renderBag();
+  };
+  const a = play(row, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(40px)' }],
+    { duration: 220, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' });
+  a ? a.finished.then(done, done) : done();
+}
+/* roll the quantity number up (more) or down (less) */
+function rollQty(row, qty, dir) {
+  const b = row.querySelector('.rs-n b');
+  b.textContent = qty;
+  play(b, [{ transform: 'translateY(' + (dir > 0 ? 100 : -100) + '%)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+    { duration: 260, easing: EASE_OUT });
 }
 function renderWish() {
   const cat = catalog(), ids = favs().filter(id => cat.some(p => p.id === id)), list = $('#rsWishList');
@@ -164,16 +342,26 @@ function renderWish() {
   list.querySelectorAll('.rs-it').forEach(row => { const p = cat.find(q => q.id === row.dataset.id); R.paintGarment(row.querySelector('.gv'), p, p.colors[0][1]); });
 }
 $('#rsBagList').addEventListener('click', e => {
-  const row = e.target.closest('.rs-it'); if (!row) return;
-  const a = R.cart(), i = +row.dataset.i, x = a[i]; if (!x) return;
+  const row = e.target.closest('.rs-it'); if (!row || row.dataset.gone) return;
+  const a = R.cart(), i = a.findIndex(x => x.key === row.dataset.key), x = a[i]; if (!x) return;
   const q = e.target.closest('[data-q]');
+  let gone = false;
   if (q) {
     const nq = x.qty + Number(q.dataset.q), max = stockOf(x);
     if (nq > max) { toast(max ? 'Only ' + max + ' left in ' + x.color : x.color + ' is now out of stock'); return; }
-    if (nq <= 0) a.splice(i, 1); else x.qty = nq;
-  } else if (e.target.closest('[data-rm]')) { a.splice(i, 1); toast('Removed ' + x.name); }
+    if (nq <= 0) { a.splice(i, 1); gone = true; } else x.qty = nq;
+  } else if (e.target.closest('[data-rm]')) { a.splice(i, 1); gone = true; toast('Removed ' + x.name); }
   else return;
-  R.setCart(a); refresh();
+  /* write the cart, then update this row in place instead of rebuilding the list */
+  R.setCart(a);
+  quietBag = true; refresh(); quietBag = false;
+  writeSub(a);
+  if (gone) removeRow(row);
+  else {
+    rollQty(row, x.qty, Number(q.dataset.q));
+    row.querySelector('.rs-pr').textContent = inr(x.price * x.qty);
+  }
+  bumpBag();
 });
 $('#rsWishList').addEventListener('click', e => {
   const row = e.target.closest('.rs-it'); if (!row || !e.target.closest('[data-unfav]')) return;
@@ -188,6 +376,6 @@ document.addEventListener('click', e => {
 });
 addEventListener('storage', e => { if ([R.KEY.cart, R.KEY.favs, R.KEY.catalog].includes(e.key)) refresh(); });
 
-R.shop = { toast, refresh, show, close, addToCart, toggleFav, isFav, favs, link };
+R.shop = { toast, refresh, show, close, addToCart, toggleFav, isFav, favs, link, flyToBag, bumpBag };
 refresh();
 })();

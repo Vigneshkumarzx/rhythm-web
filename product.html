@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Archivo:wght@700;800;900&display=swap">
+<link rel="stylesheet" href="rytham-motion.css">
 <style>
 :root{
   --bg:#f7f5f2;--white:#ffffff;--ink:#0b0b0b;--mute:#6f6a63;--line:rgba(11,11,11,.09);
@@ -115,8 +116,10 @@ main{max-width:1320px;margin:0 auto;padding:18px 24px 80px}
 .stock.out{color:var(--out);background:rgba(217,58,43,.08)}
 .ctas{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;margin-top:18px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:54px;border-radius:12px;font-size:14px;transition:background .25s,transform .25s var(--ease),color .25s,border-color .25s}
-.btn:active{transform:scale(.98)}
-.btn.add{background:var(--accent);color:#fff}
+.btn:active{transform:var(--press,scale(.97));transition-duration:90ms}
+.btn.add{background:var(--accent);color:#fff;overflow:hidden}
+.btn .bl{display:inline-block}
+.btn.add.ok,.btn.add.ok:hover{background:var(--ok)}
 .btn.add:hover{background:#ff6c35}
 .btn.add:disabled{background:#cfcac3;cursor:not-allowed}
 .btn.wish{border:1.5px solid rgba(11,11,11,.2);background:#fff}
@@ -383,7 +386,26 @@ const st = {
   size: null,
   slide: 0,
   added: false,
+  addedUntil: 0,   /* "Added ✓" shows on the buttons until this time */
 };
+const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
+/* morph a button's label: old text slides up and out, new text rises in (interruptible) */
+function setLabel(btn, text, animate) {
+  let s = btn.querySelector('.bl');
+  if (!s) { btn.textContent = ''; s = document.createElement('span'); s.className = 'bl'; btn.appendChild(s); }
+  if (s.dataset.to === text) return;        /* already showing, or already on its way there */
+  s.dataset.to = text;
+  s.getAnimations().forEach(a => a.cancel());
+  if (!animate || reduceMQ.matches || !s.animate) { s.textContent = text; return; }
+  const out = s.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-70%)' }],
+    { duration: 140, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' });
+  out.finished.then(() => {
+    s.textContent = text;
+    out.cancel();
+    s.animate([{ opacity: 0, transform: 'translateY(70%)' }, { opacity: 1, transform: 'none' }],
+      { duration: 260, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+  }, () => {});
+}
 const sizeSet = () => (p.cat === 'kids' ? R.SIZES.kids : (p.sizes.includes('XS') ? R.SIZES.adult : R.SIZES.adult.filter(s => s !== 'XS')));
 
 /* ---------- static text ---------- */
@@ -401,7 +423,7 @@ function renderText() {
   $('#mrp').textContent = off ? 'MRP ' + inr(p.mrp) : '';
   $('#off').textContent = off ? off + '% OFF' : '';
   $('#vtry').href = 'tryon.html?id=' + encodeURIComponent(p.id);
-  $('#vtry').classList.toggle('hidden', p.cat === 'kids');
+  $('#vtry').classList.add('hidden'); /* 3D Try-On hidden for now; restore: toggle('hidden', p.cat === 'kids') */
   $('#vbadge').textContent = R.fitOf(p) || 'RYTHAM STUDIO';
   $('#accDesc').innerHTML =
     '<p>The <b>' + esc(p.name) + '</b> is cut and finished at the RYTHAM studio in Vellanapatti, Coimbatore — an everyday ' +
@@ -500,7 +522,12 @@ function renderBuy() {
   el.className = 'stock ' + (n <= 0 ? 'out' : n <= 5 ? 'low' : 'ok');
   el.textContent = n <= 0 ? '● Out of Stock in ' + c[0] : n <= 5 ? '● Hurry! Only ' + n + ' left' : '● In Stock';
   const out = n <= 0;
-  ['#addBtn', '#mAdd'].forEach(s => { $(s).disabled = out; $(s).textContent = out ? 'Out of Stock' : 'Add to Bag'; });
+  const justAdded = !out && Date.now() < st.addedUntil;
+  ['#addBtn', '#mAdd'].forEach(s => {
+    $(s).disabled = out;
+    $(s).classList.toggle('ok', justAdded);
+    setLabel($(s), out ? 'Out of Stock' : justAdded ? 'Added ✓' : 'Add to Bag', false);
+  });
   const fav = S.isFav(p.id);
   ['#wishBtn', '#mWish'].forEach(s => { $(s).classList.toggle('on', fav); $(s).setAttribute('aria-pressed', String(fav)); $(s).lastChild.textContent = fav ? 'Wishlisted' : 'Wishlist'; });
   $('#buyBtn').classList.toggle('hidden', !(st.added || R.cart().some(x => x.id === p.id)));
@@ -519,19 +546,42 @@ $('#sizes').addEventListener('click', e => {
 });
 
 /* ---------- add to bag / wishlist ---------- */
-function add() {
+function add(e) {
   if (!st.size) {
     $('#sizeErr').textContent = 'Please select a size';
     const s = $('#sizes'); s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake');
     s.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
-  const r = S.addToCart(p, st.ci, st.size);
-  S.toast(r.msg);
-  if (!r.ok) return;
-  st.added = true; renderBuy();
-  S.show('bag');
+  if (Date.now() < st.addedUntil) return;   /* a double-click never adds twice */
+  const r = S.addToCart(p, st.ci, st.size, { hold: true });
+  if (!r.ok) { S.toast(r.msg); return; }
+  st.added = true;
+  const addedKey = p.id + '|' + p.colors[st.ci][0] + '|' + st.size;
+  /* 1) product photo lifts and flies in a smooth ~760ms arc into the bag (falls back to tapped button on scrolled mobile) */
+  const src = $('#slides .slide[data-i="' + st.slide + '"] img.ready') || $('#slides img.ready') || $('#viewer');
+  const triggerBtn = (e && e.currentTarget) || $('#addBtn');
+  const landed = S.flyToBag(src, null, triggerBtn);
+  /* 2) both add buttons morph cleanly to "Added ✓" while the item is in flight */
+  st.addedUntil = Date.now() + 1500;
+  ['#addBtn', '#mAdd'].forEach(s => { setLabel($(s), 'Added ✓', true); });
+  renderBuy();
+  const seq = ++addSeq;
+  clearTimeout(addT);
+  /* 3) once the bag catches the item, pause ~280ms so the bounce + badge pop are clearly visible, then slide open the bag */
+  landed.then(() => {
+    if (seq !== addSeq) return;
+    S.toast(r.msg);
+    addT = setTimeout(() => {
+      if (seq !== addSeq) return;
+      st.addedUntil = 0;
+      S.show('bag', addedKey);
+      ['#addBtn', '#mAdd'].forEach(s => { setLabel($(s), 'Add to Bag', true); });
+      renderBuy();
+    }, 280);
+  });
 }
+let addT = 0, addSeq = 0;
 function wish() { const on = S.toggleFav(p.id); S.toast(on ? '♥ Added to wishlist' : 'Removed from wishlist'); renderBuy(); }
 $('#addBtn').addEventListener('click', add);
 $('#mAdd').addEventListener('click', add);

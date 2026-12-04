@@ -22,6 +22,7 @@
       if (!rm) d.classList.add('video-bg'); /* scene runs on desktop AND phones */
     })();
   </script>
+  <link rel="stylesheet" href="rytham-motion.css">
   <style>
     @font-face {
       font-family: "Archivo";
@@ -510,7 +511,76 @@
     .pill-coll {
       left: calc(53 * var(--n));
       bottom: calc(22 * var(--n));
-      width: calc(205 * var(--n))
+      width: calc(214 * var(--n));
+      background: var(--ink);
+      color: #fff;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(11, 11, 11, .22), inset 0 0 0 1px rgba(255, 255, 255, .14);
+      transition: transform .4s var(--hov), background .35s var(--hov), box-shadow .4s var(--hov);
+    }
+
+    .pill-coll::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 46%;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .24) 50%, rgba(255, 255, 255, 0) 100%);
+      transform: translateX(-160%) skewX(-18deg);
+      animation: coll-sheen 3.8s cubic-bezier(.22, 1, .36, 1) infinite;
+      pointer-events: none;
+    }
+
+    .pill-coll .ic {
+      position: relative;
+      background: var(--accent);
+    }
+
+    .pill-coll .ic::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent);
+      animation: coll-pulse 2.4s cubic-bezier(.22, 1, .36, 1) infinite;
+      pointer-events: none;
+    }
+
+    .pill-coll:hover {
+      background: #171717;
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(11, 11, 11, .28), inset 0 0 0 1px rgba(255, 255, 255, .22);
+    }
+
+    .pill-coll:hover .ic {
+      background: #ff6e3a;
+      transform: rotate(90deg) scale(1.1);
+    }
+
+    .pill-coll:active {
+      transform: scale(.96);
+      transition-duration: 90ms;
+    }
+
+    @keyframes coll-sheen {
+      0%, 58% {
+        transform: translateX(-160%) skewX(-18deg);
+      }
+
+      100% {
+        transform: translateX(340%) skewX(-18deg);
+      }
+    }
+
+    @keyframes coll-pulse {
+      0% {
+        transform: scale(1);
+        opacity: .68;
+      }
+
+      70%, 100% {
+        transform: scale(1.75);
+        opacity: 0;
+      }
     }
 
     .fly-btn {
@@ -999,7 +1069,28 @@
 
     .card {
       flex: 0 0 calc(300 * var(--n));
-      min-width: 0
+      min-width: 0;
+      /* velocity skew: one pair of vars on .track, written once per frame */
+      transform: skewX(var(--skx, 0deg)) skewY(var(--sky, 0deg));
+      backface-visibility: hidden
+    }
+
+    .track.fx-on .card {
+      will-change: transform
+    }
+
+    /* counter-parallax layer: wider than the frame so the shift never shows an edge */
+    .card .img .par {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -8%;
+      right: -8%;
+      transform: translate3d(var(--px, 0px), 0, 0)
+    }
+
+    .track.fx-on .card .img .par {
+      will-change: transform
     }
 
     .card .img {
@@ -1085,11 +1176,46 @@
       transform: translateY(-3px)
     }
 
+    .pnav {
+      display: flex;
+      align-items: center;
+      gap: calc(18 * var(--n));
+      margin: calc(52 * var(--n)) calc(50 * var(--n)) 0
+    }
+
     .pbar {
-      margin: calc(52 * var(--n)) calc(50 * var(--n)) 0;
+      flex: 1;
       height: 2px;
       background: var(--line);
       overflow: hidden
+    }
+
+    /* live "01 / 12" indicator; the current number rolls in a masked slot */
+    .pcount {
+      display: inline-flex;
+      align-items: baseline;
+      gap: .35em;
+      font-family: "Outfit", sans-serif;
+      font-weight: 600;
+      font-size: calc(13 * var(--n));
+      letter-spacing: .08em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap
+    }
+
+    .pcount .cur {
+      display: inline-block;
+      overflow: hidden;
+      height: 1.2em;
+      line-height: 1.2em
+    }
+
+    .pcount .cur span {
+      display: block
+    }
+
+    .pcount .of {
+      color: var(--mute)
     }
 
     .pbar i {
@@ -1798,25 +1924,82 @@
         top: calc(84 * var(--u) + (100vw - 36px) * .2313 + 162px);
         display: inline-flex;
         align-items: center;
-        gap: 8px;
+        gap: 9px;
         height: 44px;
-        padding: 0 20px;
+        padding: 0 18px;
         border-radius: 999px;
         background: var(--ink);
         color: #fff;
         font-size: 12px;
-        box-shadow: 0 8px 22px rgba(11, 11, 11, .18);
+        overflow: hidden;
+        box-shadow: 0 10px 26px rgba(11, 11, 11, .22), inset 0 0 0 1px rgba(255, 255, 255, .14);
         -webkit-tap-highlight-color: transparent;
-        transition: background .3s ease, transform .3s var(--hov)
+        transition: background .3s ease, transform .3s var(--hov), box-shadow .3s ease
+      }
+
+      .hero-shop::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        width: 48%;
+        background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .24) 50%, rgba(255, 255, 255, 0) 100%);
+        transform: translateX(-160%) skewX(-18deg);
+        animation: coll-sheen 3.8s cubic-bezier(.22, 1, .36, 1) infinite;
+        pointer-events: none;
+      }
+
+      .hero-shop .hs-dot {
+        position: relative;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--accent);
+        flex: none;
+      }
+
+      .hero-shop .hs-dot::after {
+        content: "";
+        position: absolute;
+        inset: -3px;
+        border-radius: 50%;
+        border: 1.5px solid var(--accent);
+        animation: coll-pulse 2.4s cubic-bezier(.22, 1, .36, 1) infinite;
+      }
+
+      .hero-shop .hs-arw {
+        display: inline-block;
+        transition: transform .3s var(--hov);
+        animation: coll-nudge 3.8s cubic-bezier(.22, 1, .36, 1) infinite;
+      }
+
+      @keyframes coll-nudge {
+        0%, 62%, 100% {
+          transform: translate(0, 0);
+        }
+
+        76% {
+          transform: translate(2.5px, -2.5px);
+        }
       }
 
       .hero-shop:active {
-        transform: scale(.97)
+        transform: scale(.96)
       }
 
       .hero-shop:hover,
       .hero-shop:focus-visible {
-        background: var(--accent)
+        background: var(--accent);
+        box-shadow: 0 12px 28px rgba(11, 11, 11, .24);
+      }
+
+      .hero-shop:hover .hs-dot,
+      .hero-shop:focus-visible .hs-dot {
+        background: #fff;
+      }
+
+      .hero-shop:hover .hs-arw,
+      .hero-shop:focus-visible .hs-arw {
+        transform: translate(2px, -2px);
       }
 
       .panel,
@@ -1865,7 +2048,7 @@
         flex-basis: calc(250 * var(--n))
       }
 
-      .pbar {
+      .pnav {
         margin: calc(36 * var(--n)) calc(20 * var(--n)) 0
       }
 
@@ -1925,6 +2108,14 @@
       .tag svg path {
         animation: none;
         stroke-dasharray: none
+      }
+
+      .pill-coll::after,
+      .pill-coll .ic::after,
+      .hero-shop::after,
+      .hero-shop .hs-dot::after,
+      .hero-shop .hs-arw {
+        animation: none !important;
       }
     }
 
@@ -2086,8 +2277,12 @@
             </svg>
           </div>
 
-          <!-- phones only: direct entry to the Virtual Try-On store -->
-          <a class="hero-shop lbl" href="collections.html" data-intro="hero">Our Collections ↗</a>
+          <!-- phones only: direct entry to the shop -->
+          <a class="hero-shop lbl" href="collections.html" data-intro="hero">
+            <span class="hs-dot" aria-hidden="true"></span>
+            <span>Our Collections</span>
+            <span class="hs-arw" aria-hidden="true">↗</span>
+          </a>
         </div>
       </section>
 
@@ -2244,7 +2439,10 @@
           <div class="cap"><span class="nm">Teddy Print Tee</span><span class="mt">12 · KIDS</span></div>
         </div>
       </div>
-      <div class="pbar" aria-hidden="true"><i></i></div>
+      <div class="pnav">
+        <div class="pbar" aria-hidden="true"><i></i></div>
+        <span class="pcount" aria-label="Look 1 of 12"><span class="cur" aria-hidden="true"><span>01</span></span><span class="of" aria-hidden="true">/ 12</span></span>
+      </div>
 
       <footer class="footer">
         <div class="quote">
@@ -2871,8 +3069,25 @@
       /* each look appears once (no cloned loop set); auto-drift glides end to end and back */
       let drifting = !reduce(), pos = 0, drag = null, lastT = 0, dirX = 1;
       const maxScroll = () => Math.max(1, track.scrollWidth - track.clientWidth);
+      const cards = $$('.card', track), nCards = cards.length;
+      const pad2 = n => String(n).padStart(2, '0');
+      const pcount = $('.pcount'), pcurS = $('.pcount .cur span');
+      $('.pcount .of').textContent = '/ ' + pad2(nCards);
+      let curIdx = 0, rollA = null;
       function updateBar() {
-        pfill.style.transform = 'scaleX(' + clamp(track.scrollLeft / maxScroll()).toFixed(4) + ')';
+        const p = clamp(track.scrollLeft / maxScroll());
+        pfill.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+        /* live index, driven by the same progress as .pbar so the two never disagree */
+        const i = Math.round(p * (nCards - 1));
+        if (i === curIdx) return;
+        const dir = i > curIdx ? 1 : -1;
+        curIdx = i;
+        pcurS.textContent = pad2(i + 1);
+        pcount.setAttribute('aria-label', 'Look ' + (i + 1) + ' of ' + nCards);
+        if (rollA) rollA.cancel();
+        rollA = reduce() ? null : pcurS.animate(
+          [{ transform: 'translateY(' + dir * 100 + '%)' }, { transform: 'none' }],
+          { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
       }
       track.addEventListener('pointerdown', e => {
         if (e.pointerType !== 'mouse' || e.button !== 0) { drifting = false; return; }
@@ -2897,13 +3112,101 @@
         const dt = lastT ? Math.min(64, t - lastT) : 0;
         lastT = t;
         if (!drifting || reduce()) return;
-        const r = partners.getBoundingClientRect();
-        if (r.top > innerHeight || r.bottom < 0) return;
+        if (!fxOn) return; /* off screen (IntersectionObserver) — no per-frame layout read */
         const m = maxScroll();
         pos += 0.03 * dt * dirX;
         if (pos >= m) { pos = m; dirX = -1; } else if (pos <= 0) { pos = 0; dirX = 1; }
         track.scrollLeft = pos;
       }
+
+      /* ================= lookbook fx: velocity skew + image counter-parallax =================
+         Runs inside the shared rAF only while #partners is on screen (IntersectionObserver).
+         Reads scrollLeft and scroll velocity (Lenis when active); writes CSS vars that only
+         feed transforms. Card layout is measured on resize, never per frame. */
+      cards.forEach(c => {
+        const box = $('.img', c), img = box && $('img', box);
+        if (!img) return;
+        const par = document.createElement('span');
+        par.className = 'par';
+        box.insertBefore(par, img);
+        par.appendChild(img);
+      });
+      const lookPars = cards.map(c => $('.par', c));
+      const MAX_SKEW = 2, PAR = 0.08;
+      let fxOn = !('IntersectionObserver' in window), cardC = [], cardW = 1, trackW = 1;
+      let lastSL = null, lastSY = null, skx = 0, sky = 0, skStr = '', parStr = [];
+      function measureCards() {
+        const t0 = track.offsetLeft;
+        cardC = cards.map(c => c.offsetLeft - t0 + c.offsetWidth / 2);
+        cardW = cards[0] ? cards[0].offsetWidth : 1;
+        trackW = track.clientWidth || 1;
+      }
+      function fxReset() {
+        skx = sky = 0; lastSL = lastSY = null; skStr = ''; parStr = [];
+        track.style.setProperty('--skx', '0deg');
+        track.style.setProperty('--sky', '0deg');
+        lookPars.forEach(p => p && p.style.setProperty('--px', '0px'));
+      }
+      function lookFx() {
+        if (!fxOn) return;
+        if (reduce()) { if (skStr) fxReset(); return; }
+        const sl = track.scrollLeft, sy = lenis ? 0 : window.scrollY;
+        const vx = lastSL == null ? 0 : sl - lastSL;
+        const vy = lenis ? lenis.velocity : (lastSY == null ? 0 : sy - lastSY);
+        lastSL = sl; lastSY = sy;
+        /* clamped to ±2deg and eased toward the target, so it settles back to 0 */
+        skx += (clamp(-vx * 0.06, -MAX_SKEW, MAX_SKEW) - skx) * 0.16;
+        sky += (clamp(vy * 0.04, -MAX_SKEW, MAX_SKEW) - sky) * 0.16;
+        if (Math.abs(skx) < 0.004) skx = 0;
+        if (Math.abs(sky) < 0.004) sky = 0;
+        const k = skx.toFixed(3) + '|' + sky.toFixed(3);
+        if (k !== skStr) {
+          skStr = k;
+          track.style.setProperty('--skx', skx.toFixed(3) + 'deg');
+          track.style.setProperty('--sky', sky.toFixed(3) + 'deg');
+        }
+        /* image drifts against the card's travel: ±8% of a card width across the viewport */
+        const mid = sl + trackW / 2, range = cardW * PAR;
+        for (let i = 0; i < lookPars.length; i++) {
+          if (!lookPars[i]) continue;
+          const v = (clamp((mid - cardC[i]) / trackW, -1, 1) * range).toFixed(1);
+          if (v !== parStr[i]) { parStr[i] = v; lookPars[i].style.setProperty('--px', v + 'px'); }
+        }
+      }
+      measureCards();
+      if ('ResizeObserver' in window) new ResizeObserver(measureCards).observe(track);
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(es => es.forEach(e => {
+          fxOn = e.isIntersecting;
+          track.classList.toggle('fx-on', fxOn);
+          if (fxOn) measureCards(); else fxReset();
+        }), { rootMargin: '120px 0px' }).observe(partners);
+      }
+
+      /* ================= line-mask reveals: .p-head, .footer .quote ================= */
+      (function reveals() {
+        const blocks = [$('.p-head'), $('.footer .quote')].filter(Boolean);
+        blocks.forEach(b => {
+          let i = 0;
+          Array.from(b.children).forEach(el => {
+            if (/^H[1-6]$/.test(el.tagName)) {
+              el.innerHTML = el.innerHTML.split(/<br\s*\/?>/i)
+                .map(l => '<span class="rv-line"><span style="--i:' + (i++) + '">' + l + '</span></span>').join('');
+            } else {
+              el.classList.add('rv-clip');
+              el.style.setProperty('--i', i++);
+            }
+          });
+        });
+        if (reduce() || !('IntersectionObserver' in window)) return;
+        blocks.forEach(b => b.classList.add('rv-wait'));
+        const rio = new IntersectionObserver(es => es.forEach(e => {
+          if (!e.isIntersecting) return;
+          rio.unobserve(e.target);
+          e.target.classList.remove('rv-wait');
+        }), { threshold: 0.2 });
+        blocks.forEach(b => rio.observe(b));
+      })();
 
       /* ================= 03 / THE RACK — chrome rail + edge-on garments ================= */
       (function rack() {
@@ -3172,6 +3475,7 @@
       function raf(t) {
         if (lenis) lenis.raf(t);
         drift(t);
+        lookFx();
         sceneTick();
         requestAnimationFrame(raf);
       }
