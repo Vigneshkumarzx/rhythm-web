@@ -117,6 +117,10 @@
       display: block
     }
 
+    [hidden] {
+      display: none !important
+    }
+
     b {
       font-weight: 850
     }
@@ -1975,7 +1979,7 @@
   <nav class="menu" id="menu" aria-hidden="true">
     <a href="#top"><small>01</small>The Drop</a>
     <a href="collections.html"><small>02</small>Collections ↗</a>
-    <a href="#rack-section"><small>03</small>The Rack</a>
+    <a href="#rack-section" hidden><small>03</small>The Rack</a>
     <a href="#partners"><small>04</small>Lookbook</a>
     <a href="https://wa.me/919600787345" target="_blank" rel="noopener"><small>05</small>WhatsApp Store</a>
     <a href="orders.html"><small>06</small>My Orders</a>
@@ -2112,7 +2116,7 @@
     </div>
 
     <!-- ======================= 03 / THE RACK (3D hanging garments) ======================= -->
-    <section id="rack-section" aria-labelledby="rack-title">
+    <section id="rack-section" aria-labelledby="rack-title" hidden>
       <div class="r-head">
         <span class="num">03 /</span>
         <h2 id="rack-title">THE<br>COLLECTION</h2>

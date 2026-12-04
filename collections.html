@@ -22,6 +22,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 input,select{font:inherit;color:inherit}
 .lbl{font-family:"Archivo",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.02em;line-height:1}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none !important}
 
 /* ---------- promo strip ---------- */
 .promo{background:var(--ink);color:#fff;text-align:center;font-size:12px;font-weight:600;letter-spacing:.02em;padding:calc(8px + var(--safeT)) 12px 8px}
@@ -212,7 +213,7 @@ main{max-width:1320px;margin:0 auto;padding:22px 24px 70px}
 <main>
   <div class="head">
     <div><h1 id="title">All Products</h1><p id="sub">RYTHAM Studio · Vellanapatti, Coimbatore</p></div>
-    <a class="tryon lbl" href="tryon.html">3D Virtual Try-On ↗</a>
+    <a class="tryon lbl" href="tryon.html" hidden>3D Virtual Try-On ↗</a>
   </div>
   <section id="view" aria-live="polite"></section>
 </main>
