@@ -4,6 +4,40 @@
 'use strict';
 
 const WA = '919600787345';
+
+/* ---------- merchant UPI (the one place to change where customers pay) ----------
+   upiId: the RYTHAM business VPA that receives payments, e.g. 'heyrytham@ybl'.
+   Use a merchant/business VPA: many UPI apps decline pre-filled amounts sent to a personal VPA. */
+const UPI_CONFIG = Object.freeze({
+  upiId: '9600787345@okbizaxis',
+  merchantName: 'RYTHAM',
+  currency: 'INR',
+});
+/* ---------- printable bill (invoice.html) ----------
+   gstin: leave '' while RYTHAM is not GST-registered → the bill is a plain "Invoice", prices inclusive of all taxes.
+   Set it (e.g. '33ABCDE1234F1Z5') to print a "Tax Invoice" with an inclusive GST breakdown at gstRate %
+   (CGST + SGST inside Tamil Nadu, IGST outside). Check the rate and HSN with your accountant. */
+const BILL_CONFIG = Object.freeze({
+  businessName: 'RYTHAM',
+  legalName: 'RYTHAM Studio',
+  address: ['Vellanapatti, Coimbatore', 'Tamil Nadu, India'],
+  phone: '+91 96007 87345',
+  site: 'heyrytham.in',
+  gstin: '',
+  gstRate: 5,
+  hsn: '6109',
+  state: 'Tamil Nadu',
+  stateCode: '33',
+  invoicePrefix: 'RY',
+});
+
+/* dynamic UPI intent for the exact payable amount: upi://pay?pa=…&pn=RYTHAM&am=…&cu=INR&tn=Order-<orderId> */
+function upiIntent(amount, orderId) {
+  const am = (Math.round(Number(amount) * 100) / 100).toFixed(2);
+  /* pa stays raw: a VPA is only [a-z0-9._-@], and some UPI apps misread an encoded %40 */
+  return 'upi://pay?pa=' + UPI_CONFIG.upiId + '&pn=' + encodeURIComponent(UPI_CONFIG.merchantName) +
+    '&am=' + am + '&cu=' + UPI_CONFIG.currency + '&tn=' + encodeURIComponent('Order-' + orderId);
+}
 const GARM_URL = 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261104_080719_f5a4cca2-cf42-4957-ab3b-ddec34d2b71a.png&w=2048&q=85';
 const MODEL_URL = 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261104_080717_e02cb856-b812-4c9b-9b86-8a741c7f65eb.png&w=2688&q=85';
 const WOMEN_BASE = 'assets/womens-studio.webp';
@@ -538,7 +572,7 @@ function stockInfo(n) {
 }
 
 w.RYTHAM = {
-  WA, KEY, SIZES, CAT_LABEL, SEED, STUDIO_MODEL, WOMEN_BASE, WSHEET, WDEMO, GARM_URL, MODEL_URL, ANCHOR, REGION, hasWomenSheet, womenFrame,
+  WA, UPI_CONFIG, upiIntent, BILL_CONFIG, KEY, SIZES, CAT_LABEL, SEED, STUDIO_MODEL, WOMEN_BASE, WSHEET, WDEMO, GARM_URL, MODEL_URL, ANCHOR, REGION, hasWomenSheet, womenFrame,
   clamp, inr, esc, store, uid, hexOk, normalize, seedCatalog, loadCatalog, saveCatalog, catalogCached, whenCatalog, cdn, onCloud,
   isFresh: () => catalogFresh, tintOn, colorIndex,
   placeCustom, compositeOnModel, frameOf, variant, readyUrl, warm, garmentHTML, paintGarment, loadImg,

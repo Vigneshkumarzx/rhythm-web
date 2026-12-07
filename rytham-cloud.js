@@ -28,7 +28,19 @@ const firebaseConfig = {
 const ADMIN_EMAIL = 'aanandh.chand@gmail.com';
 const SITE = 'https://heyrytham.in';
 const WA = '919600787345';
-const UPI = { pa: '9600787345@okbizaxis', pn: 'RYTHAM STUDIO' };
+/* merchant UPI comes from UPI_CONFIG in rytham-core.js (the single place to change it) */
+const UPI_CFG = (window.RYTHAM && window.RYTHAM.UPI_CONFIG) || { upiId: '9600787345@okbizaxis', merchantName: 'RYTHAM', currency: 'INR' };
+const UPI = { pa: UPI_CFG.upiId, pn: UPI_CFG.merchantName };
+/* order payment states shown to customers and the admin */
+const PAY_STATUSES = ['Pending Verification', 'Paid', 'Rejected'];
+/* orders placed before paymentStatus existed: infer it from the fulfilment status */
+function payStatusOf(o) {
+  if (o && PAY_STATUSES.includes(o.paymentStatus)) return o.paymentStatus;
+  const st = o && o.status;
+  if (!st || st === 'Pending Verification') return 'Pending Verification';
+  if (st === 'Cancelled') return 'Rejected';
+  return 'Paid';
+}
 const CLOUDINARY = { url: 'https://api.cloudinary.com/v1_1/u0to6onr/image/upload', preset: 'syappdme' };
 const STATUSES = ['Pending Verification', 'Payment Confirmed', 'Dispatched', 'Delivered', 'Cancelled'];
 const PROMOS = { RYTHAM10: 0.10 };
@@ -386,11 +398,11 @@ function renderAccount() {
 }
 
 /* ======================= Cloudinary ======================= */
-async function uploadImage(file, name) {
+async function uploadImage(file, name, tags) {
   const fd = new FormData();
   fd.append('file', file, name || (file && file.name) || 'rytham.webp');
   fd.append('upload_preset', CLOUDINARY.preset);
-  fd.append('tags', 'rytham');
+  fd.append('tags', tags || 'rytham');
   const r = await fetch(CLOUDINARY.url, { method: 'POST', body: fd });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.secure_url) throw new Error((j.error && j.error.message) || 'Cloudinary upload failed (' + r.status + ')');
@@ -405,11 +417,14 @@ function newOrderId() {
   const rnd = Array.from(crypto.getRandomValues(new Uint8Array(6)), b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
   return 'RYT-' + ymd + '-' + rnd;
 }
-const upiLink = (total, orderId) =>
-  'upi://pay?pa=' + UPI.pa + '&pn=' + encodeURIComponent(UPI.pn) + '&am=' + Number(total).toFixed(2) + '&cu=INR&tn=' + encodeURIComponent(orderId);
+const upiLink = (total, orderId) => (window.RYTHAM && window.RYTHAM.upiIntent)
+  ? window.RYTHAM.upiIntent(total, orderId)
+  : 'upi://pay?pa=' + UPI.pa + '&pn=' + encodeURIComponent(UPI.pn) + '&am=' + Number(total).toFixed(2) + '&cu=INR&tn=' + encodeURIComponent('Order-' + orderId);
+/* only our own Cloudinary account's https URLs are stored as payment proof */
+const proofOk = u => typeof u === 'string' && /^https:\/\/res\.cloudinary\.com\/u0to6onr\/image\/upload\/[^\s"'<>]+$/.test(u);
 const trackingUrl = (orderId, phone) => SITE + '/orders.html?id=' + encodeURIComponent(orderId) + (phone ? '&phone=' + phone : '');
 /* atomic checkout: re-reads every product, checks + decrements colour stock, writes orders/{id} and tracking/{id}_{phone}.
-   input: { orderId, customer:{name, phone, email}, delivery:{mode, address, pincode}, items:[{id, color, size, qty}], promo, utr, expectedTotal } */
+   input: { orderId, customer:{name, phone, email}, delivery:{mode, address, pincode}, items:[{id, color, size, qty}], promo, utr, screenshotUrl?, expectedTotal } */
 async function placeOrder(o) {
   const user = auth.currentUser;
   const orderRef = doc(db, 'orders', o.orderId);
@@ -444,11 +459,17 @@ async function placeOrder(o) {
       delivery: { mode: o.delivery.mode, address: o.delivery.address || '', pincode: o.delivery.pincode || '' },
       items, subtotal: sub, discount: disc, promo: disc ? o.promo : null, total,
       utr: o.utr, payment: 'UPI', status: 'Pending Verification',
+      /* UPI QR payment record, verified by the admin against the bank statement */
+      paymentMethod: 'UPI_QR', paymentStatus: 'Pending Verification', utrNumber: o.utr,
+      paymentScreenshotUrl: proofOk(o.screenshotUrl) ? o.screenshotUrl : null,
+      amount: total, upiId: UPI.pa,
       createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
     };
     tx.set(orderRef, order);
     tx.set(trackRef, {
       orderId: o.orderId, phone: o.customer.phone, status: 'Pending Verification', total, mode: o.delivery.mode,
+      paymentMethod: 'UPI_QR', paymentStatus: 'Pending Verification', utrNumber: o.utr,
+      customerName: order.customer.name, subtotal: sub, discount: disc, promo: disc ? o.promo : null, /* for the printable bill; no address here */
       items: items.map(i => ({ name: i.name, color: i.color, hex: i.hex, size: i.size, qty: i.qty, price: i.price, img: i.img })),
       createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
     });
@@ -502,7 +523,7 @@ async function runTryOn({ endpoint, modelImage, garmentImage, category, garmentD
 }
 
 const RC = {
-  app, auth, db, firebaseConfig, ADMIN_EMAIL, SITE, WA, UPI, STATUSES, PROMOS, CAT_IN, CAT_OUT,
+  app, auth, db, firebaseConfig, ADMIN_EMAIL, SITE, WA, UPI, STATUSES, PAY_STATUSES, payStatusOf, PROMOS, CAT_IN, CAT_OUT,
   fs: { collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, query, where, orderBy, runTransaction, serverTimestamp, writeBatch },
   authFns: { onAuthStateChanged, signInWithEmailAndPassword, signOut, sendEmailVerification },
   get user() { return state.user; }, get profile() { return state.profile; }, get ready() { return state.ready; },

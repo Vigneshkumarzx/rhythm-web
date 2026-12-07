@@ -217,6 +217,18 @@ details.fit[open] summary::after{content:" −"}
 .orders-top input{margin-left:auto;height:36px;min-width:220px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;outline:none}
 .order .utr{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 10px;border-radius:10px;background:#fff4dc;font-family:ui-monospace,Menlo,monospace;font-size:13px;font-weight:700}
 .order .utr button{font-family:"Inter";font-size:11px;color:var(--accent);text-decoration:underline}
+/* UPI QR payment verification */
+.order .proof-link{display:inline-flex;align-items:center;gap:6px;margin-top:8px;margin-left:6px;padding:6px 10px;border-radius:10px;background:#eef4ff;color:#2353b4;font-size:12px;font-weight:700;text-decoration:none}
+.order .proof-link:hover{background:#e1ebff}
+.order .noproof{margin-top:6px;font-size:11.5px;color:var(--mute)}
+.order .pay{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;border-radius:999px;font-size:11.5px;font-weight:800;border:1px solid currentColor}
+.order .pay::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.order .pay.p0{color:#8a5a00;background:#fffaf0}.order .pay.p1{color:var(--ok);background:#f1faf4}.order .pay.p2{color:var(--out);background:#fff5f4}
+.btn.ok{background:var(--ok)}
+.btn.ok:hover{background:#18874a}
+.order .printrow{display:grid;grid-template-columns:1fr auto;gap:6px}
+.order .invno{font-size:11.5px;font-weight:700;color:var(--ok);text-align:center;font-variant-numeric:tabular-nums}
+.btn:disabled{opacity:.5;cursor:wait}
 .order select.s0{color:#8a5a00}.order select.s1{color:#2353b4}.order select.s2{color:#c1440e}.order select.s3{color:var(--ok)}.order select.s4{color:var(--out)}
 .order li small{color:var(--mute)}
 .order .addr{font-size:12.5px;line-height:1.5;margin-top:6px;color:var(--ink)}
@@ -1005,6 +1017,10 @@ async function importSeed(btn) {
 
 /* ================= live orders ================= */
 const SCLS = { 'Pending Verification': 's0', 'Payment Confirmed': 's1', Dispatched: 's2', Delivered: 's3', Cancelled: 's4' };
+const PAYCLS = { 'Pending Verification': 'p0', Paid: 'p1', Rejected: 'p2' };
+const utrOf = o => o.utrNumber || o.utr || '';
+/* only open screenshots hosted on our own Cloudinary account */
+const proofOf = o => (typeof o.paymentScreenshotUrl === 'string' && /^https:\/\/res\.cloudinary\.com\/u0to6onr\//.test(o.paymentScreenshotUrl)) ? o.paymentScreenshotUrl : '';
 let oFilter = 'all';
 function waText(o, st) {
   const n = (o.customer && o.customer.name || '').split(' ')[0] || 'there', id = o.orderId, pick = o.delivery && o.delivery.mode === 'Store Pickup';
@@ -1020,7 +1036,7 @@ function waText(o, st) {
 function filteredOrders() {
   const q = ($('#oSearch').value || '').trim().toLowerCase();
   return orders.filter(o => (oFilter === 'all' || o.status === oFilter) &&
-    (!q || [o.orderId, o.utr, o.customer && o.customer.name, o.customer && o.customer.phone].join(' ').toLowerCase().includes(q)));
+    (!q || [o.orderId, utrOf(o), o.customer && o.customer.name, o.customer && o.customer.phone].join(' ').toLowerCase().includes(q)));
 }
 function renderOrders() {
   const box = $('#orders');
@@ -1028,19 +1044,27 @@ function renderOrders() {
   if (!orders.length) { box.innerHTML = '<div class="card empty">No orders yet. New checkouts appear here instantly.</div>'; return; }
   if (!list.length) { box.innerHTML = '<div class="card empty">No orders match this filter.</div>'; return; }
   box.innerHTML = list.map(o => {
-    const c = o.customer || {}, d = o.delivery || {}, st = o.status || 'Pending Verification';
+    const c = o.customer || {}, d = o.delivery || {}, st = o.status || 'Pending Verification', pay = RC.payStatusOf(o);
     const when = RC.toDate(o.createdAt);
     const wa = 'https://wa.me/91' + c.phone + '?text=' + encodeURIComponent(waText(o, st));
     return '<article class="card order" data-id="' + esc(o._id) + '">' +
       '<div><h3>' + esc(o.orderId) + '</h3><div class="meta">' + (when ? esc(when.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })) : 'Just now') + (o.userId ? ' · signed-in customer' : ' · guest') + '</div>' +
         '<div class="who"><b>' + esc(c.name) + '</b><br>📞 +91 ' + esc(c.phone) + (c.email ? '<br>✉️ ' + esc(c.email) : '') + '</div>' +
         '<div class="addr">' + (d.mode === 'Store Pickup' ? '🏬 <b>Free Store Pickup</b> — Vellanapatti' : '🚚 <b>Home Delivery</b><br>' + esc(d.address).replace(/\n/g, '<br>') + (d.pincode ? ' — ' + esc(d.pincode) : '')) + '</div>' +
-        '<div class="utr">UTR ' + esc(o.utr) + '<button type="button" data-copy="' + esc(o.utr) + '">Copy</button></div></div>' +
+        '<div class="utr">UTR ' + esc(utrOf(o)) + '<button type="button" data-copy="' + esc(utrOf(o)) + '">Copy</button></div>' +
+        (proofOf(o) ? '<a class="proof-link" href="' + esc(proofOf(o)) + '" target="_blank" rel="noopener noreferrer">🧾 View payment screenshot ↗</a>' : '<div class="noproof">No screenshot uploaded</div>') + '</div>' +
       '<div><ul>' + (o.items || []).map(x => '<li><span>' + esc(x.name) + ' <small>· ' + esc(x.color) + ' · ' + esc(x.size) + ' × ' + x.qty + '</small></span><span>' + inr(x.price * x.qty) + '</span></li>').join('') + '</ul>' +
         (o.discount ? '<div class="small" style="margin-top:6px">Promo ' + esc(o.promo) + ': −' + inr(o.discount) + '</div>' : '') +
         '<div class="tot"><span>Total (UPI)</span><span>' + inr(o.total) + '</span></div></div>' +
-      '<div class="side"><select class="' + (SCLS[st] || 's0') + '" aria-label="Order status">' + RC.STATUSES.map(s => '<option' + (s === st ? ' selected' : '') + '>' + s + '</option>').join('') + '</select>' +
-        '<a class="btn alt lbl" href="' + wa + '" target="_blank" rel="noopener">WhatsApp Customer ↗</a></div></article>';
+      '<div class="side">' +
+        '<span class="pay ' + (PAYCLS[pay] || 'p0') + '">Payment: ' + esc(pay) + '</span>' +
+        (pay !== 'Paid' ? '<button type="button" class="btn ok lbl" data-pay="Paid">✓ Verified (Paid)</button>' : '') +
+        (pay !== 'Rejected' ? '<button type="button" class="btn danger lbl" data-pay="Rejected">✕ Payment Failed</button>' : '') +
+        '<select class="' + (SCLS[st] || 's0') + '" aria-label="Order status">' + RC.STATUSES.map(s => '<option' + (s === st ? ' selected' : '') + '>' + s + '</option>').join('') + '</select>' +
+        '<a class="btn alt lbl" href="' + wa + '" target="_blank" rel="noopener">WhatsApp Customer ↗</a>' +
+        '<div class="printrow"><a class="btn ghost lbl" href="invoice.html?id=' + encodeURIComponent(o.orderId) + '&print=1" target="_blank" rel="noopener">Print bill</a>' +
+        '<a class="btn ghost lbl" href="invoice.html?id=' + encodeURIComponent(o.orderId) + '&size=80&print=1" target="_blank" rel="noopener">80mm</a></div>' +
+        (o.invoiceNo ? '<div class="invno">Invoice ' + esc(o.invoiceNo) + '</div>' : '') + '</div></article>';
   }).join('');
 }
 $('#oFilter').addEventListener('click', e => {
@@ -1049,7 +1073,7 @@ $('#oFilter').addEventListener('click', e => {
 });
 $('#oSearch').addEventListener('input', renderOrders);
 function orderRows(list, forSheets) {
-  const HEAD = ['Order ID', 'Date', 'Status', 'Customer Name', 'Phone', 'Email', 'Delivery Mode', 'Address', 'Pincode', 'Items', 'Qty', 'Promo', 'Discount (INR)', 'Total (INR)', 'Payment', 'UTR', 'Account'];
+  const HEAD = ['Order ID', 'Date', 'Status', 'Customer Name', 'Phone', 'Email', 'Delivery Mode', 'Address', 'Pincode', 'Items', 'Qty', 'Promo', 'Discount (INR)', 'Total (INR)', 'Payment', 'Payment Status', 'UTR', 'Account', 'Payment Screenshot'];
   const safe = v => {
     let s = String(v == null ? '' : v).replace(/[\r\n]+/g, ', ').trim();
     if (/^[=+\-@\t]/.test(s)) s = "'" + s;
@@ -1080,9 +1104,11 @@ function orderRows(list, forSheets) {
       safe(o.promo),
       Number(o.discount || 0),
       Number(o.total || 0),
-      safe(o.payment || 'UPI'),
-      digits(o.utr),
+      safe(o.paymentMethod || o.payment || 'UPI'),
+      safe(RC.payStatusOf(o)),
+      digits(utrOf(o)),
       o.userId ? 'Signed-in' : 'Guest',
+      safe(proofOf(o)),
     ];
   });
   return [HEAD].concat(rows);
@@ -1112,34 +1138,90 @@ $('#oCopySheets').addEventListener('click', async () => {
     toast('Copied ' + list.length + ' order' + (list.length === 1 ? '' : 's') + ' — paste into Google Sheets (Cmd+V)');
   } catch (ex) { toast('Clipboard blocked — use Export Excel (.csv) instead'); }
 });
-$('#orders').addEventListener('click', e => {
+/* one transaction for every order change: order + guest tracking doc (+ restock when cancelling).
+   The live onSnapshot listener re-renders the card as soon as Firestore confirms. */
+async function applyOrder(o, { st, pay, restock }) {
+  const oref = fs.doc(RC.db, 'orders', o._id), tref = fs.doc(RC.db, 'tracking', o.orderId + '_' + (o.customer && o.customer.phone));
+  await fs.runTransaction(RC.db, async tx => {
+    const adds = {};
+    /* first time an order is marked Paid it gets the next gap-free invoice number for the
+       financial year (April–March), e.g. RY/2026-27/0001. Counter + order commit together. */
+    let invoice = null;
+    if (pay === 'Paid') {
+      const live = await tx.get(oref);
+      if (live.exists() && !live.data().invoiceNo) {
+        const now = new Date(), y = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+        const fy = y + '-' + String(y + 1).slice(2);
+        const cref = fs.doc(RC.db, 'counters', 'invoices');
+        const cs = await tx.get(cref);
+        const c = cs.exists() ? cs.data() : {};
+        const n = c.fy === fy ? (Number(c.next) || 1) : 1;
+        invoice = { cref, fy, n, no: (R.BILL_CONFIG.invoicePrefix || 'RY') + '/' + fy + '/' + String(n).padStart(4, '0') };
+      }
+    }
+    if (restock) {
+      const ids = Array.from(new Set((o.items || []).map(i => i.id)));
+      const snaps = await Promise.all(ids.map(id => tx.get(fs.doc(RC.db, 'products', id))));
+      snaps.forEach(s => { if (s.exists()) adds[s.id] = (s.data().colors || []).map(c => Object.assign({}, c)); });
+      (o.items || []).forEach(it => { const cs = adds[it.id]; const c = cs && cs.find(k => k.name === it.color); if (c) c.stock = (Number(c.stock) || 0) + it.qty; });
+    }
+    const patch = { status: st, updatedAt: fs.serverTimestamp() };
+    if (pay) {
+      patch.paymentStatus = pay;
+      patch.paymentReviewedAt = fs.serverTimestamp();
+      patch.paymentReviewedBy = (RC.user && RC.user.email) || 'admin';
+    }
+    const tpatch = pay ? { status: st, paymentStatus: pay, updatedAt: fs.serverTimestamp() } : { status: st, updatedAt: fs.serverTimestamp() };
+    if (invoice) {
+      patch.invoiceNo = tpatch.invoiceNo = invoice.no;
+      patch.invoiceDate = tpatch.invoiceDate = fs.serverTimestamp();
+      tx.set(invoice.cref, { fy: invoice.fy, next: invoice.n + 1, last: invoice.no, updatedAt: fs.serverTimestamp() });
+    }
+    tx.update(oref, patch);
+    tx.set(tref, tpatch, { merge: true });
+    Object.keys(adds).forEach(id => tx.update(fs.doc(RC.db, 'products', id), { colors: adds[id], updatedAt: fs.serverTimestamp() }));
+  });
+}
+const findOrder = el => { const card = el.closest('.order'); return card && orders.find(x => x._id === card.dataset.id); };
+
+$('#orders').addEventListener('click', async e => {
   const cp = e.target.closest('[data-copy]');
-  if (cp && navigator.clipboard) navigator.clipboard.writeText(cp.dataset.copy).then(() => toast('UTR copied'));
+  if (cp && navigator.clipboard) { navigator.clipboard.writeText(cp.dataset.copy).then(() => toast('UTR copied')); return; }
+  /* quick payment verification: Verified (Paid) / Payment Failed */
+  const b = e.target.closest('[data-pay]'); if (!b) return;
+  const o = findOrder(b); if (!o) return;
+  const pay = b.dataset.pay, prev = o.status || 'Pending Verification';
+  let st = prev, restock = false;
+  if (pay === 'Paid') {
+    if (prev === 'Cancelled' && !confirm('Order ' + o.orderId + ' is cancelled. Mark it paid and re-open it?\n\nStock is NOT deducted again automatically — adjust it in Inventory if needed.')) return;
+    if (prev === 'Pending Verification' || prev === 'Cancelled') st = 'Payment Confirmed';
+  } else {
+    if (!confirm('Mark the payment for ' + o.orderId + ' as FAILED?\n\nUTR ' + utrOf(o) + '\n\nThe order will be cancelled' + (prev !== 'Cancelled' ? ' and its items returned to stock.' : '.'))) return;
+    st = 'Cancelled';
+    restock = prev !== 'Cancelled';
+  }
+  const btns = b.closest('.side').querySelectorAll('button, select');
+  btns.forEach(x => { x.disabled = true; });
+  try {
+    await applyOrder(o, { st, pay, restock });
+    toast(o.orderId + ' · payment ' + (pay === 'Paid' ? 'verified ✓' : 'marked failed') + (restock ? ' · items restocked' : ''));
+  } catch (ex) { console.error(ex); toast('Update failed: ' + (ex.code || ex.message)); }
+  finally { btns.forEach(x => { x.disabled = false; }); }
 });
 $('#orders').addEventListener('change', async e => {
   const sel = e.target.closest('select'); if (!sel) return;
-  const card = sel.closest('.order'), o = orders.find(x => x._id === card.dataset.id); if (!o) return;
+  const o = findOrder(sel); if (!o) return;
   const st = sel.value, prev = o.status;
   let restock = false;
   if (st === 'Cancelled' && prev !== 'Cancelled') restock = confirm('Cancel order ' + o.orderId + '?\n\nOK = cancel and return the items to stock\nCancel = keep the current status');
   if (st === 'Cancelled' && !restock) { sel.value = prev; return; }
   if (prev === 'Cancelled' && st !== 'Cancelled' && !confirm('Re-open this cancelled order? Stock is NOT deducted again automatically — adjust it in Inventory if needed.')) { sel.value = prev; return; }
+  /* moving an unverified order forward means the payment was checked */
+  const pay = (st !== 'Pending Verification' && st !== 'Cancelled' && RC.payStatusOf(o) !== 'Paid') ? 'Paid' : null;
   sel.disabled = true;
   try {
-    const oref = fs.doc(RC.db, 'orders', o._id), tref = fs.doc(RC.db, 'tracking', o.orderId + '_' + (o.customer && o.customer.phone));
-    await fs.runTransaction(RC.db, async tx => {
-      const adds = {};
-      if (restock) {
-        const ids = Array.from(new Set((o.items || []).map(i => i.id)));
-        const snaps = await Promise.all(ids.map(id => tx.get(fs.doc(RC.db, 'products', id))));
-        snaps.forEach(s => { if (s.exists()) adds[s.id] = (s.data().colors || []).map(c => Object.assign({}, c)); });
-        (o.items || []).forEach(it => { const cs = adds[it.id]; const c = cs && cs.find(k => k.name === it.color); if (c) c.stock = (Number(c.stock) || 0) + it.qty; });
-      }
-      tx.update(oref, { status: st, updatedAt: fs.serverTimestamp() });
-      tx.set(tref, { status: st, updatedAt: fs.serverTimestamp() }, { merge: true });
-      Object.keys(adds).forEach(id => tx.update(fs.doc(RC.db, 'products', id), { colors: adds[id], updatedAt: fs.serverTimestamp() }));
-    });
-    toast(o.orderId + ' → ' + st + (restock ? ' · items restocked' : ''));
+    await applyOrder(o, { st, pay, restock });
+    toast(o.orderId + ' → ' + st + (pay ? ' · payment marked Paid' : '') + (restock ? ' · items restocked' : ''));
   } catch (ex) { console.error(ex); sel.value = prev; toast('Status update failed: ' + (ex.code || ex.message)); }
   finally { sel.disabled = false; }
 });

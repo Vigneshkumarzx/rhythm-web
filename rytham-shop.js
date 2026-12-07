@@ -63,7 +63,7 @@ wrap.innerHTML = `
   <div class="rs-list" id="rsBagList"></div>
   <div class="rs-f">
     <div class="rs-sub"><span>Subtotal</span><span id="rsSub">₹0</span></div>
-    <div class="rs-note">Inclusive of all taxes · Delivery or free store pickup at checkout</div>
+    <div class="rs-note">Inclusive of all taxes · Pay by UPI QR (PhonePe / GPay) · Delivery or free store pickup at checkout</div>
     <a class="rs-go" id="rsGo" href="billing.html">Proceed to Buy →</a>
   </div>
 </aside>

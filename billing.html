@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Archivo:wght@700;800;900&display=swap">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <style>
 :root{
   --bg:#f7f5f2;--white:#ffffff;--ink:#0b0b0b;--mute:#6f6a63;--line:rgba(11,11,11,.1);
@@ -71,7 +71,8 @@ h1{font-family:"Archivo",sans-serif;font-weight:900;font-size:clamp(30px,5vw,48p
 /* UPI pay box */
 .pay{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:center;padding:18px;border-radius:16px;background:var(--bg);border:1px solid var(--line)}
 .qr{position:relative;width:200px;height:200px;border-radius:14px;background:#fff;display:grid;place-items:center;padding:10px;border:1px solid var(--line)}
-.qr img{width:100%;height:100%;image-rendering:pixelated;display:block}
+.qr img,.qr canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
+.qr .qrbox{width:100%;height:100%}
 .qr .ql{font-size:12px;color:var(--mute);text-align:center;padding:10px}
 .amt{font-family:"Archivo",sans-serif;font-weight:900;font-size:34px;letter-spacing:-.01em}
 .amt small{display:block;font-family:"Inter";font-weight:700;font-size:11px;letter-spacing:.12em;color:var(--mute);text-transform:uppercase;margin-bottom:4px}
@@ -79,7 +80,20 @@ h1{font-family:"Archivo",sans-serif;font-weight:900;font-size:clamp(30px,5vw,48p
 .vpa b{font-weight:800}
 #vpa{font-family:ui-monospace,Menlo,monospace;font-size:13px}
 .copy{margin-left:6px;font-size:11px;font-weight:700;color:var(--accent);text-decoration:underline}
-.gpay{display:none;margin-top:14px;height:52px;border-radius:12px;background:var(--ink);color:#fff;align-items:center;justify-content:center;gap:10px;font-size:13px}
+.gpay{display:none;margin-top:14px;min-height:56px;padding:8px 16px;border-radius:14px;background:var(--ink);color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;text-align:center;box-shadow:0 10px 28px rgba(11,11,11,.18);transition:transform .2s var(--ease)}
+.gpay small{font-family:"Inter";font-weight:600;font-size:11px;letter-spacing:.02em;opacity:.75;text-transform:none}
+.gpay:active{transform:var(--press,scale(.97))}
+/* optional payment screenshot */
+.proof{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px;border-radius:14px;border:1.5px dashed rgba(11,11,11,.2);background:var(--bg)}
+.proof input{position:absolute;width:1px;height:1px;opacity:0}
+.proof .pbtn{flex:none;display:inline-flex;align-items:center;height:40px;padding:0 14px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12px;font-weight:700;cursor:pointer}
+.proof .pbtn:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+.proof .ptxt{flex:1;min-width:0;font-size:12px;color:var(--mute);line-height:1.45}
+.proof .ptxt b{color:var(--ink)}
+.proof .pthumb{flex:none;width:44px;height:44px;border-radius:10px;object-fit:cover;background:#fff;border:1px solid var(--line)}
+.proof .prm{flex:none;font-size:11px;font-weight:700;color:var(--mute);text-decoration:underline}
+.proof.ok{border-style:solid;border-color:rgba(26,143,79,.45)}
+.proof.bad{border-color:var(--out, #d93a2b)}
 .apps{font-size:11.5px;color:var(--mute);margin-top:10px;line-height:1.5}
 .steps{list-style:none;counter-reset:s;margin:16px 0 14px;display:grid;gap:8px}
 .steps li{counter-increment:s;display:flex;gap:10px;font-size:13px;line-height:1.45}
@@ -152,6 +166,7 @@ h1{font-family:"Archivo",sans-serif;font-weight:900;font-size:clamp(30px,5vw,48p
   .secure span{display:none}
 }
 @media (hover:none) and (pointer:coarse){.gpay{display:flex}}
+html.is-phone .gpay{display:flex}
 </style>
 </head>
 <body>
@@ -220,18 +235,24 @@ h1{font-family:"Archivo",sans-serif;font-weight:900;font-size:clamp(30px,5vw,48p
             <div class="qr" id="qr"><div class="ql">Generating QR…</div></div>
             <div>
               <div class="amt"><small>Amount to pay</small><span id="payAmt">₹0</span></div>
-              <div class="vpa">UPI ID: <b id="vpa">9600787345@okbizaxis</b><button type="button" class="copy" id="copyVpa">Copy</button><br>Payee: <b>RYTHAM STUDIO</b> · Note: <b id="payNote">—</b></div>
-              <a class="gpay lbl" id="gpay" href="#">Pay on GPay / UPI App ↗</a>
+              <div class="vpa">UPI ID: <b id="vpa">—</b><button type="button" class="copy" id="copyVpa" aria-label="Copy UPI ID">Copy UPI ID</button><br>Payee: <b id="payee">RYTHAM</b> · Note: <b id="payNote">—</b></div>
+              <a class="gpay lbl" id="gpay" href="#">Pay via PhonePe / GPay / UPI App ↗<small id="gpayAmt">Opens your UPI app with the amount filled in</small></a>
               <p class="apps">Scan with Google Pay, PhonePe, Paytm, BHIM or any UPI app. The exact amount and order ID are pre-filled.</p>
             </div>
           </div>
           <ol class="steps">
-            <li>Scan the QR (or tap Pay on GPay on your phone) and pay the exact amount.</li>
+            <li>Scan the QR (or tap Pay via PhonePe / GPay on your phone) and pay the exact amount.</li>
             <li>Open the payment receipt and copy the 12-digit UPI Transaction ID / UTR.</li>
-            <li>Paste it below and tap <b>Place Order</b>.</li>
+            <li>Paste it below and tap <b>Confirm &amp; Place Order</b>.</li>
           </ol>
-          <div class="field" id="fUtr" style="margin-bottom:6px"><label for="utr">12-digit UPI UTR / Transaction ID</label><input id="utr" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="e.g. 412345678901"><span class="err">Enter the 12-digit UTR number from your UPI receipt.</span></div>
+          <div class="field" id="fUtr" style="margin-bottom:6px"><label for="utr">12-digit UPI UTR / Transaction ID <span aria-hidden="true">*</span></label><input id="utr" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="e.g. 412345678901" required aria-required="true" pattern="[0-9]{12}"><span class="err">Enter the 12-digit UTR number from your UPI receipt.</span></div>
           <p class="utrhint">GPay: tap the payment → “UPI transaction ID”. PhonePe: “UTR”. Paytm: “UPI Ref No.”</p>
+          <div class="proof" id="proof">
+            <label class="pbtn">Add screenshot<input type="file" id="proofFile" accept="image/*" aria-describedby="proofTxt"></label>
+            <img class="pthumb hidden" id="proofThumb" alt="Payment screenshot preview">
+            <span class="ptxt" id="proofTxt"><b>Payment screenshot</b> (optional) · helps us verify faster</span>
+            <button type="button" class="prm hidden" id="proofRm">Remove</button>
+          </div>
         </div>
       </form>
 
@@ -247,9 +268,9 @@ h1{font-family:"Archivo",sans-serif;font-weight:900;font-size:clamp(30px,5vw,48p
           <div class="bl tot"><span>Total</span><span id="totT">₹0</span></div>
           <div class="tax">Inclusive of all taxes</div>
           <div class="oid"><span>Order ID</span><b id="oid">—</b></div>
-          <button type="button" class="place lbl" id="place">Place Order</button>
+          <button type="button" class="place lbl" id="place">Confirm &amp; Place Order</button>
           <div class="formerr" id="formErr" role="alert"></div>
-          <p class="fine">Your order is saved instantly and the receipt opens in WhatsApp (+91 96007 87345). Payment is verified by the RYTHAM studio against your UTR.</p>
+          <p class="fine">Your order is saved instantly and you’ll see it on My Orders; the receipt also opens in WhatsApp (+91 96007 87345). Payment is verified by the RYTHAM studio against your UTR.</p>
         </div>
       </aside>
     </div>
@@ -324,18 +345,36 @@ function render() {
   renderPay(t.total);
 }
 let lastQR = '';
+/* dynamic UPI QR + deep link for the exact payable total (subtotal − promo; delivery is free) */
+const UPI = R.UPI_CONFIG;
+/* phones and tablets get the tap-to-pay deep link; desktops can't open upi:// links, so they only see the QR */
+if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent))) {
+  document.documentElement.classList.add('is-phone');
+}
+$('#vpa').textContent = UPI.upiId;
+$('#payee').textContent = UPI.merchantName;
+let qrT = 0;
 function renderPay(total) {
   $('#payAmt').textContent = inr(total);
-  $('#payNote').textContent = orderId;
-  if (!window.RC || !orderId) return;
-  const link = RC.upiLink(total, orderId);
+  $('#gpayAmt').textContent = 'Pay ' + inr(total) + ' to ' + UPI.merchantName + ' · amount filled in';
+  $('#payNote').textContent = orderId ? 'Order-' + orderId : '—';
+  if (!orderId) return;
+  const link = R.upiIntent(total, orderId);
   $('#gpay').href = link;
   if (link === lastQR) return;
   const box = $('#qr');
-  if (typeof window.qrcode !== 'function') { box.innerHTML = '<div class="ql">QR loading…</div>'; setTimeout(() => renderPay(totals().total), 400); return; }
+  clearTimeout(qrT);
+  if (typeof window.QRCode !== 'function') { box.innerHTML = '<div class="ql">QR loading…</div>'; qrT = setTimeout(() => renderPay(totals().total), 400); return; }
   lastQR = link;
-  const q = window.qrcode(0, 'M'); q.addData(link); q.make();
-  box.innerHTML = '<img alt="UPI QR code to pay ' + esc(inr(total)) + ' to RYTHAM STUDIO" src="' + q.createDataURL(8, 0) + '">';
+  box.innerHTML = '<div class="qrbox" role="img" aria-label="UPI QR code to pay ' + esc(inr(total)) + ' to ' + esc(UPI.merchantName) + '"></div>';
+  /* drawn at 2× and scaled down by CSS so it stays crisp on retina screens */
+  try {
+    new window.QRCode(box.firstChild, { text: link, width: 360, height: 360, colorDark: '#0b0b0b', colorLight: '#ffffff', correctLevel: window.QRCode.CorrectLevel.M });
+  } catch (e) {
+    console.warn('[RYTHAM] QR', e);
+    lastQR = '';
+    box.innerHTML = '<div class="ql">Couldn’t draw the QR. Pay to the UPI ID shown, or use the Pay button on your phone.</div>';
+  }
 }
 
 /* ---------- cart edits ---------- */
@@ -373,9 +412,49 @@ document.querySelectorAll('input[name="mode"]').forEach(r => r.addEventListener(
 }));
 $('#copyVpa').addEventListener('click', () => {
   const v = $('#vpa').textContent;
-  (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => { $('#copyVpa').textContent = 'Copied'; }, () => { $('#copyVpa').textContent = 'Select & copy'; });
-  setTimeout(() => { $('#copyVpa').textContent = 'Copy'; }, 1800);
+  (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => { $('#copyVpa').textContent = 'Copied ✓'; }, () => { $('#copyVpa').textContent = 'Select & copy'; });
+  setTimeout(() => { $('#copyVpa').textContent = 'Copy UPI ID'; }, 1800);
 });
+
+/* ---------- optional payment screenshot → Cloudinary ---------- */
+let proofUrl = null, proofJob = null, proofSeq = 0;
+function proofState(cls, html, thumb) {
+  const box = $('#proof');
+  box.classList.toggle('ok', cls === 'ok');
+  box.classList.toggle('bad', cls === 'bad');
+  $('#proofTxt').innerHTML = html;
+  $('#proofThumb').classList.toggle('hidden', !thumb);
+  if (thumb) $('#proofThumb').src = thumb;
+  $('#proofRm').classList.toggle('hidden', cls !== 'ok');
+}
+const PROOF_IDLE = '<b>Payment screenshot</b> (optional) · helps us verify faster';
+/* shrink big phone screenshots before upload: longest side 1600px, WebP */
+function shrink(file) {
+  return createImageBitmap(file).then(bmp => {
+    const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+    cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+    return new Promise(res => cv.toBlob(b => res(b || file), 'image/webp', 0.85));
+  }).catch(() => file);
+}
+$('#proofFile').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  if (!/^image\//.test(f.type)) { proofState('bad', '<b>That isn’t an image.</b> Choose a screenshot (JPG, PNG or WebP).'); return; }
+  if (f.size > 15 * 1024 * 1024) { proofState('bad', '<b>That file is over 15 MB.</b> Choose a smaller screenshot.'); return; }
+  if (!window.RC) { proofState('bad', '<b>Still connecting to the store.</b> Try again in a moment.'); return; }
+  const seq = ++proofSeq, local = URL.createObjectURL(f);
+  proofUrl = null;
+  proofState('', '<b>Uploading screenshot…</b>', local);
+  proofJob = shrink(f)
+    .then(b => RC.uploadImage(b, 'payment-' + (orderId || 'order') + '.webp', 'rytham,payment-proof'))
+    .then(u => { if (seq !== proofSeq) return; proofUrl = u; proofState('ok', '<b>Screenshot attached ✓</b>', local); },
+          err => { if (seq !== proofSeq) return; console.warn('[RYTHAM] proof upload', err); proofState('bad', '<b>Upload failed.</b> You can still place the order with your UTR, or try again.', local); })
+    .finally(() => { if (seq === proofSeq) proofJob = null; });
+});
+$('#proofRm').addEventListener('click', () => { proofSeq++; proofUrl = null; proofJob = null; proofState('', PROOF_IDLE); });
 $('#utr').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 12); });
 $('#cpin').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); });
 ['#cname', '#cphone', '#cemail', '#caddr', '#cpin', '#utr'].forEach(id => $(id).addEventListener('input', e => e.target.closest('.field').classList.remove('bad')));
@@ -429,7 +508,9 @@ function receipt(o) {
   o.items.forEach((x, i) => L.push((i + 1) + '. ' + x.name + ' — ' + x.color + ' / ' + x.size + ' × ' + x.qty + ' = ' + inr(x.price * x.qty)));
   L.push('', 'Subtotal: ' + inr(o.subtotal));
   if (o.discount) L.push('Promo ' + o.promo + ': −' + inr(o.discount));
-  L.push('Delivery: Free', 'Total paid: ' + inr(o.total), 'Paid via UPI · UTR: ' + o.utr, '', 'Track my order: ' + RC.trackingUrl(o.orderId, o.customer.phone));
+  L.push('Delivery: Free', 'Total paid: ' + inr(o.total), 'Paid via UPI QR · UTR: ' + o.utr);
+  if (o.paymentScreenshotUrl) L.push('Payment screenshot: ' + o.paymentScreenshotUrl);
+  L.push('', 'Track my order: ' + RC.trackingUrl(o.orderId, o.customer.phone));
   return 'https://wa.me/' + RC.WA + '?text=' + encodeURIComponent(L.join('\n'));
 }
 function formErr(t) { $('#formErr').textContent = t || ''; }
@@ -441,7 +522,9 @@ $('#place').addEventListener('click', async () => {
   if (bad) { formErr('Please fix the highlighted item in your bag before placing the order.'); return; }
   if (!validate()) return;
   placing = true;
-  const btn = $('#place'); btn.disabled = true; btn.textContent = 'Placing order…';
+  const btn = $('#place'); btn.disabled = true;
+  if (proofJob) { btn.textContent = 'Finishing screenshot upload…'; await proofJob.catch(() => {}); }
+  btn.textContent = 'Placing order…';
   /* open the WhatsApp tab inside the click so mobile browsers don't block it */
   let win = null;
   try { win = window.open('', '_blank'); if (win) win.document.write('<p style="font:16px system-ui;padding:24px">Placing your RYTHAM order…</p>'); } catch (e) { win = null; }
@@ -451,7 +534,7 @@ $('#place').addEventListener('click', async () => {
     customer: { name: $('#cname').value.trim(), phone: phoneDigits($('#cphone').value), email: $('#cemail').value.trim() },
     delivery: { mode: mode(), address: pickup() ? '' : $('#caddr').value.trim(), pincode: pickup() ? '' : $('#cpin').value.trim() },
     items: cart.map(x => ({ id: x.id, color: x.color, size: x.size, qty: x.qty })),
-    promo, utr: $('#utr').value.trim(), expectedTotal: t.total,
+    promo, utr: $('#utr').value.trim(), screenshotUrl: proofUrl, expectedTotal: t.total,
   };
   try {
     const order = await RC.placeOrder(input);
@@ -459,17 +542,14 @@ $('#place').addEventListener('click', async () => {
       RC.saveProfile({ name: input.customer.name, phone: input.customer.phone, savedAddress: input.delivery.address || (RC.profile && RC.profile.savedAddress) || '', savedPincode: input.delivery.pincode || (RC.profile && RC.profile.savedPincode) || '' }).catch(() => {});
     }
     const wa = receipt(order);
-    store.set('rytham_last_order', { orderId: order.orderId, phone: order.customer.phone });
+    store.set('rytham_last_order', { orderId: order.orderId, phone: order.customer.phone, utr: order.utrNumber, total: order.amount, wa, placedAt: Date.now() });
     R.setCart([]); cart = [];
     store.set(R.KEY.promo, null);
     try { sessionStorage.removeItem('rytham_oid'); } catch (e) {}
-    $('#doneId').textContent = order.orderId;
-    $('#doneWa').href = wa;
-    $('#doneTrack').href = 'orders.html?id=' + encodeURIComponent(order.orderId) + '&phone=' + order.customer.phone;
-    show('#doneView');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    /* WhatsApp receipt in the tab opened during the click; this page goes to the order confirmation */
     if (win && !win.closed) { try { win.opener = null; } catch (e) {} win.location.href = wa; }
-    else location.href = wa;
+    location.replace('orders.html?id=' + encodeURIComponent(order.orderId) + '&phone=' + order.customer.phone + '&placed=1');
+    return;
   } catch (e) {
     if (win && !win.closed) win.close();
     console.error(e);
@@ -484,7 +564,7 @@ $('#place').addEventListener('click', async () => {
     else if (e && e.code === 'unavailable') formErr('You seem to be offline. Check your connection and tap Place Order again.');
     else formErr('Something went wrong placing your order. Please try again, or WhatsApp us on +91 96007 87345.');
   } finally {
-    placing = false; btn.disabled = false; btn.textContent = 'Place Order';
+    if (cart.length) { placing = false; btn.disabled = false; btn.textContent = 'Confirm & Place Order'; }
   }
 });
 

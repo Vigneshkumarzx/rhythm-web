@@ -53,6 +53,15 @@ service cloud.firestore {
       return o.orderId == orderId
         && o.status == 'Pending Verification'
         && o.utr is string && o.utr.matches('^[0-9]{12}$')
+        // UPI QR payment record: a customer can only ever create it as unverified
+        && o.get('paymentMethod', 'UPI_QR') == 'UPI_QR'
+        && o.get('paymentStatus', 'Pending Verification') == 'Pending Verification'
+        && o.get('utrNumber', o.utr) == o.utr
+        && o.get('amount', o.total) == o.total
+        && (o.get('paymentScreenshotUrl', null) == null
+            || (o.paymentScreenshotUrl is string
+                && o.paymentScreenshotUrl.size() <= 500
+                && o.paymentScreenshotUrl.matches('^https://res[.]cloudinary[.]com/u0to6onr/image/upload/.+$')))
         && o.customer.name is string && o.customer.name.size() >= 2 && o.customer.name.size() <= 80
         && o.customer.phone is string && o.customer.phone.matches('^[6-9][0-9]{9}$')
         && o.delivery.mode in ['Home Delivery', 'Store Pickup']
@@ -82,6 +91,11 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    // ---------- invoice number counter: admin only (bumped in the same transaction that marks an order Paid) ----------
+    match /counters/{id} {
+      allow read, write: if isAdmin();
+    }
+
     // ---------- guest tracking: doc ID = <orderId>_<10-digit phone>, no address/PII ----------
     match /tracking/{key} {
       allow get: if true;                 // needs both the order ID and the phone number
@@ -91,6 +105,7 @@ service cloud.firestore {
         && request.resource.data.phone is string
         && key == request.resource.data.orderId + '_' + request.resource.data.phone
         && request.resource.data.status == 'Pending Verification'
+        && request.resource.data.get('paymentStatus', 'Pending Verification') == 'Pending Verification'
         && !exists(orderPath(request.resource.data.orderId))
         && existsAfter(orderPath(request.resource.data.orderId))
       );
