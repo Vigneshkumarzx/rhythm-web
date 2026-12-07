@@ -9,11 +9,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Archivo:wght@700;800;900&display=swap">
+<link rel="stylesheet" href="rytham-motion.css?v=20261207b">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <style>
 :root{
-  --bg:#f7f5f2;--white:#ffffff;--ink:#0b0b0b;--mute:#6f6a63;--line:rgba(11,11,11,.1);
-  --accent:#ff5a1f;--ok:#1a8f4f;--err:#d93a2b;--tile:#efece7;--ease:cubic-bezier(.2,.8,.2,1);
+  --bg:#fafafa;--white:#ffffff;--ink:#0b0b0b;--mute:#6b6b6b;--line:rgba(11,11,11,.1);
+  --accent:#ff5a1f;--ok:#1a8f4f;--err:#d93a2b;--tile:#f0f0f0;--ease:cubic-bezier(.2,.8,.2,1);
   --safeT:env(safe-area-inset-top,0px);--safeB:env(safe-area-inset-bottom,0px);
 }
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
@@ -56,14 +57,15 @@ h1{font-family:"Archivo",sans-serif;font-weight:900;font-size:clamp(30px,5vw,48p
 .opt{position:relative;display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--white);cursor:pointer;transition:border-color .2s,box-shadow .2s}
 .opt input{position:absolute;opacity:0;pointer-events:none}
 .opt .dot{flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(11,11,11,.35);margin-top:1px;display:grid;place-items:center}
-.opt .dot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);transform:scale(0);transition:transform .25s var(--ease)}
+.opt .dot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);opacity:0;transform:scale(.5);transition:transform 180ms cubic-bezier(.23,1,.32,1),opacity 180ms ease}
 .opt strong{display:block;font-size:13.5px}
 .opt small{display:block;font-size:12px;color:var(--mute);margin-top:3px;line-height:1.4}
 .opt:has(input:checked){border-color:var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.06)}
 .opt:has(input:checked) .dot{border-color:var(--accent)}
-.opt:has(input:checked) .dot::after{transform:scale(1)}
+.opt:has(input:checked) .dot::after{transform:scale(1);opacity:1}
 .opt:has(input:focus-visible){box-shadow:0 0 0 3px rgba(255,90,31,.35)}
 .addr{margin-top:14px}
+.pickup .ic{width:15px;height:15px;vertical-align:-2px;margin-right:6px;color:var(--accent)}
 .pickup{margin-top:14px;padding:14px;border-radius:14px;background:rgba(255,90,31,.08);font-size:13px;line-height:1.55}
 .save{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-top:4px}
 .save input{width:17px;height:17px;accent-color:var(--accent)}
@@ -79,7 +81,7 @@ h1{font-family:"Archivo",sans-serif;font-weight:900;font-size:clamp(30px,5vw,48p
 .vpa{font-size:13px;margin-top:8px;line-height:1.6}
 .vpa b{font-weight:800}
 #vpa{font-family:ui-monospace,Menlo,monospace;font-size:13px}
-.copy{margin-left:6px;font-size:11px;font-weight:700;color:var(--accent);text-decoration:underline}
+.copy{margin-left:6px;font-size:11px;font-weight:700;color:#c2410c;text-decoration:underline}
 .gpay{display:none;margin-top:14px;min-height:56px;padding:8px 16px;border-radius:14px;background:var(--ink);color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;text-align:center;box-shadow:0 10px 28px rgba(11,11,11,.18);transition:transform .2s var(--ease)}
 .gpay small{font-family:"Inter";font-weight:600;font-size:11px;letter-spacing:.02em;opacity:.75;text-transform:none}
 .gpay:active{transform:var(--press,scale(.97))}
@@ -134,7 +136,7 @@ h1{font-family:"Archivo",sans-serif;font-weight:900;font-size:clamp(30px,5vw,48p
 .oid{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--bg);display:flex;justify-content:space-between;align-items:center;font-size:12px;gap:10px}
 .oid b{font-family:"Archivo",sans-serif;font-size:14px;letter-spacing:.04em}
 .place{margin-top:14px;width:100%;height:56px;border-radius:12px;background:var(--accent);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 10px 30px rgba(255,90,31,.3);transition:transform .3s var(--ease),background .2s}
-.place:hover{transform:translateY(-2px)}
+@media (hover:hover) and (pointer:fine){.place:hover{transform:translateY(-2px)}}
 .place:disabled{background:rgba(11,11,11,.25);box-shadow:none;cursor:wait;transform:none}
 .formerr{margin-top:10px;font-size:12.5px;color:var(--err);line-height:1.45;min-height:0}
 .fine{font-size:11.5px;color:var(--mute);line-height:1.5;margin-top:12px;text-align:center}
@@ -225,7 +227,7 @@ html.is-phone .gpay{display:flex}
             <div class="field" id="fAddr"><label for="caddr">Delivery address</label><textarea id="caddr" autocomplete="street-address" placeholder="House / street, area, city"></textarea><span class="err">Please enter your full delivery address.</span></div>
             <div class="field" id="fPin" style="max-width:220px"><label for="cpin">PIN code</label><input id="cpin" inputmode="numeric" maxlength="6" autocomplete="postal-code" placeholder="641xxx"><span class="err">Enter a valid 6-digit PIN code.</span></div>
           </div>
-          <div class="pickup hidden" id="pickupNote">📍 <b>RYTHAM Studio</b>, Vellanapatti, Coimbatore · We’ll WhatsApp you when your order is packed and ready to collect.</div>
+          <div class="pickup hidden" id="pickupNote"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><b>RYTHAM Studio</b>, Vellanapatti, Coimbatore · We’ll WhatsApp you when your order is packed and ready to collect.</div>
           <label class="save hidden" id="saveRow"><input type="checkbox" id="saveAddr" checked> Save name, phone &amp; address to my account</label>
         </div>
 
@@ -277,8 +279,8 @@ html.is-phone .gpay{display:flex}
   </div>
 </div>
 
-<script src="rytham-core.js?v=20261207"></script>
-<script type="module" src="rytham-cloud.js?v=20261207"></script>
+<script src="rytham-core.js?v=20261207b"></script>
+<script type="module" src="rytham-cloud.js?v=20261207b"></script>
 <script>
 (function () {
 'use strict';
@@ -317,7 +319,6 @@ function show(view) {
 }
 function msg(t, cls) { const m = $('#pmsg'); m.textContent = t; m.className = 'pmsg ' + (cls || ''); }
 
-/* ---------- render ---------- */
 function render() {
   if (!cart.length) { show('#emptyView'); return; }
   show('#checkout');
@@ -377,7 +378,6 @@ function renderPay(total) {
   }
 }
 
-/* ---------- cart edits ---------- */
 $('#items').addEventListener('click', e => {
   const row = e.target.closest('.it'); if (!row) return;
   const i = +row.dataset.i, x = cart[i];
@@ -392,7 +392,6 @@ $('#items').addEventListener('click', e => {
   render();
 });
 
-/* ---------- promo ---------- */
 function applyPromo() {
   const code = $('#promo').value.trim().toUpperCase();
   if (!code) { promo = null; store.set(R.KEY.promo, null); msg(''); render(); return; }
@@ -404,7 +403,6 @@ $('#applyPromo').addEventListener('click', applyPromo);
 $('#promo').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyPromo(); } });
 if (promo) { $('#promo').value = promo; msg('✓ ' + promo + ' applied — 10% off your order', 'ok'); }
 
-/* ---------- delivery ---------- */
 document.querySelectorAll('input[name="mode"]').forEach(r => r.addEventListener('change', () => {
   $('#addrWrap').classList.toggle('hidden', pickup());
   $('#pickupNote').classList.toggle('hidden', !pickup());
@@ -416,7 +414,6 @@ $('#copyVpa').addEventListener('click', () => {
   setTimeout(() => { $('#copyVpa').textContent = 'Copy UPI ID'; }, 1800);
 });
 
-/* ---------- optional payment screenshot → Cloudinary ---------- */
 let proofUrl = null, proofJob = null, proofSeq = 0;
 function proofState(cls, html, thumb) {
   const box = $('#proof');
@@ -459,7 +456,6 @@ $('#utr').addEventListener('input', e => { e.target.value = e.target.value.repla
 $('#cpin').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); });
 ['#cname', '#cphone', '#cemail', '#caddr', '#cpin', '#utr'].forEach(id => $(id).addEventListener('input', e => e.target.closest('.field').classList.remove('bad')));
 
-/* ---------- account + autofill ---------- */
 function renderAcct() {
   const box = $('#acctBox');
   if (!window.RC || !RC.ready) { box.innerHTML = 'Checking your account…'; return; }
@@ -477,7 +473,6 @@ function renderAcct() {
 }
 document.addEventListener('rc:user', renderAcct);
 
-/* ---------- validation ---------- */
 function validate() {
   let ok = true, first = null;
   const set = (id, bad, input) => { $(id).classList.toggle('bad', bad); if (bad) { ok = false; first = first || input; } };
@@ -494,10 +489,9 @@ function validate() {
   return ok;
 }
 
-/* ---------- place order: Firestore transaction → WhatsApp receipt ---------- */
 function receipt(o) {
   const L = [
-    'Hi RYTHAM! I’ve placed an order ✅', '',
+    'Hi RYTHAM, I’ve placed an order.', '',
     'Order ID: ' + o.orderId,
     'Name: ' + o.customer.name,
     'Phone: +91 ' + o.customer.phone,
@@ -568,7 +562,6 @@ $('#place').addEventListener('click', async () => {
   }
 });
 
-/* ---------- boot ---------- */
 function newId() {
   const saved = (() => { try { return sessionStorage.getItem('rytham_oid'); } catch (e) { return null; } })();
   orderId = saved || window.RC.newOrderId();

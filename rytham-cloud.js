@@ -58,7 +58,6 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const ms = t => (t && typeof t.toMillis === 'function' ? t.toMillis() : typeof t === 'number' ? t : 0);
 const toDate = t => (t && typeof t.toDate === 'function' ? t.toDate() : t ? new Date(t) : null);
 
-/* ======================= catalog ======================= */
 /* Firestore product → the shape rytham-core.js renders (colors as [name, hex, stock]) */
 function fromDoc(id, d) {
   const p = {
@@ -90,7 +89,6 @@ function syncCatalog() {
   });
 }
 
-/* ======================= auth + profile ======================= */
 const state = { user: null, profile: null, ready: false };
 const subs = new Set();
 let pendingProfile = null;          /* name/phone typed in Create Account, used when the profile doc is created */
@@ -215,51 +213,52 @@ const firstName = () => {
   return n.trim().split(/\s+/)[0];
 };
 
-/* ======================= customer UI (modal + account chip) ======================= */
 const CSS = `
 .rc-acct{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 14px;border-radius:10px;border:0;background:transparent;color:#0b0b0b;font:700 13px/1 "Inter",system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:background .2s}
-.rc-acct:hover{background:#f3f1ee}
+.rc-acct:hover{background:#f2f2f2}
 .rc-acct svg{width:20px;height:20px;flex:none}
 .rc-acct .car{font-size:10px;opacity:.6}
 .rc-wait{opacity:0;pointer-events:none}
 .rc-menu{position:relative;display:inline-block}
 .rc-dd{position:absolute;right:0;top:calc(100% + 8px);min-width:200px;background:#fff;border-radius:14px;border:1px solid rgba(11,11,11,.08);box-shadow:0 18px 50px rgba(11,11,11,.14);padding:6px;z-index:120;opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1),visibility 0s linear .25s}
 .rc-menu.open .rc-dd{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1)}
-.rc-dd .who{padding:10px 12px 8px;font:500 12px/1.4 "Inter",sans-serif;color:#6f6a63;border-bottom:1px solid rgba(11,11,11,.07);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis}
+.rc-dd .who{padding:10px 12px 8px;font:500 12px/1.4 "Inter",sans-serif;color:#6b6b6b;border-bottom:1px solid rgba(11,11,11,.07);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis}
 .rc-dd .who b{display:block;color:#0b0b0b;font-size:13.5px}
 .rc-dd a,.rc-dd button{display:flex;width:100%;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;border:0;background:none;font:600 13.5px/1 "Inter",sans-serif;color:#0b0b0b;text-decoration:none;cursor:pointer;text-align:left}
-.rc-dd a:hover,.rc-dd button:hover{background:#f7f5f2}
+.rc-dd a:hover,.rc-dd button:hover{background:#fafafa}
 .rc-dd button{color:#c0392b}
 @media (max-width:640px){.rc-acct .t,.rc-acct .car{display:none}.rc-acct{padding:0 10px}}
 .rc-ov{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:16px;background:rgba(11,11,11,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s linear .3s}
 .rc-ov.show{opacity:1;visibility:visible;transition:opacity .3s ease}
 .rc-box{position:relative;width:min(420px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#fff;border-radius:24px;padding:30px 26px 24px;box-shadow:0 30px 80px rgba(0,0,0,.25);font-family:"Inter",system-ui,sans-serif;color:#0b0b0b;transform:translateY(14px) scale(.98);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
 .rc-ov.show .rc-box{transform:none}
-.rc-x{position:absolute;right:14px;top:14px;width:36px;height:36px;border-radius:50%;border:0;background:#f7f5f2;font-size:14px;cursor:pointer;color:#0b0b0b}
+.rc-dd .ic{width:16px;height:16px;flex:none;color:#6b6b6b}
+.rc-x .ic{width:15px;height:15px}
+.rc-x{display:inline-grid;place-items:center;position:absolute;right:14px;top:14px;width:36px;height:36px;border-radius:50%;border:0;background:#fafafa;font-size:14px;cursor:pointer;color:#0b0b0b}
 .rc-brand{font:900 13px/1 "Archivo","Inter",sans-serif;letter-spacing:.28em;color:#ff5a1f;margin-bottom:12px}
 .rc-box h2{font:900 26px/1.05 "Archivo","Inter",sans-serif;text-transform:uppercase;letter-spacing:-.01em}
-.rc-sub{font-size:13px;line-height:1.5;color:#6f6a63;margin:8px 0 18px}
-.rc-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:#f7f5f2;margin-bottom:16px}
-.rc-tabs button{height:38px;border:0;border-radius:9px;background:none;font:700 12.5px/1 "Inter",sans-serif;color:#6f6a63;cursor:pointer}
+.rc-sub{font-size:13px;line-height:1.5;color:#6b6b6b;margin:8px 0 18px}
+.rc-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:#fafafa;margin-bottom:16px}
+.rc-tabs button{height:38px;border:0;border-radius:9px;background:none;font:700 12.5px/1 "Inter",sans-serif;color:#6b6b6b;cursor:pointer}
 .rc-tabs button.on{background:#fff;color:#0b0b0b;box-shadow:0 2px 8px rgba(0,0,0,.06)}
 .rc-google{width:100%;height:48px;border-radius:12px;border:1px solid rgba(11,11,11,.14);background:#fff;display:flex;align-items:center;justify-content:center;gap:10px;font:700 14px/1 "Inter",sans-serif;color:#0b0b0b;cursor:pointer;transition:background .2s}
-.rc-google:hover{background:#f7f5f2}
+.rc-google:hover{background:#fafafa}
 .rc-google svg{width:18px;height:18px}
-.rc-or{display:flex;align-items:center;gap:10px;margin:16px 0;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#a29c94}
+.rc-or{display:flex;align-items:center;gap:10px;margin:16px 0;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#9a9a9a}
 .rc-or::before,.rc-or::after{content:"";flex:1;height:1px;background:rgba(11,11,11,.1)}
-.rc-box label{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6f6a63;margin-bottom:12px}
-.rc-box input{display:block;width:100%;height:46px;margin-top:6px;padding:0 14px;border-radius:12px;border:1px solid rgba(11,11,11,.14);background:#f7f5f2;font:500 15px/1 "Inter",sans-serif;color:#0b0b0b;outline:none;text-transform:none;letter-spacing:0;transition:border-color .2s,background .2s}
+.rc-box label{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6b6b6b;margin-bottom:12px}
+.rc-box input{display:block;width:100%;height:46px;margin-top:6px;padding:0 14px;border-radius:12px;border:1px solid rgba(11,11,11,.14);background:#fafafa;font:500 15px/1 "Inter",sans-serif;color:#0b0b0b;outline:none;text-transform:none;letter-spacing:0;transition:border-color .2s,background .2s}
 .rc-box input:focus{border-color:#0b0b0b;background:#fff}
 .rc-up{display:none}
 .rc-box.up .rc-up{display:block}
 .rc-box.up .rc-forgot{display:none}
-.rc-forgot{border:0;background:none;padding:0;font:600 12px/1 "Inter",sans-serif;color:#6f6a63;text-decoration:underline;cursor:pointer;margin:-2px 0 10px}
+.rc-forgot{border:0;background:none;padding:0;font:600 12px/1 "Inter",sans-serif;color:#6b6b6b;text-decoration:underline;cursor:pointer;margin:-2px 0 10px}
 .rc-err{min-height:18px;font-size:12.5px;line-height:1.4;color:#d93a2b;margin-bottom:8px}
 .rc-err.ok{color:#1a8f4f}
 .rc-go{width:100%;height:50px;border-radius:12px;border:0;background:#0b0b0b;color:#fff;font:800 13px/1 "Archivo","Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;transition:background .2s}
 .rc-go:hover{background:#ff5a1f}
 .rc-go:disabled{opacity:.5;cursor:wait}
-.rc-fine{font-size:11.5px;color:#a29c94;text-align:center;margin-top:14px;line-height:1.5}
+.rc-fine{font-size:11.5px;color:#9a9a9a;text-align:center;margin-top:14px;line-height:1.5}
 `;
 const GICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 const UICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
@@ -272,7 +271,7 @@ function buildUI() {
   w.innerHTML = `
 <div class="rc-ov" id="rcAuth" aria-hidden="true">
   <div class="rc-box" role="dialog" aria-modal="true" aria-labelledby="rcTitle">
-    <button class="rc-x" type="button" data-rc-close aria-label="Close">✕</button>
+    <button class="rc-x" type="button" data-rc-close aria-label="Close"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     <div class="rc-brand">RYTHAM</div>
     <h2 id="rcTitle">Welcome back</h2>
     <p class="rc-sub" id="rcSub">Sign in to track your orders, save your delivery address and keep your wishlist on every device.</p>
@@ -391,13 +390,12 @@ function renderAccount() {
     slot.innerHTML = '<div class="rc-menu"><button class="rc-acct" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Account menu">' + UICON +
       '<span class="t">Hi, ' + esc(nm) + '</span><span class="car">▾</span></button>' +
       '<div class="rc-dd" role="menu"><div class="who"><b>' + esc((state.profile && state.profile.name) || u.displayName || nm) + '</b>' + esc(u.email || '') + '</div>' +
-      '<a href="orders.html" role="menuitem">📦 My Orders</a>' +
-      '<a href="collections.html" role="menuitem">🛍 Shop Collections</a>' +
+      '<a href="orders.html" role="menuitem"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/></svg>My Orders</a>' +
+      '<a href="collections.html" role="menuitem"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Shop Collections</a>' +
       '<button type="button" data-rc-out role="menuitem">Sign Out</button></div></div>';
   });
 }
 
-/* ======================= Cloudinary ======================= */
 async function uploadImage(file, name, tags) {
   const fd = new FormData();
   fd.append('file', file, name || (file && file.name) || 'rytham.webp');
@@ -409,7 +407,6 @@ async function uploadImage(file, name, tags) {
   return j.secure_url;
 }
 
-/* ======================= orders ======================= */
 class OrderError extends Error { constructor(code, msg, info) { super(msg); this.code = code; this.info = info || {}; } }
 function newOrderId() {
   const d = new Date();
@@ -486,7 +483,6 @@ async function lookupOrder(orderId, phone) {
   return s.exists() ? s.data() : null;
 }
 
-/* ======================= AI Virtual Try-On proxy ======================= */
 async function runTryOn({ endpoint, modelImage, garmentImage, category, garmentDes, garmentPhotoType, provider, onStatus }) {
   const ep = String(endpoint || '').trim().replace(/\/+$/, '');
   if (!ep) throw new Error('Set your Cloudflare Worker URL in AI Try-On Settings first.');

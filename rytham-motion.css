@@ -9,6 +9,22 @@
   --t-reveal: 900ms;  /* line-mask reveal */
 }
 
+/* Prices and totals keep their digits aligned while values change (quantity steps, promo, totals). */
+.price, #price, #mrp, .bl, .amt, .rs-pr, .rs-sub, .rs-n {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Press feedback for shop controls. index.html's nav pills carry their own transforms, so they are not listed. */
+:where(.btn, .place, .rs-go, .rs-q button, .wl, .ibtn, button.copy, .gpay, .lk button, .tabs button):active {
+  transform: var(--press);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.btn, .place, .rs-go, .rs-q button, .wl, .ibtn, button.copy, .gpay, .lk button, .tabs button):active {
+    transform: none;
+  }
+}
+
 /* ---------- line-mask reveal (index: .p-head, .footer .quote) ----------
    JS splits a heading into .rv-line > span and adds .rv-wait to the block only when
    IntersectionObserver exists and motion is allowed, so without JS nothing is hidden. */

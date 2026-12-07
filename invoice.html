@@ -9,11 +9,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Archivo:wght@800;900&display=swap">
-<link rel="stylesheet" href="rytham-motion.css?v=20261207">
+<link rel="stylesheet" href="rytham-motion.css?v=20261207b">
 <style id="pageSize">@page{size:A4;margin:12mm}</style>
 <style>
 :root{
-  --bg:#f7f5f2;--paper:#ffffff;--ink:#0b0b0b;--mute:#5f5a53;--line:rgba(11,11,11,.12);
+  --bg:#fafafa;--paper:#ffffff;--ink:#0b0b0b;--mute:#5c5c5c;--line:rgba(11,11,11,.12);
   --accent:#ff5a1f;--ok:#1a8f4f;--warn:#8a5a00;--out:#d93a2b;--ease:cubic-bezier(.2,.8,.2,1);
 }
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
@@ -23,7 +23,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hidden{display:none !important}
 .lbl{font-family:"Archivo",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.02em}
 
-/* ---------- toolbar (screen only) ---------- */
 .bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .bar .back{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 6px;font-size:13px;font-weight:700;text-decoration:none}
 .bar .sp{flex:1}
@@ -35,7 +34,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .btn:disabled{opacity:.45;cursor:wait}
 .btn:active{transform:var(--press,scale(.97))}
 
-/* ---------- paper ---------- */
 .wrap{padding:24px 16px 60px}
 .paper{position:relative;width:min(210mm,100%);margin:0 auto;background:var(--paper);border-radius:14px;box-shadow:0 20px 60px rgba(30,24,18,.10);padding:14mm 13mm;overflow:hidden}
 .msg{max-width:520px;margin:60px auto;text-align:center;font-size:14px;line-height:1.6;color:var(--mute)}
@@ -85,7 +83,6 @@ td small{display:block;color:var(--mute);font-size:11px;margin-top:2px}
 .foot{margin-top:18px;padding-top:12px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:11px;color:var(--mute);line-height:1.5}
 .foot b{color:var(--ink)}
 
-/* ---------- 80mm receipt ---------- */
 html[data-size="80"] .paper{width:80mm;padding:6mm 4mm;border-radius:6px}
 html[data-size="80"] .top{flex-direction:column;align-items:center;text-align:center;gap:10px}
 html[data-size="80"] .doc{text-align:center}
@@ -114,7 +111,6 @@ html[data-size="80"] .foot{flex-direction:column;align-items:center;text-align:c
   .bar .seg{order:3;width:100%;justify-content:center}
 }
 
-/* ---------- print ---------- */
 @media print{
   body{background:#fff}
   .bar{display:none !important}
@@ -143,8 +139,8 @@ html[data-size="80"] .foot{flex-direction:column;align-items:center;text-align:c
   <article class="paper hidden" id="paper" aria-label="Bill"></article>
 </main>
 
-<script src="rytham-core.js?v=20261207"></script>
-<script type="module" src="rytham-cloud.js?v=20261207"></script>
+<script src="rytham-core.js?v=20261207b"></script>
+<script type="module" src="rytham-cloud.js?v=20261207b"></script>
 <script>
 (function () {
 'use strict';
@@ -155,7 +151,6 @@ const qp = new URLSearchParams(location.search);
 const orderId = String(qp.get('id') || '').trim().toUpperCase();
 const phone = String(qp.get('phone') || '').replace(/\D/g, '').slice(-10);
 
-/* ---------- money ---------- */
 const rs = n => '₹' + (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const ONES = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
 const TENS = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
@@ -180,7 +175,6 @@ function inWords(amount) {
   return 'Indian Rupees ' + words(r) + (p ? ' and ' + two(p) + ' Paise' : '') + ' Only';
 }
 
-/* ---------- paper size ---------- */
 /* a receipt roll has no fixed height and Chrome ignores "80mm auto", so the page is sized to the content */
 function fitReceipt() {
   if (document.documentElement.dataset.size !== '80') return;

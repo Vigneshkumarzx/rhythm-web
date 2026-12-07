@@ -8,11 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Archivo:wght@700;800;900&display=swap">
-<link rel="stylesheet" href="rytham-motion.css?v=20261207">
+<link rel="stylesheet" href="rytham-motion.css?v=20261207b">
 <style>
 :root{
-  --bg:#f7f5f2;--white:#ffffff;--ink:#0b0b0b;--mute:#6f6a63;--line:rgba(11,11,11,.09);
-  --accent:#ff5a1f;--ok:#1a8f4f;--low:#d97a00;--out:#d93a2b;--tile:#efece7;--ease:cubic-bezier(.2,.8,.2,1);
+  --bg:#fafafa;--white:#ffffff;--ink:#0b0b0b;--mute:#6b6b6b;--line:rgba(11,11,11,.09);
+  --accent:#ff5a1f;--ok:#1a8f4f;--low:#d97a00;--out:#d93a2b;--tile:#f0f0f0;--ease:cubic-bezier(.2,.8,.2,1);
   --safeT:env(safe-area-inset-top,0px);--safeB:env(safe-area-inset-bottom,0px);
 }
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
@@ -24,33 +24,30 @@ input{font:inherit;color:inherit}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .hidden{display:none !important}
 
-/* ---------- header ---------- */
 .promo{background:var(--ink);color:#fff;text-align:center;font-size:12px;font-weight:600;padding:calc(8px + var(--safeT)) 12px 8px}
 .promo b{color:var(--accent)}
 .hdr{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .hdr-in{max-width:1320px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:18px;height:66px}
 .logo{display:inline-flex;align-items:center;gap:10px;font-family:"Archivo",sans-serif;font-weight:900;font-size:22px;letter-spacing:.08em;flex:none}
 .logo span{font-size:16px;color:var(--mute);letter-spacing:0;transition:transform .3s var(--ease)}
-.logo:hover span{transform:translateX(-3px)}
+@media (hover:hover) and (pointer:fine){.logo:hover span{transform:translateX(-3px)}}
 .search{flex:1;max-width:480px;margin:0 auto;position:relative}
-.search input{width:100%;height:42px;border-radius:10px;border:1px solid transparent;background:#f3f1ee;padding:0 16px 0 40px;font-size:14px;outline:none}
+.search input{width:100%;height:42px;border-radius:10px;border:1px solid transparent;background:#f2f2f2;padding:0 16px 0 40px;font-size:14px;outline:none}
 .search input:focus{background:#fff;border-color:var(--ink)}
 .search svg{position:absolute;left:13px;top:50%;width:17px;height:17px;transform:translateY(-50%);color:var(--mute)}
 .icons{display:flex;gap:6px;flex:none}
 .ibtn{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 14px;border-radius:10px;font-size:13px;font-weight:700;transition:background .2s}
-.ibtn:hover{background:#f3f1ee}
+.ibtn:hover{background:#f2f2f2}
 .ibtn svg{width:20px;height:20px}
 .ibtn .n{min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--accent);color:#fff;font-size:10px;font-weight:800;display:inline-grid;place-items:center}
-.ibtn .n.zero{background:#d9d5cf}
+.ibtn .n.zero{background:#d6d6d6}
 
-/* ---------- layout ---------- */
 main{max-width:1320px;margin:0 auto;padding:18px 24px 80px}
 .crumbs{font-size:12.5px;color:var(--mute);margin-bottom:16px;display:flex;flex-wrap:wrap;gap:6px}
 .crumbs a:hover{color:var(--ink);text-decoration:underline}
 .crumbs b{color:var(--ink);font-weight:600}
 .pdp{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px;align-items:start}
 
-/* ---------- gallery ---------- */
 .gallery{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;position:sticky;top:84px}
 .thumbs{display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 120px);overflow:auto;scrollbar-width:none}
 .thumbs::-webkit-scrollbar{display:none}
@@ -77,10 +74,9 @@ main{max-width:1320px;margin:0 auto;padding:18px 24px 80px}
 .pager i{width:7px;height:7px;border-radius:50%;background:rgba(11,11,11,.25);transition:width .25s,background .25s}
 .pager i.on{width:18px;border-radius:4px;background:var(--ink)}
 .navb{position:absolute;top:50%;z-index:2;width:40px;height:40px;margin-top:-20px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.1);transition:transform .2s}
-.navb:hover{transform:scale(1.08)}
+@media (hover:hover) and (pointer:fine){.navb:hover{transform:scale(1.08)}}
 .navb.prev{left:12px}.navb.next{right:12px}
 
-/* ---------- buy box ---------- */
 .info{padding-top:2px}
 .studio{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:6px;background:var(--ink);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
 .info h1{font-family:"Archivo",sans-serif;font-weight:800;font-size:clamp(22px,2.4vw,30px);line-height:1.15;margin:12px 0 6px;letter-spacing:-.005em}
@@ -94,11 +90,11 @@ main{max-width:1320px;margin:0 auto;padding:18px 24px 80px}
 .sec-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .sec-h h2{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
 .sec-h h2 span{font-weight:600;letter-spacing:0;text-transform:none;color:var(--mute);margin-left:4px}
-.guide{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);display:inline-flex;align-items:center;gap:6px}
+.guide{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#c2410c;display:inline-flex;align-items:center;gap:6px}
 .guide:hover{text-decoration:underline}
 .swatches{display:flex;flex-wrap:wrap;gap:12px}
 .swatches button{position:relative;width:36px;height:36px;border-radius:50%;border:1px solid rgba(0,0,0,.16);transition:transform .2s var(--ease)}
-.swatches button:hover{transform:scale(1.08)}
+@media (hover:hover) and (pointer:fine){.swatches button:hover{transform:scale(1.08)}}
 .swatches button.on::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--ink)}
 .swatches button.none::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--out);transform:translateX(-50%) rotate(45deg);border-radius:2px}
 .sizes{display:flex;flex-wrap:wrap;gap:10px}
@@ -121,7 +117,7 @@ main{max-width:1320px;margin:0 auto;padding:18px 24px 80px}
 .btn .bl{display:inline-block}
 .btn.add.ok,.btn.add.ok:hover{background:var(--ok)}
 .btn.add:hover{background:#ff6c35}
-.btn.add:disabled{background:#cfcac3;cursor:not-allowed}
+.btn.add:disabled{background:#cccccc;cursor:not-allowed}
 .btn.wish{border:1.5px solid rgba(11,11,11,.2);background:#fff}
 .btn.wish:hover{border-color:var(--ink)}
 .btn.wish svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
@@ -139,7 +135,10 @@ main{max-width:1320px;margin:0 auto;padding:18px 24px 80px}
 .pickup{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px 14px;border-radius:12px;background:#fff;border:1px dashed rgba(255,90,31,.5);font-size:13px;line-height:1.4}
 .pickup svg{width:22px;height:22px;flex:none;color:var(--accent)}
 .perks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
-.perks div{background:#fff;border-radius:10px;padding:10px;text-align:center;font-size:11.5px;font-weight:700;line-height:1.35;color:#3d3a35}
+.perks div{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border-radius:10px;padding:12px 10px;text-align:center;font-size:11.5px;font-weight:700;line-height:1.35;color:#3d3a35}
+.perks .ic{width:18px;height:18px;color:var(--ink)}
+.guide .ic{width:15px;height:15px}
+.x{display:inline-grid;place-items:center}.x .ic{width:15px;height:15px}
 details{border-bottom:1px solid var(--line)}
 details:first-of-type{border-top:1px solid var(--line)}
 summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 2px;font-size:14px;font-weight:800;cursor:pointer}
@@ -151,7 +150,6 @@ details[open] summary::after{transform:rotate(45deg)}
 .acc li{margin:2px 0}
 .acc-wrap{margin-top:26px}
 
-/* ---------- size guide modal ---------- */
 .modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:rgba(11,11,11,.42);opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s linear .3s}
 .modal.show{opacity:1;visibility:visible;transition:opacity .3s ease}
 .mbox{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#fff;border-radius:18px;padding:22px;transform:translateY(14px);transition:transform .35s var(--ease)}
@@ -159,15 +157,14 @@ details[open] summary::after{transform:rotate(45deg)}
 .mbox .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .mbox h3{font-family:"Archivo",sans-serif;font-weight:900;font-size:18px;text-transform:uppercase}
 .mbox p{font-size:12.5px;color:var(--mute);margin-bottom:14px}
-.x{width:36px;height:36px;border-radius:50%;background:#f3f1ee;font-size:15px}
+.x{width:36px;height:36px;border-radius:50%;background:#f2f2f2;font-size:15px}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:11px 10px;text-align:center;border-bottom:1px solid var(--line)}
-th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:800;background:#faf9f7}
+th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:800;background:#f5f5f5}
 td:first-child,th:first-child{text-align:left;font-weight:800}
 tr.sel td{background:rgba(255,90,31,.08)}
-.howto{margin-top:14px;font-size:12.5px;line-height:1.6;color:#3d3a35;background:#faf9f7;border-radius:10px;padding:12px 14px}
+.howto{margin-top:14px;font-size:12.5px;line-height:1.6;color:#3d3a35;background:#f5f5f5;border-radius:10px;padding:12px 14px}
 
-/* ---------- mobile sticky bar ---------- */
 .mbar{display:none}
 .notfound{padding:80px 20px;text-align:center}
 .notfound h1{font-family:"Archivo",sans-serif;font-weight:900;font-size:28px;text-transform:uppercase;margin-bottom:10px}
@@ -177,7 +174,7 @@ tr.sel td{background:rgba(255,90,31,.08)}
 .pskel{display:none;max-width:1320px;margin:0 auto;padding:18px 24px 80px}
 body.loading .pskel{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px}
 body.loading #main,body.loading #mbar{display:none}
-.pskel i{display:block;border-radius:12px;background:linear-gradient(100deg,#efece7 30%,#f8f6f3 50%,#efece7 70%) 0 0/300% 100%;animation:skel 1.3s linear infinite}
+.pskel i{display:block;border-radius:12px;background:linear-gradient(100deg,#f0f0f0 30%,#f8f6f3 50%,#f0f0f0 70%) 0 0/300% 100%;animation:skel 1.3s linear infinite}
 .pskel .g{aspect-ratio:4/5}
 .pskel .l{height:16px;margin-bottom:14px}
 @keyframes skel{from{background-position:150% 0}to{background-position:-150% 0}}
@@ -266,7 +263,7 @@ body.loading #main,body.loading #mbar{display:none}
       </div>
 
       <div class="sec">
-        <div class="sec-h"><h2>Select Size</h2><button type="button" class="guide" id="guideBtn">📏 Size Guide</button></div>
+        <div class="sec-h"><h2>Select Size</h2><button type="button" class="guide" id="guideBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg>Size Guide</button></div>
         <div class="sizes" id="sizes"></div>
         <div class="size-err" id="sizeErr" role="alert"></div>
         <span class="stock" id="stock">●</span>
@@ -290,7 +287,7 @@ body.loading #main,body.loading #mbar{display:none}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>
           <span><b>Free Store Pickup</b> at Vellanapatti, Coimbatore — choose “Store Pickup” at checkout.</span>
         </div>
-        <div class="perks"><div>🚚<br>Delivery 2–4 days in Tamil Nadu</div><div>↺<br>15-day easy returns</div><div>✓<br>Quality checked in studio</div></div>
+        <div class="perks"><div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>Delivery 2–4 days in Tamil Nadu</div><div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>15-day easy returns</div><div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Quality checked in studio</div></div>
       </div>
 
       <div class="acc-wrap">
@@ -327,16 +324,16 @@ body.loading #main,body.loading #mbar{display:none}
 <!-- size guide -->
 <div class="modal" id="guide" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
   <div class="mbox">
-    <div class="mh"><h3 id="guideTitle">Size Guide</h3><button type="button" class="x" data-close aria-label="Close size guide">✕</button></div>
+    <div class="mh"><h3 id="guideTitle">Size Guide</h3><button type="button" class="x" data-close aria-label="Close size guide"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
     <p id="guideNote">Garment measurements in inches · may vary by ±0.5"</p>
     <table><thead><tr><th>Size</th><th>Chest</th><th>Length</th><th>Shoulder</th></tr></thead><tbody id="guideBody"></tbody></table>
     <div class="howto"><b>How to measure:</b> lay your best-fitting tee flat. <b>Chest</b> — armpit to armpit × 2. <b>Length</b> — highest shoulder point to hem. <b>Shoulder</b> — seam to seam across the back. Between sizes? Size up for a relaxed look.</div>
   </div>
 </div>
 
-<script src="rytham-core.js?v=20261207"></script>
-<script src="rytham-shop.js?v=20261207"></script>
-<script type="module" src="rytham-cloud.js?v=20261207"></script>
+<script src="rytham-core.js?v=20261207b"></script>
+<script src="rytham-shop.js?v=20261207b"></script>
+<script type="module" src="rytham-cloud.js?v=20261207b"></script>
 <script>
 (function () {
 'use strict';
@@ -408,7 +405,6 @@ function setLabel(btn, text, animate) {
 }
 const sizeSet = () => (p.cat === 'kids' ? R.SIZES.kids : (p.sizes.includes('XS') ? R.SIZES.adult : R.SIZES.adult.filter(s => s !== 'XS')));
 
-/* ---------- static text ---------- */
 function renderText() {
   document.title = p.name + ' · RYTHAM';
   const catLabel = R.CAT_LABEL[p.cat] || 'Shop';
@@ -439,7 +435,6 @@ function renderText() {
   }).join('');
 }
 
-/* ---------- gallery ---------- */
 let slides = [];   /* {kind:'garment'|'model', ci, label} */
 function buildSlides() {
   slides = [{ kind: 'garment', ci: st.ci, label: p.colors[st.ci][0] }];
@@ -507,7 +502,6 @@ function zoomAt(sl, e) {
 }
 addEventListener('resize', () => goSlide(st.slide, true));
 
-/* ---------- colour / size / stock ---------- */
 function renderBuy() {
   const c = p.colors[st.ci];
   $('#colorName').textContent = c[0];
@@ -545,7 +539,6 @@ $('#sizes').addEventListener('click', e => {
   st.size = b.dataset.size; $('#sizeErr').textContent = ''; renderBuy();
 });
 
-/* ---------- add to bag / wishlist ---------- */
 function add(e) {
   if (!st.size) {
     $('#sizeErr').textContent = 'Please select a size';
@@ -582,13 +575,12 @@ function add(e) {
   });
 }
 let addT = 0, addSeq = 0;
-function wish() { const on = S.toggleFav(p.id); S.toast(on ? '♥ Added to wishlist' : 'Removed from wishlist'); renderBuy(); }
+function wish() { const on = S.toggleFav(p.id); S.toast(on ? 'Added to wishlist' : 'Removed from wishlist'); renderBuy(); }
 $('#addBtn').addEventListener('click', add);
 $('#mAdd').addEventListener('click', add);
 $('#wishBtn').addEventListener('click', wish);
 $('#mWish').addEventListener('click', wish);
 
-/* ---------- delivery check ---------- */
 const fmt = d => d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
 function checkPin(pin) {
   const out = $('#dres');
@@ -598,7 +590,7 @@ function checkPin(pin) {
   const d1 = new Date(), d2 = new Date();
   d1.setDate(d1.getDate() + a); d2.setDate(d2.getDate() + b);
   out.className = 'dres';
-  out.innerHTML = (tn ? '✓ Delivery to <b>' + pin + '</b> in <b>2–4 days</b> across Tamil Nadu' : '✓ Ships to <b>' + pin + '</b> in <b>4–7 days</b>') +
+  out.innerHTML = (tn ? 'Delivery to <b>' + pin + '</b> in <b>2–4 days</b> across Tamil Nadu' : 'Ships to <b>' + pin + '</b> in <b>4–7 days</b>') +
     ' · expected ' + fmt(d1) + ' – ' + fmt(d2) + (pin.startsWith('641') ? '<br>Coimbatore? <b>Free store pickup</b> is available too.' : '');
   try { localStorage.setItem('rytham_pin', pin); } catch (e) {}
 }
@@ -606,14 +598,12 @@ $('#pinForm').addEventListener('submit', e => { e.preventDefault(); checkPin($('
 $('#pin').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); });
 try { const saved = localStorage.getItem('rytham_pin'); if (saved) { $('#pin').value = saved; checkPin(saved); } } catch (e) {}
 
-/* ---------- size guide ---------- */
 function openGuide() { $('#guide').classList.add('show'); $('#guide .x').focus(); }
 function closeGuide() { $('#guide').classList.remove('show'); $('#guideBtn').focus(); }
 $('#guideBtn').addEventListener('click', openGuide);
 $('#guide').addEventListener('click', e => { if (e.target.id === 'guide' || e.target.closest('[data-close]')) closeGuide(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#guide').classList.contains('show')) closeGuide(); });
 
-/* ---------- live updates (admin stock changes, other tabs) ---------- */
 document.addEventListener('rytham:change', renderBuy);
 addEventListener('storage', e => { if (e.key === R.KEY.catalog) applyCatalog(); });
 document.addEventListener('rytham:catalog', applyCatalog);
@@ -631,7 +621,6 @@ function applyCatalog() {
   if (imgChanged) renderGallery();
 }
 
-/* ---------- boot ---------- */
 renderText();
 renderBuy();
 renderGallery();

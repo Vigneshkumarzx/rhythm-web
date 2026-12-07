@@ -22,7 +22,7 @@
       if (!rm) d.classList.add('video-bg'); /* scene runs on desktop AND phones */
     })();
   </script>
-  <link rel="stylesheet" href="rytham-motion.css?v=20261207">
+  <link rel="stylesheet" href="rytham-motion.css?v=20261207b">
   <style>
     @font-face {
       font-family: "Archivo";
@@ -145,7 +145,6 @@
       white-space: nowrap
     }
 
-    /* ---------- global layers ---------- */
     .grain {
       position: fixed;
       inset: -50%;
@@ -192,7 +191,6 @@
       box-shadow: inset 0 0 calc(220 * var(--n)) rgba(60, 52, 44, .22)
     }
 
-    /* ---------- pills ---------- */
     .pill {
       position: absolute;
       display: flex;
@@ -239,7 +237,6 @@
       transform: rotate(90deg) scale(1.08)
     }
 
-    /* ---------- top nav ---------- */
     .nav {
       position: fixed;
       top: 0;
@@ -403,7 +400,6 @@
       pointer-events: auto
     }
 
-    /* ---------- menu overlay ---------- */
     .menu {
       position: fixed;
       inset: 0;
@@ -485,7 +481,6 @@
       transition-delay: 0s
     }
 
-    /* ---------- bottom bar ---------- */
     .bottombar {
       position: fixed;
       left: 0;
@@ -724,7 +719,6 @@
       }
     }
 
-    /* ---------- stage ---------- */
     .stage {
       position: relative
     }
@@ -1016,7 +1010,6 @@
       background: var(--ink)
     }
 
-    /* ---------- partners ---------- */
     .partners {
       position: relative;
       z-index: 2;
@@ -1305,7 +1298,6 @@
       gap: calc(4 * var(--n))
     }
 
-    /* ---------- 03 / THE RACK ---------- */
     #rack-section {
       position: relative;
       overflow: hidden;
@@ -1737,14 +1729,12 @@
       }
     }
 
-    /* ---------- intro (hidden until WAAPI timeline runs) ---------- */
     html.intro .wm-char,
     html.intro .copy .line>span,
     html.intro [data-intro] {
       opacity: 0
     }
 
-    /* ---------- phone ---------- */
     @media (max-width:820px) {
 
       /* scene stays on for phones; stills only appear if the scene falls back */
@@ -2081,7 +2071,6 @@
       }
     }
 
-    /* ---------- reduced motion ---------- */
     @media (prefers-reduced-motion: reduce) {
 
       *,
@@ -2144,7 +2133,6 @@
   <div class="grain" aria-hidden="true"></div>
   <div class="vignette" aria-hidden="true"></div>
 
-  <!-- ======================= TOP NAV ======================= -->
   <header class="nav">
     <a class="mini-logo" href="#top" aria-label="RYTHAM — back to top"><svg viewBox="30 0 1210 310" fill="none"
         xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg></a>
@@ -2166,7 +2154,6 @@
       data-intro="top"><i></i><i></i><i></i></button>
   </header>
 
-  <!-- ======================= MENU ======================= -->
   <nav class="menu" id="menu" aria-hidden="true">
     <a href="#top"><small>01</small>The Drop</a>
     <a href="collections.html"><small>02</small>Collections ↗</a>
@@ -2176,7 +2163,6 @@
     <a href="orders.html"><small>06</small>My Orders</a>
   </nav>
 
-  <!-- ======================= BOTTOM BAR ======================= -->
   <div class="bottombar">
     <a class="pill pill-coll" href="collections.html" data-intro="bottom">
       <span class="lbl">Our Collections</span>
@@ -2209,7 +2195,6 @@
     <div class="stage">
       <div class="scene" aria-hidden="true"><canvas></canvas></div>
 
-      <!-- ======================= HERO ======================= -->
       <section class="hero" id="top">
         <img class="still hero-still" alt="RYTHAM model in the studio, front close-up" decoding="async">
         <div class="frame">
@@ -2286,7 +2271,6 @@
         </div>
       </section>
 
-      <!-- ======================= STORY ======================= -->
       <section class="story" id="walk">
         <div class="stick">
           <img class="still story-bg" alt="" aria-hidden="true" decoding="async">
@@ -2310,7 +2294,6 @@
       </section>
     </div>
 
-    <!-- ======================= 03 / THE RACK (3D hanging garments) ======================= -->
     <section id="rack-section" aria-labelledby="rack-title" hidden>
       <div class="r-head">
         <span class="num">03 /</span>
@@ -2353,7 +2336,6 @@
       </div>
     </section>
 
-    <!-- ======================= PARTNERS / LOOKBOOK ======================= -->
     <section class="partners" id="partners">
       <div class="p-head">
         <span class="num">04 /</span>
@@ -2477,7 +2459,6 @@
     document.addEventListener('DOMContentLoaded', function () {
       'use strict';
 
-      /* ================= constants ================= */
       const VIDEO_URL = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261107_145142_a39216fc-13cf-4ce3-baf8-d9bdbfd5f955.mp4';
       const HERO_SRC = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261107_005547_8a9e6889-76aa-4688-81b5-4452d9afa4ad.png';
       const STORY_SRC = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261107_005547_a3e2027b-0bcb-455d-bef4-6c0c6d722cb1.png';
@@ -2498,7 +2479,6 @@
       const panels = [$('.p1'), $('.p2')], dashes = $('.dashes'), dashI = $$('.dashes i');
       const keyBtn = $('.key');
 
-      /* ================= scaling ================= */
       const M = { stageTop: 0, stageH: 1, storyTop: 0, partnersTop: 0, vh: innerHeight };
       function absTop(el) { return el.getBoundingClientRect().top + window.scrollY; }
       function setVW() { root.style.setProperty('--vw', root.clientWidth + 'px'); }
@@ -2514,7 +2494,6 @@
       }
       setVW();
 
-      /* ================= wordmark prep (parallax wrappers + mini logo) ================= */
       const wmSvg = $('.wordmark-svg');
       const chars = $$('.wm-char', wmSvg);
       chars[0].classList.add('wm-fly');
@@ -2536,7 +2515,6 @@
         });
       })();
 
-      /* ================= stills (phones & reduced motion only) ================= */
       let stillsLoaded = false;
       function stillWidth() {
         const dpr = window.devicePixelRatio || 1;
@@ -2553,7 +2531,6 @@
         });
       }
 
-      /* ================= Lenis ================= */
       let lenis = null;
       if (!reduce() && window.Lenis) {
         try {
@@ -2571,7 +2548,6 @@
         else window.scrollTo({ top: y, behavior: reduce() ? 'auto' : 'smooth' });
       }
 
-      /* ================= menu ================= */
       const menuBtn = $('.menu-btn'), menu = $('#menu');
       function setMenu(open) {
         body.classList.toggle('menu-open', open);
@@ -2597,7 +2573,6 @@
       });
       $$('.menu a[target="_blank"]').forEach(a => a.addEventListener('click', () => setMenu(false)));
 
-      /* ================= RYTHAMBAR switch ================= */
       function stops() {
         measure();
         return [0, M.storyTop + 0.02 * M.vh, M.storyTop + 1.35 * M.vh, M.partnersTop];
@@ -2620,7 +2595,6 @@
         nextStop();
       });
 
-      /* ================= scroll handling ================= */
       let activePanel = 1;
       function onScroll() {
         const y = window.scrollY, vh = M.vh;
@@ -2652,7 +2626,6 @@
       }
       window.addEventListener('scroll', () => { if (!lenis) onScroll(); }, { passive: true });
 
-      /* ================= SCENE ================= */
       const canvas = $('.scene canvas');
       const ctx = canvas.getContext('2d', { alpha: false });
       const buf = document.createElement('canvas');
@@ -2754,7 +2727,6 @@
         body.classList.add('scene-on');
       }
 
-      /* ---- LRU ImageBitmap cache ---- */
       function request(i) {
         if (i < 0 || i >= S.N) return;
         const f = S.frames[i];
@@ -2786,7 +2758,6 @@
         return null;
       }
 
-      /* ---- per-frame tick ---- */
       function sceneTick() {
         if (!S.ready || reduce()) return;
         resizeCanvas();
@@ -2820,7 +2791,6 @@
         }
       }
 
-      /* ---- mp4box demux ---- */
       function demux(ab) {
         return new Promise((resolve, reject) => {
           const file = MP4Box.createFile();
@@ -2859,7 +2829,6 @@
         return undefined;
       }
 
-      /* ---- inline Blob worker: JPEG encode + 4px edge-colour sampling ---- */
       const WORKER_SRC = [
         'let cv=null,cx=null,q=Promise.resolve();',
         'function avg(d){let r=0,g=0,b=0;const n=d.length/4;for(let k=0;k<d.length;k+=4){r+=d[k];g+=d[k+1];b+=d[k+2];}return[r/n,g/n,b/n];}',
@@ -2977,7 +2946,6 @@
         URL.revokeObjectURL(url);
       }
 
-      /* ---- requestVideoFrameCallback fallback ---- */
       function seekTo() {
         const v = S.video;
         if (!v || !v.duration || v.seeking) return;
@@ -3046,7 +3014,6 @@
         loadStills();
       }
 
-      /* ================= mode selection ================= */
       const wantVideo = () => !reduce();
       if (wantVideo()) {
         root.classList.add('video-bg');
@@ -3064,7 +3031,6 @@
         S.key = ''; S.dirty = true;
       });
 
-      /* ================= lookbook track ================= */
       const track = $('.track'), pfill = $('.pbar i');
       /* each look appears once (no cloned loop set); auto-drift glides end to end and back */
       let drifting = !reduce(), pos = 0, drag = null, lastT = 0, dirX = 1;
@@ -3183,7 +3149,6 @@
         }), { rootMargin: '120px 0px' }).observe(partners);
       }
 
-      /* ================= line-mask reveals: .p-head, .footer .quote ================= */
       (function reveals() {
         const blocks = [$('.p-head'), $('.footer .quote')].filter(Boolean);
         blocks.forEach(b => {
@@ -3208,7 +3173,6 @@
         blocks.forEach(b => rio.observe(b));
       })();
 
-      /* ================= 03 / THE RACK — chrome rail + edge-on garments ================= */
       (function rack() {
         const SW = 2048, SH = 1360, CW = 409.6, CH = 530, ROWY = [80, 700], PAD = 50, BW = 509.6;
         const CX = 750, GAP = 108, SLIDE = 86;
@@ -3409,7 +3373,6 @@
         if ('ResizeObserver' in window) new ResizeObserver(fit).observe(stageEl);
       })();
 
-      /* ================= opening animation (WAAPI) ================= */
       let flutter = null;
       function startFlutter() {
         if (flutter || reduce() || !chars[0].animate) return;
@@ -3459,7 +3422,6 @@
         setTimeout(() => { anims.forEach(a => { try { a.finish(); } catch (e) { } }); done(); }, 6000); /* failsafe 2: force-complete */
       }
 
-      /* ================= resize & loop ================= */
       function onResize() {
         setVW();
         measure();
@@ -3487,8 +3449,8 @@
       requestAnimationFrame(raf);
     });
   </script>
-  <script src="rytham-core.js?v=20261207"></script>
-  <script type="module" src="rytham-cloud.js?v=20261207"></script>
+  <script src="rytham-core.js?v=20261207b"></script>
+  <script type="module" src="rytham-cloud.js?v=20261207b"></script>
 </body>
 
 </html>

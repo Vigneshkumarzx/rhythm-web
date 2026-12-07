@@ -57,7 +57,6 @@ const KEY = { catalog: 'rytham_catalog', cart: 'rytham_cart', favs: 'rytham_favs
 const SIZES = { adult: ['XS', 'S', 'M', 'L', 'XL', 'XXL'], kids: ['4Y', '6Y', '8Y', '10Y'] };
 const CAT_LABEL = { mens: "Men's", womens: "Women's", kids: 'Kids' };
 
-/* ---------- default catalog (studio sprite garments) ---------- */
 const SEED = [
   { id: 'sig-crew', src: 'sprite', name: 'Rytham Signature Crew Tee', cat: 'mens', price: 1199, mrp: 1499,
     fabric: '220 GSM combed cotton jersey · Regular fit · Machine wash cold, dry in shade',
@@ -77,7 +76,6 @@ const SEED = [
     colors: [['Heather Grey', '#a9a9a8', 6], ['Bone', '#e6e1d6', 12], ['Forest', '#33463a', 3], ['Obsidian', '#1f1f21', 5]] },
 ];
 
-/* ---------- model geometry ---------- */
 /* anchors for uploaded garments on the studio models (% of figure box): neck centre x, collar y, torso shoulder width */
 const ANCHOR = {
   womens: { nx: 50.0,  cy: 25.2, sw: 57.5, ar: 562 / 1301 },
@@ -102,7 +100,6 @@ const REGION = {
 };
 const frameOf = p => Math.round((Number(p.m) || 0) / 25);   /* 5 frames → exact frame index */
 
-/* ---------- helpers ---------- */
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const inr = n => '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -530,7 +527,6 @@ function paintGarment(gv, p, hex) {
   variant(p, ci, 'g').then(u => { if (gv.dataset.want === key) { im.src = u; im.classList.add('on'); } }).catch(() => {});
 }
 
-/* ---------- cart / orders ---------- */
 const cart = () => store.get(KEY.cart, []).filter(x => x && x.id && x.qty > 0);
 const setCart = a => store.set(KEY.cart, a);
 const orders = () => store.get(KEY.orders, []);
@@ -546,7 +542,6 @@ function deductStock(items) {
   saveCatalog(list);
   return list;
 }
-/* ---------- shop helpers (grid + product page) ---------- */
 const discountPct = p => (p.mrp > p.price ? Math.round((p.mrp - p.price) / p.mrp * 100) : 0);
 /* fit label from the fabric line, e.g. "… · Oversized fit · …" → "OVERSIZED FIT" */
 function fitOf(p) {

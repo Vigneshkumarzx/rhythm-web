@@ -6,7 +6,6 @@
 const R = window.RYTHAM;
 const { inr, esc } = R;
 
-/* ---------- styles ---------- */
 const css = `
 .rs-scrim{position:fixed;inset:0;z-index:90;background:rgba(11,11,11,.32);opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s linear .35s}
 .rs-scrim.show{opacity:1;visibility:visible;transition:opacity .35s ease}
@@ -15,16 +14,17 @@ const css = `
 .rs-drawer.show{transform:none;visibility:visible;transition:transform .52s var(--ease-out,cubic-bezier(.22,1,.36,1)),visibility 0s}
 .rs-fly{position:fixed;left:0;top:0;z-index:96;width:96px;height:112px;border-radius:16px;background:#fff;border:1px solid rgba(11,11,11,.08);
   box-shadow:0 18px 42px rgba(11,11,11,.22),0 4px 12px rgba(11,11,11,.08);overflow:hidden;pointer-events:none;will-change:transform,opacity}
-.rs-fly img{width:100%;height:100%;display:block;object-fit:contain;padding:10%;background:#f7f5f2}
+.rs-fly img{width:100%;height:100%;display:block;object-fit:contain;padding:10%;background:#fafafa}
 .rs-bag-ring{position:fixed;left:0;top:0;z-index:95;width:44px;height:44px;border-radius:999px;border:2px solid #ff5a1f;pointer-events:none;will-change:transform,opacity}
 .rs-h{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid rgba(11,11,11,.08)}
 .rs-h h2{font-family:"Archivo",sans-serif;font-weight:900;font-size:18px;text-transform:uppercase;letter-spacing:.01em}
-.rs-x{width:36px;height:36px;border-radius:50%;background:#f3f1ee;border:0;font-size:15px;cursor:pointer}
+.rs-x .ic{width:15px;height:15px}
+.rs-x{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#f2f2f2;border:0;font-size:15px;cursor:pointer}
 .rs-list{flex:1;overflow:auto;padding:12px 16px}
-.rs-empty{padding:48px 12px;text-align:center;color:#6f6a63;font-size:14px;line-height:1.6}
+.rs-empty{padding:48px 12px;text-align:center;color:#6b6b6b;font-size:14px;line-height:1.6}
 .rs-empty a{display:inline-flex;margin-top:14px;height:44px;align-items:center;padding:0 20px;border-radius:999px;background:#0b0b0b;color:#fff;font:800 12px/1 "Archivo",sans-serif;text-transform:uppercase;text-decoration:none}
 .rs-it{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(11,11,11,.06)}
-.rs-th{width:72px;height:88px;border-radius:12px;background:#f7f5f2;display:grid;place-items:center;overflow:hidden;text-decoration:none}
+.rs-th{width:72px;height:88px;border-radius:12px;background:#fafafa;display:grid;place-items:center;overflow:hidden;text-decoration:none}
 .rs-th .gv{position:relative;width:64px;height:64px}
 .rs-th .gv i{position:absolute;inset:0;display:block}
 .rs-th .gs{background:url("${R.GARM_URL}") 0 0/320% 212.5% no-repeat}
@@ -32,17 +32,17 @@ const css = `
 .rs-th .gv img.on{opacity:1}
 .rs-it h3{font-size:13.5px;font-weight:700;line-height:1.3}
 .rs-it h3 a{color:inherit;text-decoration:none}
-.rs-it p{font-size:12px;color:#6f6a63;margin-top:3px}
+.rs-it p{font-size:12px;color:#6b6b6b;margin-top:3px}
 .rs-q{display:flex;align-items:center;gap:6px;margin-top:8px}
 .rs-q button{width:28px;height:28px;border-radius:8px;border:1px solid rgba(11,11,11,.14);background:#fff;font-weight:800;cursor:pointer}
 .rs-q .rs-n{display:inline-block;min-width:20px;height:20px;line-height:20px;overflow:hidden;text-align:center;font-weight:700;font-size:13px}
 .rs-q .rs-n b{display:block;font-weight:inherit}
 .rs-pr{font-weight:800;font-size:14px;text-align:right}
-.rs-rm{display:block;margin:8px 0 0 auto;background:none;border:0;font-size:11.5px;color:#6f6a63;text-decoration:underline;cursor:pointer}
+.rs-rm{display:block;margin:8px 0 0 auto;background:none;border:0;font-size:11.5px;color:#6b6b6b;text-decoration:underline;cursor:pointer}
 .rs-rm:hover{color:#d93a2b}
 .rs-f{padding:16px 20px 20px;border-top:1px solid rgba(11,11,11,.08)}
 .rs-sub{display:flex;justify-content:space-between;font-weight:900;font-size:16px}
-.rs-note{font-size:11.5px;color:#6f6a63;margin:4px 0 14px}
+.rs-note{font-size:11.5px;color:#6b6b6b;margin:4px 0 14px}
 .rs-go{display:flex;align-items:center;justify-content:center;height:52px;border-radius:12px;background:#ff5a1f;color:#fff;font:800 13px/1 "Archivo",sans-serif;text-transform:uppercase;letter-spacing:.02em;text-decoration:none}
 .rs-go.dis{opacity:.4;pointer-events:none}
 .rs-toast{position:fixed;left:50%;bottom:24px;z-index:95;transform:translate(-50%,16px);max-width:calc(100vw - 32px);padding:12px 18px;border-radius:12px;background:#0b0b0b;color:#fff;
@@ -54,12 +54,11 @@ const st = document.createElement('style');
 st.textContent = css;
 document.head.appendChild(st);
 
-/* ---------- DOM ---------- */
 const wrap = document.createElement('div');
 wrap.innerHTML = `
 <div class="rs-scrim" id="rsScrim"></div>
 <aside class="rs-drawer" id="rsBag" aria-label="Your bag" aria-hidden="true">
-  <div class="rs-h"><h2>Your Bag</h2><button class="rs-x" data-rs-close aria-label="Close">✕</button></div>
+  <div class="rs-h"><h2>Your Bag</h2><button class="rs-x" data-rs-close aria-label="Close"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
   <div class="rs-list" id="rsBagList"></div>
   <div class="rs-f">
     <div class="rs-sub"><span>Subtotal</span><span id="rsSub">₹0</span></div>
@@ -68,18 +67,16 @@ wrap.innerHTML = `
   </div>
 </aside>
 <aside class="rs-drawer" id="rsWish" aria-label="Wishlist" aria-hidden="true">
-  <div class="rs-h"><h2>Wishlist</h2><button class="rs-x" data-rs-close aria-label="Close">✕</button></div>
+  <div class="rs-h"><h2>Wishlist</h2><button class="rs-x" data-rs-close aria-label="Close"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
   <div class="rs-list" id="rsWishList"></div>
 </aside>
 <div class="rs-toast" id="rsToast" role="status" aria-live="polite"></div>`;
 document.body.appendChild(wrap);
 const $ = s => document.querySelector(s);
 
-/* ---------- toast ---------- */
 let tT = 0;
 function toast(m) { const t = $('#rsToast'); t.textContent = m; t.classList.add('show'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('show'), 2400); }
 
-/* ---------- data ---------- */
 const catalog = () => R.loadCatalog();
 const favs = () => R.store.get(R.KEY.favs, []);
 const isFav = id => favs().includes(id);
@@ -113,7 +110,6 @@ function addToCart(p, ci, size, opts) {
   return { ok: true, msg: 'Added to bag · ' + p.name + ' · ' + c[0] + ' / ' + size };
 }
 
-/* ---------- motion helpers ---------- */
 const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
 const still = () => reduceMQ.matches;
 const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';     /* = --ease-out in rytham-motion.css */
@@ -244,7 +240,6 @@ function flyToBag(sourceEl, targetEl, fallbackEl) {
   return a.finished.then(() => { cleanup(); finish(); }, () => { cleanup(); });
 }
 
-/* ---------- counts ---------- */
 function writeCounts() {
   const cat = catalog();
   const n = bagCount();
@@ -261,7 +256,6 @@ function refresh() {
   document.dispatchEvent(new CustomEvent('rytham:change'));
 }
 
-/* ---------- drawers ---------- */
 let open = null;
 function show(which, highlightKey) {
   close(true);

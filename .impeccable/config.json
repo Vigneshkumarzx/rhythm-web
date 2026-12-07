@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "admin.html"
+        ],
+        "createdAt": "2026-12-07T12:41:58.341Z",
+        "reason": "Claude judged false positive: admin.html login crossfade frames (opacity 0 until their turn, lazy data-src) and hidden-until-loaded garment thumbnails; not decorative washes"
+      }
+    ]
+  }
+}
