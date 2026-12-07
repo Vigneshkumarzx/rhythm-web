@@ -1,0 +1,16 @@
+# Cloudflare Pages response headers (https://developers.cloudflare.com/pages/configuration/headers/)
+# Shared scripts and styles change with every release: browsers must re-check them on each visit
+# (a quick 304 when unchanged), so a new page never runs against an old cached script.
+# Images under /assets keep Cloudflare's default caching.
+
+/rytham-core.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/rytham-cloud.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/rytham-shop.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/rytham-motion.css
+  Cache-Control: public, max-age=0, must-revalidate
