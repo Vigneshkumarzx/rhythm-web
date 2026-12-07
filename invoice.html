@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Archivo:wght@800;900&display=swap">
-<link rel="stylesheet" href="rytham-motion.css">
+<link rel="stylesheet" href="rytham-motion.css?v=20261207">
 <style id="pageSize">@page{size:A4;margin:12mm}</style>
 <style>
 :root{
@@ -143,8 +143,8 @@ html[data-size="80"] .foot{flex-direction:column;align-items:center;text-align:c
   <article class="paper hidden" id="paper" aria-label="Bill"></article>
 </main>
 
-<script src="rytham-core.js"></script>
-<script type="module" src="rytham-cloud.js"></script>
+<script src="rytham-core.js?v=20261207"></script>
+<script type="module" src="rytham-cloud.js?v=20261207"></script>
 <script>
 (function () {
 'use strict';
@@ -204,7 +204,7 @@ $('#printBtn').addEventListener('click', () => { fitReceipt(); window.print(); }
 
 /* ---------- order → bill model (works for a full order and a guest tracking doc) ---------- */
 function model(o, full, RC) {
-  const items = (o.items || []).map(x => ({ name: x.name, color: x.color, size: x.size, qty: Number(x.qty) || 0, price: Number(x.price) || 0 }));
+  const items = (o.items || []).map(x => ({ name: x.name, category: x.category || '', color: x.color, size: x.size, qty: Number(x.qty) || 0, price: Number(x.price) || 0 }));
   const sub = Number(o.subtotal) || items.reduce((s, x) => s + x.price * x.qty, 0);
   const total = Number(o.amount || o.total) || 0;
   const disc = o.discount != null ? Number(o.discount) || 0 : Math.max(0, sub - total);
@@ -217,7 +217,8 @@ function model(o, full, RC) {
     name: c.name || o.customerName || '', phone: c.phone || o.phone || '', email: c.email || '',
     mode, address: d.address || '', pincode: d.pincode || '',
     items, sub, disc, promo: o.promo || '', total,
-    method: o.paymentMethod === 'UPI_QR' ? 'UPI (QR code)' : 'UPI', utr: o.utrNumber || o.utr || '',
+    method: ({ UPI_QR: 'UPI (QR code)', UPI: 'UPI', CASH: 'Cash', CARD: 'Card' })[o.paymentMethod] || 'UPI',
+    utr: o.utrNumber || o.utr || '', ref: o.paymentRef || '', store: o.channel === 'store',
   };
 }
 /* place of supply for the GST split: pickup and Tamil Nadu PIN codes (60xxxx–66xxxx) are intra-state */
@@ -237,7 +238,7 @@ function render(m) {
   document.title = (final ? m.invoiceNo : m.orderId) + ' · RYTHAM ' + title;
 
   const rows = m.items.map((x, i) =>
-    '<tr><td class="c">' + (i + 1) + '</td><td>' + esc(x.name) + '<small>' + esc(x.color) + ' · Size ' + esc(x.size) + '</small></td>' +
+    '<tr><td class="c">' + (i + 1) + '</td><td>' + esc(x.name) + '<small>' + [x.category, x.color, x.size ? 'Size ' + x.size : ''].filter(Boolean).map(esc).join(' · ') + '</small></td>' +
     (gst ? '<td class="hsn c">' + esc(B.hsn) + '</td>' : '') +
     '<td class="c">' + x.qty + '</td><td class="num rate">' + rs(x.price) + '</td><td class="num">' + rs(x.price * x.qty) + '</td></tr>').join('');
 
@@ -250,8 +251,10 @@ function render(m) {
       '<tbody><tr><td>' + rs(taxable) + '</td>' + (intra ? '<td class="num">' + rs(tax / 2) + '</td><td class="num">' + rs(tax / 2) + '</td>' : '<td class="num">' + rs(tax) + '</td>') + '<td class="num">' + rs(tax) + '</td></tr></tbody></table></div>';
   }
 
-  const billTo = '<b>' + esc(m.name || 'Customer') + '</b><br>' + (m.phone ? '+91 ' + esc(m.phone) + '<br>' : '') + (m.email ? esc(m.email) + '<br>' : '');
-  const shipTo = m.mode === 'Store Pickup'
+  const billTo = '<b>' + esc(m.name || (m.store ? 'Walk-in customer' : 'Customer')) + '</b><br>' + (m.phone ? '+91 ' + esc(m.phone) + '<br>' : '') + (m.email ? esc(m.email) + '<br>' : '');
+  const shipTo = m.store
+    ? '<b>In-store purchase</b><br>' + esc(B.legalName) + ', ' + esc(B.address[0])
+    : m.mode === 'Store Pickup'
     ? '<b>Free store pickup</b><br>' + esc(B.legalName) + ', ' + esc(B.address[0])
     : '<b>Home delivery</b><br>' + (m.full && m.address ? esc(m.address).replace(/\n/g, '<br>') + (m.pincode ? ' — ' + esc(m.pincode) : '') : '<span style="color:var(--mute)">Address on file with RYTHAM</span>');
 
@@ -272,7 +275,8 @@ function render(m) {
         '<div class="grand"><span>' + (paid ? 'Total paid' : 'Total') + '</span><span>' + rs(m.total) + '</span></div></div></section>' +
     taxBlock +
     '<section class="pay"><div><span>Payment method</span><b>' + esc(m.method) + '</b></div>' +
-      '<div><span>UPI transaction ID (UTR)</span><b>' + esc(m.utr || '—') + '</b></div>' +
+      (m.utr || !m.store ? '<div><span>UPI transaction ID (UTR)</span><b>' + esc(m.utr || '—') + '</b></div>'
+        : m.ref ? '<div><span>Payment reference</span><b>' + esc(m.ref) + '</b></div>' : '') +
       '<div><span>Payment status</span><b>' + esc(m.pay) + '</b></div></section>' +
     '<footer class="foot"><span>Thank you for shopping with <b>RYTHAM</b>. Prices are inclusive of all taxes.</span>' +
       '<span>Computer-generated bill · no signature required</span></footer>';

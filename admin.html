@@ -230,6 +230,87 @@ details.fit[open] summary::after{content:" −"}
 .order .invno{font-size:11.5px;font-weight:700;color:var(--ok);text-align:center;font-variant-numeric:tabular-nums}
 .btn:disabled{opacity:.5;cursor:wait}
 .order select.s0{color:#8a5a00}.order select.s1{color:#2353b4}.order select.s2{color:#c1440e}.order select.s3{color:var(--ok)}.order select.s4{color:var(--out)}
+/* order card action column: one control system — same height, radius, type and width */
+.order .side{width:220px;min-width:0;gap:8px}
+.order .side > *{width:100%;margin:0}
+.order .side .btn,.order .side select,.order .side .pay{height:40px;padding:0 14px;border-radius:999px;
+  font-family:"Archivo",sans-serif;font-weight:800;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;line-height:1;white-space:nowrap}
+.order .side .btn:hover{transform:none}
+.order .side .pay{display:flex;border:0}
+.order .side .pay::before{width:7px;height:7px}
+.order .side select{appearance:none;-webkit-appearance:none;cursor:pointer;text-align:center;text-align-last:center;padding-left:34px;padding-right:34px;border:1px solid var(--line);
+  background:#faf9f7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236f6a63' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center}
+.order .side select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.order .side .printrow{grid-template-columns:1fr 1fr;gap:8px}
+.order .side .printrow .btn{padding:0 10px}
+.order .side .invno{margin-top:2px;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--ok)}
+@media (max-width:900px){.order .side{width:100%}}
+
+/* ---------- store billing (POS) ---------- */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pos{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}
+.pos-main,.pos-side{padding:18px}
+.pos-side{position:sticky;top:14px;display:flex;flex-direction:column;gap:10px}
+.pos-side h3{font-family:"Archivo",sans-serif;font-weight:900;font-size:18px;text-transform:uppercase;letter-spacing:.02em}
+.scan{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:999px;border:1.5px solid var(--ink);background:#fff}
+.scan svg{width:22px;height:22px;flex:none}
+.scan input{flex:1;min-width:0;height:44px;border:0;outline:none;font-size:16px;font-family:ui-monospace,Menlo,monospace;letter-spacing:.04em;background:transparent}
+.scan:focus-within{box-shadow:0 0 0 4px rgba(255,90,31,.18)}
+.scan-msg{min-height:20px;margin:8px 4px 0;font-size:12.5px;font-weight:600;color:var(--mute)}
+.scan-msg.ok{color:var(--ok)}.scan-msg.bad{color:var(--out)}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.pick button{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#faf9f7;font-size:12.5px;font-weight:700}
+.pick button i{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.18)}
+.pick button:hover{border-color:var(--ink)}
+.lines{margin-top:10px}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) 86px 112px 90px 36px;gap:10px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
+.ln b{display:block;font-size:14px}
+.ln small{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:12px;margin-top:3px}
+.ln small i{width:10px;height:10px;border-radius:50%;border:1px solid rgba(0,0,0,.18)}
+.ln .pr,.ln .amt{text-align:right;font-variant-numeric:tabular-nums}
+.ln .amt{font-weight:800}
+.ln .qty{display:flex;align-items:center;justify-content:center;gap:6px}
+.ln .qty button{width:32px;height:32px;border-radius:50%;background:#f1eee9;font-weight:800}
+.ln .qty span{min-width:22px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+.ln .rm{width:32px;height:32px;border-radius:50%;color:var(--mute);font-size:14px}
+.ln .rm:hover{background:#fde8e6;color:var(--out)}
+.ln.flash{animation:lnflash .9s var(--ease)}
+@keyframes lnflash{from{background:#fff4dc}to{background:transparent}}
+.row2s{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row2s .field{margin:0}
+.pos-side .field input,.tl input{height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:#faf9f7;font-size:14px;outline:none;width:100%}
+.pos-side .field input:focus,.tl input:focus{border-color:var(--ink);background:#fff}
+.tl{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;font-variant-numeric:tabular-nums}
+.tl label{font-size:13px;color:var(--mute)}
+.tl input{width:120px;text-align:right}
+.tl.grand{padding-top:10px;border-top:2px solid var(--ink);font-family:"Archivo",sans-serif;font-weight:900;font-size:22px}
+.tl.change span:last-child{font-weight:800;color:var(--ok)}
+.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:999px;background:#f1eee9}
+.seg3 button{height:38px;border-radius:999px;font-family:"Archivo",sans-serif;font-weight:800;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.seg3 button[aria-checked="true"]{background:var(--ink);color:#fff}
+.pm{display:flex;flex-direction:column;gap:8px}
+.posqr{width:170px;height:170px;margin:0 auto;padding:8px;border-radius:12px;border:1px solid var(--line);background:#fff}
+.posqr img,.posqr canvas{width:100%;height:100%;image-rendering:pixelated}
+.btn.big{height:52px;font-size:13px}
+.pos-err{min-height:16px;font-size:12.5px;font-weight:600;color:var(--out)}
+@media (max-width:960px){.pos{grid-template-columns:1fr}.pos-side{position:static}}
+@media (max-width:560px){.ln{grid-template-columns:minmax(0,1fr) 100px 32px;grid-template-areas:"n n n" "q a r"}.ln .nm{grid-area:n}.ln .pr{display:none}.ln .qty{grid-area:q;justify-content:flex-start}.ln .amt{grid-area:a}.ln .rm{grid-area:r}}
+
+/* ---------- labels dialog ---------- */
+.dlg{width:min(860px,calc(100vw - 24px));max-height:calc(100vh - 40px);padding:0;border:0;border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.25);background:#fff;color:var(--ink)}
+.dlg::backdrop{background:rgba(11,11,11,.4)}
+.dlg[open]{display:flex;flex-direction:column}
+.dlg-h{display:flex;justify-content:space-between;align-items:center;padding:18px 20px 6px}
+.dlg-h h3{font-family:"Archivo",sans-serif;font-weight:900;font-size:17px;text-transform:uppercase}
+.dlg-h .x{width:40px;height:40px;border-radius:50%;background:#f1eee9}
+.dlg > .small{padding:0 20px 10px}
+.dlg-b{overflow:auto;padding:0 16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.dlg-b th{font-size:11px;padding:12px 12px}
+.dlg-b td{font-size:13px;padding:12px}
+.dlg-b .code{font-family:ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.04em}
+.dlg-b .code.none{color:var(--mute);font-family:inherit}
+.dlg-b input{width:72px;height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:#faf9f7;text-align:right}
+.dlg-f{display:flex;align-items:center;gap:8px;padding:14px 20px;flex-wrap:wrap}
 .order li small{color:var(--mute)}
 .order .addr{font-size:12.5px;line-height:1.5;margin-top:6px;color:var(--ink)}
 .seed{padding:30px 20px;text-align:center}
@@ -284,6 +365,7 @@ details.fit[open] summary::after{content:" −"}
     <button class="lbl on" data-tab="edit">Add / Edit Product</button>
     <button class="lbl" data-tab="inv">Inventory</button>
     <button class="lbl" data-tab="orders">Live Orders<span class="n" id="tabOrdersN">0</span></button>
+    <button class="lbl" data-tab="pos">Store Billing</button>
   </nav>
 
   <!-- ===== add / edit ===== -->
@@ -388,7 +470,10 @@ details.fit[open] summary::after{content:" −"}
   <section id="tab-inv" class="hidden">
     <div class="inv-top">
       <input id="search" type="search" placeholder="Search products…" aria-label="Search products">
-      <button class="btn alt lbl" type="button" id="addNew">+ Add Product</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn ghost lbl" type="button" id="openLabels">Barcode Labels</button>
+        <button class="btn alt lbl" type="button" id="addNew">+ Add Product</button>
+      </div>
     </div>
     <div class="card scroll"><table class="table">
       <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock by colour</th><th>Total</th><th></th></tr></thead>
@@ -405,18 +490,69 @@ details.fit[open] summary::after{content:" −"}
       <button data-f="Dispatched">Dispatched</button>
       <button data-f="Delivered">Delivered</button>
       <button data-f="Cancelled">Cancelled</button>
+      <button data-f="store">Store sales</button>
       <input id="oSearch" type="search" placeholder="Search ID, name, phone, UTR…" aria-label="Search orders">
       <button class="btn ghost sm lbl" type="button" id="oExportCsv" title="Download filtered orders as Excel CSV">Export Excel (.csv)</button>
       <button class="btn alt sm lbl" type="button" id="oCopySheets" title="Copy filtered orders to paste into Google Sheets">Copy for Sheets</button>
     </div>
     <div class="orders" id="orders"><div class="card empty">Loading orders…</div></div>
   </section>
+
+  <!-- ===== store billing (counter / POS) ===== -->
+  <section id="tab-pos" class="hidden">
+    <div class="pos">
+      <div class="card pos-main">
+        <form class="scan" id="scanForm" autocomplete="off">
+          <label for="scanIn" class="sr">Scan barcode or search product</label>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5v14M7 5v14M11 5v14M14 5v14M18 5v14M21 5v14"/></svg>
+          <input id="scanIn" placeholder="Scan barcode — or type a product name and press Enter" spellcheck="false">
+          <button class="btn lbl" type="submit">Add</button>
+        </form>
+        <div class="scan-msg" id="scanMsg" role="status" aria-live="polite"></div>
+        <div class="pick hidden" id="pick"></div>
+        <div class="lines" id="posLines"><div class="empty">Scan a tag to start a bill.</div></div>
+      </div>
+      <aside class="card pos-side">
+        <h3>Bill</h3>
+        <div class="row2s">
+          <div class="field"><label for="posName">Customer</label><input id="posName" placeholder="Walk-in (optional)"></div>
+          <div class="field"><label for="posPhone">Mobile</label><input id="posPhone" inputmode="numeric" maxlength="10" placeholder="Optional"></div>
+        </div>
+        <div class="tl"><span>Items (<span id="posN">0</span>)</span><span id="posSub">₹0</span></div>
+        <div class="tl"><label for="posDisc">Discount ₹</label><input id="posDisc" inputmode="numeric" value="0" aria-label="Discount in rupees"></div>
+        <div class="tl grand"><span>Total</span><span id="posTot">₹0</span></div>
+        <div class="seg3" role="radiogroup" aria-label="Payment method">
+          <button type="button" role="radio" data-pm="CASH" aria-checked="true">Cash</button>
+          <button type="button" role="radio" data-pm="UPI" aria-checked="false">UPI</button>
+          <button type="button" role="radio" data-pm="CARD" aria-checked="false">Card</button>
+        </div>
+        <div class="pm" id="pmCash"><div class="tl"><label for="posCash">Cash received ₹</label><input id="posCash" inputmode="numeric" placeholder="0"></div><div class="tl change"><span>Change to return</span><span id="posChange">₹0</span></div></div>
+        <div class="pm hidden" id="pmUpi"><div class="posqr" id="posQr"></div><div class="field"><label for="posUtr">UPI ref / UTR (optional)</label><input id="posUtr" inputmode="numeric" maxlength="12" placeholder="12 digits"></div></div>
+        <div class="pm hidden" id="pmCard"><div class="field"><label for="posCard">Card slip ref (optional)</label><input id="posCard" maxlength="20" placeholder="Approval / slip no."></div></div>
+        <button class="btn alt lbl big" type="button" id="posDone" disabled>Complete Sale &amp; Print</button>
+        <button class="btn ghost lbl" type="button" id="posClear">Clear bill</button>
+        <div class="pos-err" id="posErr" role="alert"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ===== barcode labels (50 × 25 mm thermal) ===== -->
+  <dialog id="labelsDlg" class="dlg" aria-labelledby="lblH">
+    <div class="dlg-h"><h3 id="lblH">Barcode labels · 50 × 25 mm</h3><button class="x" type="button" data-close aria-label="Close">✕</button></div>
+    <p class="small" id="lblNote">One barcode per product colour. Quantity starts at the current stock.</p>
+    <div class="dlg-b"><table class="table"><thead><tr><th>Product</th><th>Colour</th><th>Price</th><th>Barcode</th><th>Labels</th></tr></thead><tbody id="lblBody"></tbody></table></div>
+    <div class="dlg-f"><span class="small" id="lblCount">0 labels</span><span style="flex:1"></span>
+      <button class="btn ghost lbl" type="button" id="lblAssign" hidden>Create barcodes</button>
+      <button class="btn alt lbl" type="button" id="lblPrint">Print labels</button></div>
+  </dialog>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="rytham-core.js"></script>
-<script type="module" src="rytham-cloud.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script src="rytham-core.js?v=20261207"></script>
+<script type="module" src="rytham-cloud.js?v=20261207"></script>
 <script>
 (function () {
 'use strict';
@@ -501,6 +637,9 @@ function openApp(user) {
   unsub.push(fs.onSnapshot(fs.collection(RC.db, 'products'), snap => {
     products = snap.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => RC.ms(b.createdAt) - RC.ms(a.createdAt));
     renderInv(); renderKpis();
+    rebuildCodes();
+    if (!$('#tab-pos').classList.contains('hidden')) renderPos();
+    if ($('#labelsDlg').open) renderLabels();
     if (F.editing && !byId(F.editing.id)) fillForm(null);
   }, err => { console.error(err); toast('Products: ' + err.code); }));
   /* live orders, newest first */
@@ -529,8 +668,9 @@ function renderKpis() {
 }
 function showTab(t) {
   $$('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
-  ['edit', 'inv', 'orders'].forEach(k => $('#tab-' + k).classList.toggle('hidden', k !== t));
+  ['edit', 'inv', 'orders', 'pos'].forEach(k => $('#tab-' + k).classList.toggle('hidden', k !== t));
   window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (t === 'pos') { renderPos(); setTimeout(() => $('#scanIn').focus(), 50); }
 }
 $('.tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); });
 
@@ -1019,6 +1159,7 @@ async function importSeed(btn) {
 const SCLS = { 'Pending Verification': 's0', 'Payment Confirmed': 's1', Dispatched: 's2', Delivered: 's3', Cancelled: 's4' };
 const PAYCLS = { 'Pending Verification': 'p0', Paid: 'p1', Rejected: 'p2' };
 const utrOf = o => o.utrNumber || o.utr || '';
+const PM_LABEL = { CASH: 'Cash', CARD: 'Card', UPI: 'UPI', UPI_QR: 'UPI' };
 /* only open screenshots hosted on our own Cloudinary account */
 const proofOf = o => (typeof o.paymentScreenshotUrl === 'string' && /^https:\/\/res\.cloudinary\.com\/u0to6onr\//.test(o.paymentScreenshotUrl)) ? o.paymentScreenshotUrl : '';
 let oFilter = 'all';
@@ -1035,7 +1176,7 @@ function waText(o, st) {
 }
 function filteredOrders() {
   const q = ($('#oSearch').value || '').trim().toLowerCase();
-  return orders.filter(o => (oFilter === 'all' || o.status === oFilter) &&
+  return orders.filter(o => (oFilter === 'all' || (oFilter === 'store' ? o.channel === 'store' : o.status === oFilter)) &&
     (!q || [o.orderId, utrOf(o), o.customer && o.customer.name, o.customer && o.customer.phone].join(' ').toLowerCase().includes(q)));
 }
 function renderOrders() {
@@ -1046,22 +1187,24 @@ function renderOrders() {
   box.innerHTML = list.map(o => {
     const c = o.customer || {}, d = o.delivery || {}, st = o.status || 'Pending Verification', pay = RC.payStatusOf(o);
     const when = RC.toDate(o.createdAt);
-    const wa = 'https://wa.me/91' + c.phone + '?text=' + encodeURIComponent(waText(o, st));
+    const store = o.channel === 'store', pm = PM_LABEL[o.paymentMethod] || 'UPI';
+    const wa = c.phone ? 'https://wa.me/91' + c.phone + '?text=' + encodeURIComponent(waText(o, st)) : '';
     return '<article class="card order" data-id="' + esc(o._id) + '">' +
-      '<div><h3>' + esc(o.orderId) + '</h3><div class="meta">' + (when ? esc(when.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })) : 'Just now') + (o.userId ? ' · signed-in customer' : ' · guest') + '</div>' +
-        '<div class="who"><b>' + esc(c.name) + '</b><br>📞 +91 ' + esc(c.phone) + (c.email ? '<br>✉️ ' + esc(c.email) : '') + '</div>' +
-        '<div class="addr">' + (d.mode === 'Store Pickup' ? '🏬 <b>Free Store Pickup</b> — Vellanapatti' : '🚚 <b>Home Delivery</b><br>' + esc(d.address).replace(/\n/g, '<br>') + (d.pincode ? ' — ' + esc(d.pincode) : '')) + '</div>' +
-        '<div class="utr">UTR ' + esc(utrOf(o)) + '<button type="button" data-copy="' + esc(utrOf(o)) + '">Copy</button></div>' +
-        (proofOf(o) ? '<a class="proof-link" href="' + esc(proofOf(o)) + '" target="_blank" rel="noopener noreferrer">🧾 View payment screenshot ↗</a>' : '<div class="noproof">No screenshot uploaded</div>') + '</div>' +
-      '<div><ul>' + (o.items || []).map(x => '<li><span>' + esc(x.name) + ' <small>· ' + esc(x.color) + ' · ' + esc(x.size) + ' × ' + x.qty + '</small></span><span>' + inr(x.price * x.qty) + '</span></li>').join('') + '</ul>' +
-        (o.discount ? '<div class="small" style="margin-top:6px">Promo ' + esc(o.promo) + ': −' + inr(o.discount) + '</div>' : '') +
-        '<div class="tot"><span>Total (UPI)</span><span>' + inr(o.total) + '</span></div></div>' +
+      '<div><h3>' + esc(o.orderId) + '</h3><div class="meta">' + (when ? esc(when.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })) : 'Just now') + (store ? ' · store sale' + (o.soldBy ? ' by ' + esc(o.soldBy.split('@')[0]) : '') : o.userId ? ' · signed-in customer' : ' · guest') + '</div>' +
+        '<div class="who"><b>' + esc(c.name) + '</b>' + (c.phone ? '<br>📞 +91 ' + esc(c.phone) : '') + (c.email ? '<br>✉️ ' + esc(c.email) : '') + '</div>' +
+        '<div class="addr">' + (store ? '🛍 <b>In-store sale</b> — RYTHAM Studio' : d.mode === 'Store Pickup' ? '🏬 <b>Free Store Pickup</b> — Vellanapatti' : '🚚 <b>Home Delivery</b><br>' + esc(d.address).replace(/\n/g, '<br>') + (d.pincode ? ' — ' + esc(d.pincode) : '')) + '</div>' +
+        (utrOf(o) ? '<div class="utr">UTR ' + esc(utrOf(o)) + '<button type="button" data-copy="' + esc(utrOf(o)) + '">Copy</button></div>'
+          : store ? '<div class="utr">' + esc(pm) + (o.paymentRef ? ' · ' + esc(o.paymentRef) : '') + (o.paymentMethod === 'CASH' && o.cashReceived > o.total ? ' · received ' + inr(o.cashReceived) : '') + '</div>' : '') +
+        (store ? '' : proofOf(o) ? '<a class="proof-link" href="' + esc(proofOf(o)) + '" target="_blank" rel="noopener noreferrer">🧾 View payment screenshot ↗</a>' : '<div class="noproof">No screenshot uploaded</div>') + '</div>' +
+      '<div><ul>' + (o.items || []).map(x => '<li><span>' + esc(x.name) + ' <small>· ' + esc(x.color) + (x.size ? ' · ' + esc(x.size) : '') + ' × ' + x.qty + '</small></span><span>' + inr(x.price * x.qty) + '</span></li>').join('') + '</ul>' +
+        (o.discount ? '<div class="small" style="margin-top:6px">' + (o.promo ? 'Promo ' + esc(o.promo) : 'Discount') + ': −' + inr(o.discount) + '</div>' : '') +
+        '<div class="tot"><span>Total (' + esc(pm) + ')</span><span>' + inr(o.total) + '</span></div></div>' +
       '<div class="side">' +
         '<span class="pay ' + (PAYCLS[pay] || 'p0') + '">Payment: ' + esc(pay) + '</span>' +
         (pay !== 'Paid' ? '<button type="button" class="btn ok lbl" data-pay="Paid">✓ Verified (Paid)</button>' : '') +
         (pay !== 'Rejected' ? '<button type="button" class="btn danger lbl" data-pay="Rejected">✕ Payment Failed</button>' : '') +
         '<select class="' + (SCLS[st] || 's0') + '" aria-label="Order status">' + RC.STATUSES.map(s => '<option' + (s === st ? ' selected' : '') + '>' + s + '</option>').join('') + '</select>' +
-        '<a class="btn alt lbl" href="' + wa + '" target="_blank" rel="noopener">WhatsApp Customer ↗</a>' +
+        (wa ? '<a class="btn alt lbl" href="' + wa + '" target="_blank" rel="noopener">WhatsApp Customer ↗</a>' : '') +
         '<div class="printrow"><a class="btn ghost lbl" href="invoice.html?id=' + encodeURIComponent(o.orderId) + '&print=1" target="_blank" rel="noopener">Print bill</a>' +
         '<a class="btn ghost lbl" href="invoice.html?id=' + encodeURIComponent(o.orderId) + '&size=80&print=1" target="_blank" rel="noopener">80mm</a></div>' +
         (o.invoiceNo ? '<div class="invno">Invoice ' + esc(o.invoiceNo) + '</div>' : '') + '</div></article>';
@@ -1224,6 +1367,303 @@ $('#orders').addEventListener('change', async e => {
     toast(o.orderId + ' → ' + st + (pay ? ' · payment marked Paid' : '') + (restock ? ' · items restocked' : ''));
   } catch (ex) { console.error(ex); sel.value = prev; toast('Status update failed: ' + (ex.code || ex.message)); }
   finally { sel.disabled = false; }
+});
+
+/* ================= barcodes: one per product colour =================
+   code = "R" + 4-digit product SKU + colour hex, e.g. R10011A5B62 (Code128).
+   Changing a colour's hex in the editor changes its barcode — reprint that colour's labels. */
+const codeOf = (p, c) => (p && p.sku && c && /^#[0-9a-f]{6}$/i.test(c.hex || '')) ? 'R' + p.sku + c.hex.slice(1).toUpperCase() : '';
+let codeMap = new Map();
+function rebuildCodes() {
+  codeMap = new Map();
+  products.forEach(p => (p.colors || []).forEach((c, ci) => { const k = codeOf(p, c); if (k && !codeMap.has(k)) codeMap.set(k, { p, ci }); }));
+}
+/* products without a SKU get the next numbers (1001, 1002…) in one transaction */
+async function assignSkus() {
+  const need = products.filter(p => !p.sku);
+  if (!need.length) return 0;
+  const cref = fs.doc(RC.db, 'counters', 'sku');
+  await fs.runTransaction(RC.db, async tx => {
+    const cs = await tx.get(cref);
+    const snaps = await Promise.all(need.map(p => tx.get(fs.doc(RC.db, 'products', p.id))));
+    /* never reuse a number: start above both the counter and the highest SKU already on a product */
+    const top = products.reduce((m, p) => Math.max(m, Number(p.sku) || 0), 1000);
+    let next = Math.max(cs.exists() ? (Number(cs.data().next) || 1001) : 1001, top + 1);
+    snaps.forEach((s, k) => { if (s.exists() && !s.data().sku) tx.update(fs.doc(RC.db, 'products', need[k].id), { sku: next++, updatedAt: fs.serverTimestamp() }); });
+    tx.set(cref, { next, updatedAt: fs.serverTimestamp() });
+  });
+  return need.length;
+}
+
+/* ---------- labels dialog ---------- */
+const labelRows = () => products.flatMap(p => (p.colors || []).map((c, ci) => ({ p, c, ci, code: codeOf(p, c) })));
+function countLabels() {
+  const n = $$('#lblBody input').reduce((s, i) => s + (i.disabled ? 0 : Math.max(0, Math.floor(Number(i.value) || 0))), 0);
+  $('#lblCount').textContent = n + ' label' + (n === 1 ? '' : 's');
+  return n;
+}
+function renderLabels() {
+  const rows = labelRows(), missing = products.filter(p => !p.sku).length;
+  $('#lblAssign').hidden = !missing;
+  $('#lblAssign').textContent = 'Create barcodes for ' + missing + ' product' + (missing === 1 ? '' : 's');
+  $('#lblBody').innerHTML = rows.length ? rows.map((r, i) =>
+    '<tr data-i="' + i + '"><td><b>' + esc(r.p.name) + '</b><br><span class="small">' + esc(r.p.category || '') + '</span></td>' +
+    '<td><span class="var"><i style="background:' + esc(r.c.hex) + '"></i><span>' + esc(r.c.name) + '</span></span></td>' +
+    '<td>' + inr(r.p.price) + '</td>' +
+    '<td class="code' + (r.code ? '' : ' none') + '">' + (r.code ? esc(r.code) : 'No barcode yet') + '</td>' +
+    '<td><input type="number" min="0" max="200" value="' + Math.max(0, Math.min(200, Number(r.c.stock) || 0)) + '"' + (r.code ? '' : ' disabled') + ' aria-label="Labels for ' + esc(r.p.name + ' ' + r.c.name) + '"></td></tr>').join('')
+    : '<tr><td colspan="5"><div class="empty">No products yet.</div></td></tr>';
+  countLabels();
+}
+$('#openLabels').addEventListener('click', () => { renderLabels(); $('#labelsDlg').showModal(); });
+$('#labelsDlg').addEventListener('click', e => { if (e.target.closest('[data-close]') || e.target === $('#labelsDlg')) $('#labelsDlg').close(); });
+$('#lblBody').addEventListener('input', countLabels);
+$('#lblAssign').addEventListener('click', async () => {
+  const b = $('#lblAssign'); b.disabled = true;
+  try { const n = await assignSkus(); toast('Barcodes created for ' + n + ' product' + (n === 1 ? '' : 's')); }
+  catch (ex) { console.error(ex); toast('Could not create barcodes: ' + (ex.code || ex.message)); }
+  finally { b.disabled = false; }
+  /* the live products listener re-renders; refresh the dialog once it has */
+  setTimeout(renderLabels, 600);
+});
+/* print: one 50 × 25 mm page per label, for a thermal label printer */
+$('#lblPrint').addEventListener('click', () => {
+  if (typeof window.JsBarcode !== 'function') { toast('Barcode tool still loading — try again in a moment'); return; }
+  const rows = labelRows(), want = [];
+  $$('#lblBody tr[data-i]').forEach(tr => {
+    const r = rows[+tr.dataset.i], inp = tr.querySelector('input');
+    const n = inp ? Math.max(0, Math.min(200, Math.floor(Number(inp.value) || 0))) : 0;
+    if (r && r.code && n) want.push([r, n]);
+  });
+  const total = want.reduce((s, w) => s + w[1], 0);
+  if (!total) { toast('Set how many labels to print'); return; }
+  if (total > 1000) { toast('Print at most 1000 labels at a time'); return; }
+  const svgs = new Map();
+  want.forEach(([r]) => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    window.JsBarcode(svg, r.code, { format: 'CODE128', displayValue: false, margin: 10, height: 40, width: 2 });
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svgs.set(r.code, svg.outerHTML);
+  });
+  const one = r => '<div class="lb"><div class="t"><b>RYTHAM</b><b>' + inr(r.p.price) + '</b></div>' +
+    '<div class="n">' + esc(r.p.name) + '</div><div class="m">' + esc(r.p.category || '') + ' · ' + esc(r.c.name) + '</div>' +
+    '<div class="bc">' + svgs.get(r.code) + '</div><div class="c">' + esc(r.code) + '</div></div>';
+  const css = '@page{size:50mm 25mm;margin:0}*{margin:0;padding:0;box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#000}' +
+    '.lb{width:50mm;height:25mm;padding:1.4mm 2mm;display:flex;flex-direction:column;overflow:hidden;break-after:page;page-break-after:always}' +
+    '.t{display:flex;justify-content:space-between;font-size:8pt;line-height:1.1}.n{font-size:7pt;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.3mm}' +
+    '.m{font-size:6pt;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bc{flex:1;min-height:0;margin-top:.6mm}.bc svg{display:block;width:100%;height:100%}' +
+    '.c{font-family:monospace;font-size:6.5pt;letter-spacing:.5px;text-align:center}' +
+    '@media screen{body{background:#eee;padding:12px}.lb{background:#fff;margin:0 auto 6px;outline:1px dashed #bbb}}';
+  const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>RYTHAM labels (' + total + ')</title><style>' + css + '</style></head><body>' +
+    want.map(([r, n]) => Array.from({ length: n }, () => one(r)).join('')).join('') +
+    '<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>';
+  const w = window.open('', '_blank');
+  if (!w) { toast('Allow pop-ups for this site to print labels'); return; }
+  w.document.open(); w.document.write(html); w.document.close();
+});
+
+/* ================= store billing (counter POS) =================
+   A USB / Bluetooth scanner types the code into #scanIn and presses Enter. */
+const PS = { lines: [], pm: 'CASH', busy: false, orderId: null };   /* line: { id, ci, qty } */
+const lineP = l => byId(l.id);
+const lineC = l => { const p = lineP(l); return p && (p.colors || [])[l.ci]; };
+function scanMsg(t, cls) { const m = $('#scanMsg'); m.textContent = t || ''; m.className = 'scan-msg ' + (cls || ''); }
+let actx = null;
+function beep(ok) {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = ok ? 1250 : 320; g.gain.value = 0.06;
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + (ok ? 0.07 : 0.22));
+  } catch (e) { /* no audio: fine */ }
+}
+function posTotals() {
+  let sub = 0, n = 0;
+  PS.lines.forEach(l => { const p = lineP(l); if (p) { sub += (Number(p.price) || 0) * l.qty; n += l.qty; } });
+  const disc = Math.min(sub, Math.max(0, Math.floor(Number($('#posDisc').value) || 0)));
+  return { sub, disc, total: sub - disc, n };
+}
+let qrKey = '', qrT = 0;
+function posQr(total) {
+  const box = $('#posQr');
+  if (total <= 0) { box.innerHTML = ''; qrKey = ''; return; }
+  if (!PS.orderId) PS.orderId = RC.newOrderId();
+  const link = R.upiIntent(total, PS.orderId);
+  if (link === qrKey) return;
+  clearTimeout(qrT);
+  if (typeof window.QRCode !== 'function') { box.textContent = 'QR loading…'; qrT = setTimeout(() => posQr(posTotals().total), 400); return; }
+  qrKey = link; box.innerHTML = '';
+  new window.QRCode(box, { text: link, width: 300, height: 300, correctLevel: window.QRCode.CorrectLevel.M });
+}
+function renderPos(flashFirst) {
+  PS.lines = PS.lines.filter(l => lineP(l) && lineC(l));
+  $('#posLines').innerHTML = PS.lines.length ? PS.lines.map((l, i) => {
+    const p = lineP(l), c = lineC(l);
+    return '<div class="ln' + (flashFirst && i === 0 ? ' flash' : '') + '" data-i="' + i + '">' +
+      '<div class="nm"><b>' + esc(p.name) + '</b><small><i style="background:' + esc(c.hex) + '"></i>' + esc(p.category || '') + ' · ' + esc(c.name) + '</small></div>' +
+      '<div class="pr">' + inr(p.price) + '</div>' +
+      '<div class="qty"><button type="button" data-q="-1" aria-label="One less">−</button><span>' + l.qty + '</span><button type="button" data-q="1" aria-label="One more">+</button></div>' +
+      '<div class="amt">' + inr(p.price * l.qty) + '</div>' +
+      '<button type="button" class="rm" data-rm aria-label="Remove ' + esc(p.name) + '">✕</button></div>';
+  }).join('') : '<div class="empty">Scan a tag to start a bill.</div>';
+  const t = posTotals();
+  $('#posN').textContent = t.n;
+  $('#posSub').textContent = inr(t.sub);
+  $('#posTot').textContent = inr(t.total);
+  $('#posChange').textContent = inr(Math.max(0, (Math.floor(Number($('#posCash').value) || 0)) - t.total));
+  $('#posDone').disabled = !t.n || PS.busy;
+  if (PS.pm === 'UPI') posQr(t.total);
+}
+function addLine(p, ci) {
+  const c = (p.colors || [])[ci]; if (!c) return;
+  const ex = PS.lines.find(l => l.id === p.id && l.ci === ci);
+  const stock = Math.max(0, Number(c.stock) || 0);
+  if ((ex ? ex.qty : 0) + 1 > stock) { scanMsg((stock ? 'Only ' + stock + ' in stock' : 'Out of stock') + ' — ' + p.name + ' (' + c.name + ')', 'bad'); beep(false); return; }
+  if (ex) { ex.qty++; PS.lines.splice(PS.lines.indexOf(ex), 1); PS.lines.unshift(ex); }
+  else PS.lines.unshift({ id: p.id, ci, qty: 1 });
+  scanMsg('Added ' + p.name + ' · ' + c.name + ' · ' + inr(p.price), 'ok');
+  beep(true);
+  renderPos(true);
+}
+$('#scanForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const raw = $('#scanIn').value.trim();
+  $('#scanIn').value = '';
+  $('#pick').classList.add('hidden');
+  if (!raw) return;
+  const hit = codeMap.get(raw.toUpperCase().replace(/\s+/g, ''));
+  if (hit) { addLine(byId(hit.p.id) || hit.p, hit.ci); return; }
+  /* not a barcode: search by name / category / SKU and let the cashier pick the colour */
+  const q = raw.toLowerCase();
+  const found = products.filter(p => (p.name + ' ' + (p.category || '') + ' ' + (p.sku || '')).toLowerCase().includes(q)).slice(0, 6);
+  if (!found.length) { scanMsg('No product for “' + raw + '”. Check the tag, or print a new one from Inventory → Barcode Labels.', 'bad'); beep(false); return; }
+  $('#pick').innerHTML = found.flatMap(p => (p.colors || []).map((c, ci) =>
+    '<button type="button" data-id="' + esc(p.id) + '" data-ci="' + ci + '"' + ((Number(c.stock) || 0) <= 0 ? ' disabled title="Out of stock"' : '') + '>' +
+    '<i style="background:' + esc(c.hex) + '"></i>' + esc(p.name) + ' · ' + esc(c.name) + ' · ' + inr(p.price) + '</button>')).join('');
+  $('#pick').classList.remove('hidden');
+  scanMsg('Pick the item:', '');
+});
+$('#pick').addEventListener('click', e => {
+  const b = e.target.closest('button[data-id]'); if (!b) return;
+  const p = byId(b.dataset.id); if (p) addLine(p, +b.dataset.ci);
+  $('#pick').classList.add('hidden'); $('#scanIn').focus();
+});
+$('#posLines').addEventListener('click', e => {
+  const row = e.target.closest('.ln'); if (!row) return;
+  const l = PS.lines[+row.dataset.i]; if (!l) return;
+  if (e.target.closest('[data-rm]')) PS.lines.splice(+row.dataset.i, 1);
+  else {
+    const q = e.target.closest('[data-q]'); if (!q) return;
+    const nq = l.qty + Number(q.dataset.q), stock = Math.max(0, Number((lineC(l) || {}).stock) || 0);
+    if (nq > stock) { scanMsg('Only ' + stock + ' in stock', 'bad'); beep(false); return; }
+    if (nq <= 0) PS.lines.splice(+row.dataset.i, 1); else l.qty = nq;
+  }
+  renderPos();
+});
+$$('.seg3 button').forEach(b => b.addEventListener('click', () => {
+  PS.pm = b.dataset.pm;
+  $$('.seg3 button').forEach(x => x.setAttribute('aria-checked', String(x === b)));
+  $('#pmCash').classList.toggle('hidden', PS.pm !== 'CASH');
+  $('#pmUpi').classList.toggle('hidden', PS.pm !== 'UPI');
+  $('#pmCard').classList.toggle('hidden', PS.pm !== 'CARD');
+  qrKey = '';
+  renderPos();
+}));
+['#posDisc', '#posCash'].forEach(s => $(s).addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); renderPos(); }));
+['#posPhone', '#posUtr'].forEach(s => $(s).addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); }));
+function posReset() {
+  PS.lines = []; PS.orderId = null; qrKey = '';
+  ['#posName', '#posPhone', '#posCash', '#posUtr', '#posCard'].forEach(s => { $(s).value = ''; });
+  $('#posDisc').value = '0'; $('#posErr').textContent = ''; $('#posQr').innerHTML = '';
+  scanMsg('');
+  renderPos();
+  $('#scanIn').focus();
+}
+$('#posClear').addEventListener('click', () => { if (!PS.lines.length || confirm('Clear this bill?')) posReset(); });
+/* a scanner "types": if nothing editable has focus on the billing tab, send keys to the scan box */
+document.addEventListener('keydown', e => {
+  if ($('#tab-pos').classList.contains('hidden') || e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1) return;
+  if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable],dialog')) return;
+  $('#scanIn').focus();
+});
+
+/* complete sale: re-check stock, deduct it, take the next invoice number and save the order — all in one transaction */
+$('#posDone').addEventListener('click', async () => {
+  if (PS.busy || !PS.lines.length) return;
+  const err = t => { $('#posErr').textContent = t || ''; };
+  err('');
+  const phone = $('#posPhone').value.trim();
+  if (phone && !/^[6-9]\d{9}$/.test(phone)) { err('Enter a valid 10-digit mobile, or leave it empty.'); return; }
+  const t = posTotals();
+  const cash = Math.floor(Number($('#posCash').value) || 0);
+  if (PS.pm === 'CASH' && $('#posCash').value && cash < t.total) { err('Cash received is less than the total.'); return; }
+  const utr = $('#posUtr').value.trim();
+  if (PS.pm === 'UPI' && utr && !/^\d{12}$/.test(utr)) { err('UPI ref must be 12 digits, or leave it empty.'); return; }
+  PS.busy = true; renderPos();
+  $('#posDone').textContent = 'Saving…';
+  /* open the receipt tab inside the click so pop-up blockers allow it */
+  let win = null;
+  try { win = window.open('', '_blank'); if (win) win.document.write('<p style="font:16px system-ui;padding:24px">Saving the sale…</p>'); } catch (e) { win = null; }
+  const orderId = PS.orderId || RC.newOrderId();
+  const lines = PS.lines.map(l => ({ id: l.id, ci: l.ci, qty: l.qty, want: lineC(l) }));
+  try {
+    const invoiceNo = await fs.runTransaction(RC.db, async tx => {
+      const ids = Array.from(new Set(lines.map(l => l.id)));
+      const snaps = await Promise.all(ids.map(id => tx.get(fs.doc(RC.db, 'products', id))));
+      const cref = fs.doc(RC.db, 'counters', 'invoices');
+      const cs = await tx.get(cref);
+      const live = {};
+      snaps.forEach((s, k) => {
+        if (!s.exists()) throw new Error('A product in this bill was deleted. Remove it and try again.');
+        const d = s.data();
+        live[ids[k]] = Object.assign({}, d, { colors: (d.colors || []).map(c => Object.assign({}, c)) });
+      });
+      let sub = 0;
+      const items = lines.map(l => {
+        const d = live[l.id];
+        const c = d.colors.find(k => k.name === l.want.name && k.hex === l.want.hex) || d.colors[l.ci];
+        if (!c) throw new Error(d.name + ': this colour no longer exists.');
+        const left = Math.max(0, Math.floor(Number(c.stock) || 0));
+        if (left < l.qty) throw new Error('Only ' + left + ' left of ' + d.name + ' (' + c.name + ').');
+        c.stock = left - l.qty;
+        sub += (Number(d.price) || 0) * l.qty;
+        return { id: l.id, name: d.name, category: d.category || '', color: c.name, hex: c.hex, size: '', qty: l.qty, price: Number(d.price) || 0, img: d.garmentUrl || '', barcode: codeOf(d, c) };
+      });
+      const disc = Math.min(sub, t.disc), total = sub - disc;
+      if (total !== t.total) throw new Error('A price changed while billing. The new total is ' + inr(total) + ' — check the bill and press Complete Sale again.');
+      const now = new Date(), y = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1, fy = y + '-' + String(y + 1).slice(2);
+      const c0 = cs.exists() ? cs.data() : {};
+      const n = c0.fy === fy ? (Number(c0.next) || 1) : 1;
+      const no = (R.BILL_CONFIG.invoicePrefix || 'RY') + '/' + fy + '/' + String(n).padStart(4, '0');
+      ids.forEach(id => tx.update(fs.doc(RC.db, 'products', id), { colors: live[id].colors, updatedAt: fs.serverTimestamp() }));
+      tx.set(cref, { fy, next: n + 1, last: no, updatedAt: fs.serverTimestamp() });
+      tx.set(fs.doc(RC.db, 'orders', orderId), {
+        orderId, userId: null, channel: 'store', soldBy: (RC.user && RC.user.email) || 'admin',
+        customer: { name: $('#posName').value.trim() || 'Walk-in customer', phone, email: '' },
+        delivery: { mode: 'In-Store', address: '', pincode: '' },
+        items, subtotal: sub, discount: disc, promo: null, total, amount: total,
+        payment: PS.pm, paymentMethod: PS.pm, paymentStatus: 'Paid', status: 'Delivered',
+        utr: PS.pm === 'UPI' ? utr : '', utrNumber: PS.pm === 'UPI' ? utr : '',
+        paymentRef: PS.pm === 'CARD' ? $('#posCard').value.trim() : PS.pm === 'UPI' ? utr : '',
+        cashReceived: PS.pm === 'CASH' ? (cash || total) : null,
+        invoiceNo: no, invoiceDate: fs.serverTimestamp(),
+        createdAt: fs.serverTimestamp(), updatedAt: fs.serverTimestamp(),
+      });
+      return no;
+    });
+    const url = 'invoice.html?id=' + encodeURIComponent(orderId) + '&size=80&print=1';
+    if (win && !win.closed) win.location.href = url;
+    toast('Sale saved · ' + invoiceNo + ' · ' + inr(t.total) + (win ? '' : ' — allow pop-ups to auto-print receipts'));
+    posReset();
+  } catch (ex) {
+    console.error(ex);
+    if (win && !win.closed) win.close();
+    err(ex.code === 'permission-denied' ? 'Permission denied — publish the latest firestore.rules.' : (ex.message || 'Could not save the sale.'));
+  } finally {
+    PS.busy = false;
+    $('#posDone').textContent = 'Complete Sale & Print';
+    renderPos();
+  }
 });
 })();
 </script>

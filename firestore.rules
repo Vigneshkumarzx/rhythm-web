@@ -86,7 +86,8 @@ service cloud.firestore {
 
     // ---------- orders ----------
     match /orders/{orderId} {
-      allow create: if validOrder(orderId);
+      // customers create validated online orders; the owner also records in-store (counter) sales
+      allow create: if validOrder(orderId) || (isAdmin() && request.resource.data.orderId == orderId);
       allow read: if isAdmin() || (signedIn() && resource.data.userId == request.auth.uid);
       allow update, delete: if isAdmin();
     }
