@@ -9,7 +9,7 @@ const WA = '919600787345';
    upiId: the RYTHAM business VPA that receives payments, e.g. 'heyrytham@ybl'.
    Use a merchant/business VPA: many UPI apps decline pre-filled amounts sent to a personal VPA. */
 const UPI_CONFIG = Object.freeze({
-  upiId: '9600787345@okbizaxis',
+  upiId: 'vigneshkumar.c@ybl',
   merchantName: 'RYTHAM',
   currency: 'INR',
 });

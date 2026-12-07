@@ -29,7 +29,7 @@ const ADMIN_EMAIL = 'aanandh.chand@gmail.com';
 const SITE = 'https://heyrytham.in';
 const WA = '919600787345';
 /* merchant UPI comes from UPI_CONFIG in rytham-core.js (the single place to change it) */
-const UPI_CFG = (window.RYTHAM && window.RYTHAM.UPI_CONFIG) || { upiId: '9600787345@okbizaxis', merchantName: 'RYTHAM', currency: 'INR' };
+const UPI_CFG = (window.RYTHAM && window.RYTHAM.UPI_CONFIG) || { upiId: 'vigneshkumar.c@ybl', merchantName: 'RYTHAM', currency: 'INR' };
 const UPI = { pa: UPI_CFG.upiId, pn: UPI_CFG.merchantName };
 /* order payment states shown to customers and the admin */
 const PAY_STATUSES = ['Pending Verification', 'Paid', 'Rejected'];
