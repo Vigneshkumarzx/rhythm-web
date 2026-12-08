@@ -2482,8 +2482,11 @@
       const M = { stageTop: 0, stageH: 1, storyTop: 0, partnersTop: 0, vh: innerHeight };
       function absTop(el) { return el.getBoundingClientRect().top + window.scrollY; }
       function setVW() { root.style.setProperty('--vw', root.clientWidth + 'px'); }
+      const stickEl = $('.stick');
       function measure() {
-        M.vh = innerHeight;
+        /* .stick is 100svh: stays fixed while mobile URL bars collapse, unlike innerHeight,
+           so scroll progress doesn't jump mid-gesture */
+        M.vh = stickEl.offsetHeight || innerHeight;
         M.stageTop = absTop(stage);
         M.stageH = stage.offsetHeight;
         M.storyTop = absTop(story);
@@ -2750,10 +2753,13 @@
         request(i);
         return null;
       }
-      function nearest(i) {
+      /* prefer a frame already passed: a frame ahead followed by the exact one makes the walk step backwards */
+      function nearest(i, dir) {
         for (let d = 1; d < S.N; d++) {
-          const a = S.cache.get(i - d); if (a) return a;
-          const b = S.cache.get(i + d); if (b) return b;
+          const a = S.cache.get(i - dir * d); if (a) return a;
+        }
+        for (let d = 1; d < S.N; d++) {
+          const b = S.cache.get(i + dir * d); if (b) return b;
         }
         return null;
       }
@@ -2766,11 +2772,20 @@
           const i0 = Math.floor(f), i1 = Math.min(S.N - 1, i0 + 1), a = f - i0;
           const key = f.toFixed(3) + '|' + S.W + 'x' + S.H;
           if (key === S.key && !S.dirty) return;
-          const dir = f >= S.lastF ? 1 : -1;
+          const df = f - S.lastF;
+          const dir = df >= 0 ? 1 : -1;
           S.lastF = f;
           let b0 = want(i0), b1 = a > 0.001 ? want(i1) : null, exact = !!b0 && (a <= 0.001 || !!b1);
           for (let k = 1; k <= 4; k++) request(i0 + dir * k + (dir > 0 ? 1 : 0));
-          if (!b0) { b0 = nearest(i0); b1 = null; }
+          /* touch flings skip many frames per tick, so the next few frames are never shown:
+             fetch around where the next ticks will land instead */
+          if (Math.abs(df) > 2) {
+            for (let k = 1; k <= 4; k++) {
+              const c = Math.floor(f + df * k);
+              request(c); request(c + 1);
+            }
+          }
+          if (!b0) { b0 = nearest(i0, dir); b1 = null; }
           if (!b0) return;
           const f0 = S.frames[i0], f1 = S.frames[i1];
           if (f0) {
@@ -3422,7 +3437,13 @@
         setTimeout(() => { anims.forEach(a => { try { a.finish(); } catch (e) { } }); done(); }, 6000); /* failsafe 2: force-complete */
       }
 
-      function onResize() {
+      let lastW = root.clientWidth, lastVH = 0;
+      function onResize(e) {
+        /* mobile URL bars fire height-only resizes throughout a scroll; layout is svh-based,
+           so re-measuring then only causes reflow mid-gesture */
+        const w = root.clientWidth, vh = stickEl.offsetHeight;
+        if (e && e.type === 'resize' && w === lastW && vh === lastVH) return;
+        lastW = w; lastVH = vh;
         setVW();
         measure();
         resizeCanvas();
