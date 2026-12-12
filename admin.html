@@ -1601,18 +1601,16 @@ $('#lblPrint').addEventListener('click', () => {
   const svgs = new Map();
   want.forEach(([r]) => {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    window.JsBarcode(svg, r.code, { format: 'CODE128', displayValue: false, margin: 10, height: 40, width: 2 });
+    window.JsBarcode(svg, r.code, { format: 'CODE128', displayValue: false, margin: 0, height: 80, width: 2 });
     svg.setAttribute('preserveAspectRatio', 'none');
     svgs.set(r.code, svg.outerHTML);
   });
-  const one = r => '<div class="lb"><div class="t"><b>RYTHAM</b><b>' + inr(r.p.price) + '</b></div>' +
-    '<div class="n">' + esc(r.p.name) + '</div><div class="m">' + esc(r.p.category || '') + ' · ' + esc(r.c.name) + '</div>' +
-    '<div class="bc">' + svgs.get(r.code) + '</div><div class="c">' + esc(r.code) + '</div></div>';
+  const one = r => '<div class="lb"><div class="bc">' + svgs.get(r.code) + '</div><div class="c">' + esc(r.code) + '</div></div>';
+  /* side padding is the scanner's quiet zone and keeps bars clear of the printer's unprintable edge */
   const css = '@page{size:50mm 25mm;margin:0}*{margin:0;padding:0;box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#000}' +
-    '.lb{width:50mm;height:25mm;padding:1.4mm 2mm;display:flex;flex-direction:column;overflow:hidden;break-after:page;page-break-after:always}' +
-    '.t{display:flex;justify-content:space-between;font-size:8pt;line-height:1.1}.n{font-size:7pt;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.3mm}' +
-    '.m{font-size:6pt;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bc{flex:1;min-height:0;margin-top:.6mm}.bc svg{display:block;width:100%;height:100%}' +
-    '.c{font-family:monospace;font-size:6.5pt;letter-spacing:.5px;text-align:center}' +
+    '.lb{width:50mm;height:25mm;padding:1.5mm 3mm 1mm;display:flex;flex-direction:column;overflow:hidden;break-after:page;page-break-after:always}' +
+    '.bc{flex:1;min-height:0}.bc svg{display:block;width:100%;height:100%}' +
+    '.c{font-family:monospace;font-size:8pt;letter-spacing:.5px;text-align:center;line-height:1.2;margin-top:.5mm}' +
     '@media screen{body{background:#eee;padding:12px}.lb{background:#fff;margin:0 auto 6px;outline:1px dashed #bbb}}';
   const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>RYTHAM labels (' + total + ')</title><style>' + css + '</style></head><body>' +
     want.map(([r, n]) => Array.from({ length: n }, () => one(r)).join('')).join('') +
