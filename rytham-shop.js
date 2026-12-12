@@ -89,7 +89,7 @@ function toggleFav(id) {
 }
 function stockOf(item) {
   const p = catalog().find(x => x.id === item.id); if (!p) return 0;
-  const c = p.colors.find(k => k[0] === item.color); return c ? c[2] : 0;
+  const c = p.colors.find(k => k[0] === item.color); return c ? R.sizeLeft(c, item.size) : 0;
 }
 /* add one unit of product p in colour index ci and size; returns {ok, msg}.
    opts.hold keeps the header bag count unchanged until flyToBag lands. */
@@ -97,9 +97,11 @@ function addToCart(p, ci, size, opts) {
   const c = p.colors[ci];
   if (!c || c[2] <= 0) return { ok: false, msg: 'This colour is out of stock' };
   if (!size) return { ok: false, msg: 'Please select a size' };
+  const left = R.sizeLeft(c, size);
+  if (left <= 0) return { ok: false, msg: c[0] + ' / ' + size + ' is out of stock' };
   const key = p.id + '|' + c[0] + '|' + size, a = R.cart(), ex = a.find(x => x.key === key);
   if (ex) {
-    if (ex.qty >= c[2]) return { ok: false, msg: 'Only ' + c[2] + ' left in ' + c[0] };
+    if (ex.qty >= left) return { ok: false, msg: 'Only ' + left + ' left in ' + c[0] + ' / ' + size };
     ex.qty++;
   } else {
     a.push({ key, id: p.id, name: p.name, category: R.CAT_LABEL[p.cat] || '', color: c[0], hex: c[1], size, price: p.price, qty: 1 });

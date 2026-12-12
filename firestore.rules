@@ -17,7 +17,18 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function orderPath(id) { return /databases/$(database)/documents/orders/$(id); }
 
-    // one colour entry may only lose stock: same name + hex, stock is a whole number >= 0 and <= before
+    // one size of a colour may only lose stock (sizes from rytham-core.js SIZES)
+    function sizeOk(b, a, k) {
+      return a.get(k, 0) is int && a.get(k, 0) >= 0 && a.get(k, 0) <= b.get(k, 0);
+    }
+    function sizesOk(b, a) {
+      return a.keys().hasOnly(['XS', 'S', 'M', 'L', 'XL', 'XXL', '4Y', '6Y', '8Y', '10Y'])
+        && sizeOk(b, a, 'XS') && sizeOk(b, a, 'S') && sizeOk(b, a, 'M') && sizeOk(b, a, 'L')
+        && sizeOk(b, a, 'XL') && sizeOk(b, a, 'XXL') && sizeOk(b, a, '4Y') && sizeOk(b, a, '6Y')
+        && sizeOk(b, a, '8Y') && sizeOk(b, a, '10Y');
+    }
+
+    // one colour entry may only lose stock: same name + hex, stock (and each size) a whole number >= 0 and <= before
     function colourOk(b, a, i) {
       return i >= b.size() || (
         a[i].name == b[i].name
@@ -25,6 +36,8 @@ service cloud.firestore {
         && a[i].stock is int
         && a[i].stock >= 0
         && a[i].stock <= b[i].stock
+        && (!('sizeStock' in b[i]) || ('sizeStock' in a[i] && sizesOk(b[i].sizeStock, a[i].sizeStock)))
+        && (('sizeStock' in b[i]) || !('sizeStock' in a[i]))
       );
     }
 

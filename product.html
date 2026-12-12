@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Archivo:wght@700;800;900&display=swap">
-<link rel="stylesheet" href="rytham-motion.css?v=20261207b">
+<link rel="stylesheet" href="rytham-motion.css?v=20261212a">
 <style>
 :root{
   --bg:#fafafa;--white:#ffffff;--ink:#0b0b0b;--mute:#6b6b6b;--line:rgba(11,11,11,.09);
@@ -331,9 +331,9 @@ body.loading #main,body.loading #mbar{display:none}
   </div>
 </div>
 
-<script src="rytham-core.js?v=20261207b"></script>
-<script src="rytham-shop.js?v=20261207b"></script>
-<script type="module" src="rytham-cloud.js?v=20261207b"></script>
+<script src="rytham-core.js?v=20261212a"></script>
+<script src="rytham-shop.js?v=20261212a"></script>
+<script type="module" src="rytham-cloud.js?v=20261212a"></script>
 <script>
 (function () {
 'use strict';
@@ -507,12 +507,12 @@ function renderBuy() {
   $('#colorName').textContent = c[0];
   $('#swatches').innerHTML = p.colors.map((col, i) =>
     '<button type="button" data-ci="' + i + '" class="' + (i === st.ci ? 'on ' : '') + (col[2] <= 0 ? 'none' : '') + '" style="background:' + col[1] + '" title="' + esc(col[0]) + (col[2] <= 0 ? ' — out of stock' : '') + '" aria-label="' + esc(col[0]) + (col[2] <= 0 ? ', out of stock' : '') + '" aria-pressed="' + (i === st.ci) + '"></button>').join('');
-  const avail = s => p.sizes.includes(s) && c[2] > 0;
+  const avail = s => p.sizes.includes(s) && R.sizeLeft(c, s) > 0;
   if (st.size && !avail(st.size)) st.size = null;
   $('#sizes').innerHTML = sizeSet().map(s =>
     '<button type="button" data-size="' + s + '" class="' + (s === st.size ? 'on' : '') + '"' + (avail(s) ? '' : ' disabled aria-label="' + s + ', unavailable"') + ' aria-pressed="' + (s === st.size) + '">' + s + '</button>').join('');
   $$('#guideBody tr').forEach(tr => tr.classList.toggle('sel', tr.dataset.size === st.size));
-  const n = c[2], el = $('#stock');
+  const n = st.size ? R.sizeLeft(c, st.size) : c[2], el = $('#stock');
   el.className = 'stock ' + (n <= 0 ? 'out' : n <= 5 ? 'low' : 'ok');
   el.textContent = n <= 0 ? '● Out of Stock in ' + c[0] : n <= 5 ? '● Hurry! Only ' + n + ' left' : '● In Stock';
   const out = n <= 0;

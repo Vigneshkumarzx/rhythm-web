@@ -63,7 +63,7 @@ function fromDoc(id, d) {
   const p = {
     id, name: d.name, cat: CAT_IN[d.category] || d.cat || 'mens', price: d.price, mrp: d.mrp,
     fabric: d.fitFabric || '', sizes: d.sizes, created: ms(d.createdAt), rev: ms(d.updatedAt) || 1,
-    colors: (Array.isArray(d.colors) ? d.colors : []).map(c => [c.name, c.hex, c.stock]),
+    colors: (Array.isArray(d.colors) ? d.colors : []).map(c => c.sizeStock ? [c.name, c.hex, c.stock, c.sizeStock] : [c.name, c.hex, c.stock]),
   };
   if (d.src === 'sprite' && Array.isArray(d.g)) {
     Object.assign(p, { src: 'sprite', g: d.g, m: d.m, t: d.t, wk: d.wk, base: d.base, grey: !!d.grey });
@@ -439,9 +439,12 @@ async function placeOrder(o) {
     const items = o.items.map(it => {
       const d = prods[it.id], c = d.colors.find(k => k.name === it.color);
       if (!c) throw new OrderError('gone', d.name + ' in ' + it.color + ' is no longer available.', it);
-      const left = Math.max(0, Math.floor(Number(c.stock) || 0));
-      if (left < it.qty) throw new OrderError('stock', left ? 'Only ' + left + ' left of ' + d.name + ' (' + it.color + ').' : d.name + ' (' + it.color + ') just sold out.', Object.assign({}, it, { left }));
-      c.stock = left - it.qty;
+      const sized = !!(c.sizeStock && typeof c.sizeStock === 'object');
+      const what = d.name + ' (' + it.color + (sized ? ' / ' + it.size : '') + ')';
+      const left = Math.max(0, Math.floor(Number(sized ? c.sizeStock[it.size] : c.stock) || 0));
+      if (left < it.qty) throw new OrderError('stock', left ? 'Only ' + left + ' left of ' + what + '.' : what + ' just sold out.', Object.assign({}, it, { left }));
+      if (sized) c.sizeStock = Object.assign({}, c.sizeStock, { [it.size]: left - it.qty });
+      c.stock = Math.max(0, Math.floor(Number(c.stock) || 0) - it.qty);
       sub += d.price * it.qty;
       return { id: it.id, name: d.name, category: d.category || '', color: c.name, hex: c.hex, size: it.size, qty: it.qty, price: d.price, img: d.garmentUrl || '' };
     });

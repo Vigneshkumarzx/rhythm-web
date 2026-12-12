@@ -121,7 +121,11 @@ function normalize(p) {
   q.fabric = String(q.fabric || '');
   q.colors = (Array.isArray(q.colors) ? q.colors : [])
     .filter(c => Array.isArray(c) && c[0] && hexOk(c[1]))
-    .map(c => [String(c[0]), String(c[1]).toLowerCase(), Math.max(0, Math.round(Number(c[2]) || 0))]);
+    .map(c => {
+      const o = [String(c[0]), String(c[1]).toLowerCase(), Math.max(0, Math.round(Number(c[2]) || 0))];
+      if (c[3] && typeof c[3] === 'object') o.push(Object.fromEntries(Object.entries(c[3]).map(([s, n]) => [s, Math.max(0, Math.round(Number(n) || 0))])));
+      return o;
+    });
   if (!q.colors.length) q.colors = [['Default', '#f4f2ee', 0]];
   const allowed = q.cat === 'kids' ? SIZES.kids : SIZES.adult;
   q.sizes = (Array.isArray(q.sizes) ? q.sizes : []).filter(s => allowed.includes(s));
@@ -537,11 +541,16 @@ function deductStock(items) {
   items.forEach(it => {
     const p = list.find(x => x.id === it.id); if (!p) return;
     const ci = p.colors.findIndex(c => c[0] === it.color);
-    if (ci >= 0) p.colors[ci][2] = Math.max(0, p.colors[ci][2] - it.qty);
+    if (ci < 0) return;
+    const c = p.colors[ci];
+    c[2] = Math.max(0, c[2] - it.qty);
+    if (c[3] && it.size in c[3]) c[3][it.size] = Math.max(0, c[3][it.size] - it.qty);
   });
   saveCatalog(list);
   return list;
 }
+/* pieces left of colour c ([name, hex, stock, sizeStock?]) in one size; colours without per-size stock share their total */
+const sizeLeft = (c, size) => (c && c[3] ? Math.max(0, Number(c[3][size]) || 0) : Math.max(0, Number(c && c[2]) || 0));
 const discountPct = p => (p.mrp > p.price ? Math.round((p.mrp - p.price) / p.mrp * 100) : 0);
 /* fit label from the fabric line, e.g. "… · Oversized fit · …" → "OVERSIZED FIT" */
 function fitOf(p) {
@@ -568,7 +577,7 @@ function stockInfo(n) {
 
 w.RYTHAM = {
   WA, UPI_CONFIG, upiIntent, BILL_CONFIG, KEY, SIZES, CAT_LABEL, SEED, STUDIO_MODEL, WOMEN_BASE, WSHEET, WDEMO, GARM_URL, MODEL_URL, ANCHOR, REGION, hasWomenSheet, womenFrame,
-  clamp, inr, esc, store, uid, hexOk, normalize, seedCatalog, loadCatalog, saveCatalog, catalogCached, whenCatalog, cdn, onCloud,
+  clamp, inr, esc, store, uid, hexOk, sizeLeft, normalize, seedCatalog, loadCatalog, saveCatalog, catalogCached, whenCatalog, cdn, onCloud,
   isFresh: () => catalogFresh, tintOn, colorIndex,
   placeCustom, compositeOnModel, frameOf, variant, readyUrl, warm, garmentHTML, paintGarment, loadImg,
   cart, setCart, orders, setOrders, deductStock, stockInfo,

@@ -169,6 +169,7 @@ input{font:inherit}
 .sizes button{min-width:40px;height:30px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.7);transition:background .25s,color .25s,transform .25s var(--ease)}
 .sizes button:hover{transform:translateY(-1px)}
 .sizes button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sizes button:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
 .colors{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
 .colors button{position:relative;width:24px;height:24px;border-radius:50%;border:1px solid rgba(0,0,0,.18);transition:transform .25s var(--ease)}
 .colors button:hover{transform:scale(1.12)}
@@ -394,8 +395,8 @@ body.is-soon .buy{opacity:0;pointer-events:none;transform:translate(-50%,20px)}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="rytham-core.js?v=20261207b"></script>
-<script type="module" src="rytham-cloud.js?v=20261207b"></script>
+<script src="rytham-core.js?v=20261212a"></script>
+<script type="module" src="rytham-cloud.js?v=20261212a"></script>
 <script>
 (function () {
 'use strict';
@@ -726,7 +727,7 @@ function updateBuy() {
   bStock.className = 'stock ' + cls;
   bStock.textContent = txt;
   R.paintGarment(bThumb, p, c[1]);
-  bSizes.innerHTML = p.sizes.map(s => '<button type="button" class="' + (s === S.size[p.id] ? 'on' : '') + '" data-size="' + esc(s) + '" aria-pressed="' + (s === S.size[p.id]) + '">' + esc(s) + '</button>').join('');
+  bSizes.innerHTML = p.sizes.map(s => '<button type="button" class="' + (s === S.size[p.id] ? 'on' : '') + '" data-size="' + esc(s) + '" aria-pressed="' + (s === S.size[p.id]) + '"' + (R.sizeLeft(c, s) > 0 ? '' : ' disabled title="Sold out in ' + esc(c[0]) + '"') + '>' + esc(s) + '</button>').join('');
   bColors.innerHTML = p.colors.map((col, i) =>
     '<button type="button" data-ci="' + i + '" class="' + (i === S.colorIdx[p.id] ? 'on ' : '') + (col[2] <= 0 ? 'none' : '') +
     '" style="background:' + col[1] + '" title="' + esc(col[0]) + (col[2] <= 0 ? ' — sold out' : '') + '" aria-label="' + esc(col[0]) + '"></button>').join('');
@@ -774,11 +775,13 @@ bAdd.addEventListener('click', () => {
   const p = cur(); if (!p) return;
   const c = curColor(p), size = S.size[p.id];
   if (c[2] <= 0) return;
+  const left = R.sizeLeft(c, size);
+  if (left <= 0) { toast(c[0] + ' / ' + size + ' is out of stock'); return; }
   const key = p.id + '|' + c[0] + '|' + size;
   const a = R.cart();
   const ex = a.find(x => x.key === key);
   if (ex) {
-    if (ex.qty >= c[2]) { toast('Only ' + c[2] + ' in stock for ' + c[0]); return; }
+    if (ex.qty >= left) { toast('Only ' + left + ' in stock for ' + c[0] + ' / ' + size); return; }
     ex.qty++;
   } else {
     a.push({ key, id: p.id, name: p.name, category: CAL(p.cat), color: c[0], hex: c[1], size, price: p.price, qty: 1 });
@@ -810,7 +813,7 @@ scrim.addEventListener('click', () => closeDrawers());
 $$('[data-close]').forEach(b => b.addEventListener('click', () => closeDrawers()));
 
 const thumbHTML = () => '<div class="thumb">' + R.garmentHTML() + '</div>';
-const stockOf = x => { const p = byId(x.id); if (!p) return 0; const c = p.colors.find(k => k[0] === x.color); return c ? c[2] : 0; };
+const stockOf = x => { const p = byId(x.id); if (!p) return 0; const c = p.colors.find(k => k[0] === x.color); return c ? R.sizeLeft(c, x.size) : 0; };
 function renderBag() {
   const a = R.cart(), list = $('#bagList');
   if (!a.length) {
