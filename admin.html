@@ -544,7 +544,7 @@ details.fit[open] summary::after{content:" −"}
         </div>
         <div class="slider"><span>BG Tolerance</span><input type="range" id="tol" min="8" max="90" value="34"><output id="tolV">34</output></div>
         <p class="small">The first colour below should match the garment as photographed — other colours are re-tinted automatically on the storefront.</p>
-        <details class="fit" open>
+        <details class="fit" open hidden>
           <summary>AI Virtual Try-On &amp; Fit (Men's &amp; Women's models)</summary>
           <div style="margin-top:12px">
             <div class="vton-box">
@@ -698,8 +698,8 @@ details.fit[open] summary::after{content:" −"}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
-<script src="rytham-core.js?v=20261212a"></script>
-<script type="module" src="rytham-cloud.js?v=20261212a"></script>
+<script src="rytham-core.js?v=20261221a"></script>
+<script type="module" src="rytham-cloud.js?v=20261221a"></script>
 <script>
 (function () {
 'use strict';
@@ -1254,6 +1254,10 @@ $('#form').addEventListener('submit', async e => {
       id = slug(name) + '-' + Math.random().toString(36).slice(2, 6);
       data.createdAt = fs.serverTimestamp();
       await fs.setDoc(fs.doc(RC.db, 'products', id), data);
+    }
+    /* every saved product gets its SKU now, so its labels print straight away */
+    if (!(F.editing && F.editing.sku)) {
+      try { await assignSkus([{ id }]); } catch (ex) { console.error(ex); toast('Saved, but barcodes could not be created: ' + (ex.code || ex.message)); }
     }
     $('#progress').textContent = '';
     toast((F.editing ? 'Updated ' : 'Published ') + name + ' · live in the store');

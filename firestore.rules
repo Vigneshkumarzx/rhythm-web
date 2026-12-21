@@ -22,9 +22,10 @@ service cloud.firestore {
       return a.get(k, 0) is int && a.get(k, 0) >= 0 && a.get(k, 0) <= b.get(k, 0);
     }
     function sizesOk(b, a) {
-      return a.keys().hasOnly(['XS', 'S', 'M', 'L', 'XL', 'XXL', '4Y', '6Y', '8Y', '10Y'])
+      return a.keys().hasOnly(['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '4Y', '6Y', '8Y', '10Y'])
         && sizeOk(b, a, 'XS') && sizeOk(b, a, 'S') && sizeOk(b, a, 'M') && sizeOk(b, a, 'L')
-        && sizeOk(b, a, 'XL') && sizeOk(b, a, 'XXL') && sizeOk(b, a, '4Y') && sizeOk(b, a, '6Y')
+        && sizeOk(b, a, 'XL') && sizeOk(b, a, 'XXL') && sizeOk(b, a, '3XL') && sizeOk(b, a, '4XL')
+        && sizeOk(b, a, '4Y') && sizeOk(b, a, '6Y')
         && sizeOk(b, a, '8Y') && sizeOk(b, a, '10Y');
     }
 

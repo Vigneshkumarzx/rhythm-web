@@ -9,7 +9,7 @@ const WA = '919600787345';
    upiId: the RYTHAM business VPA that receives payments, e.g. 'heyrytham@ybl'.
    Use a merchant/business VPA: many UPI apps decline pre-filled amounts sent to a personal VPA. */
 const UPI_CONFIG = Object.freeze({
-  upiId: 'vigneshkumar.c@ybl',
+  upiId: 'manirathnamtex2238@canara',
   merchantName: 'RYTHAM',
   currency: 'INR',
 });
@@ -54,7 +54,7 @@ const WDEMO = { src: WOMEN_BASE, ar: 676 / 1302, region: { cx: .50, cy: .43, rx:
 const WFRAME = { tee: 0, sweat: 1, shirt: 2, hood: 3, ringer: 4 };
 const womenFrame = p => (Number.isInteger(p.wf) ? p.wf : (WFRAME[p.wk] != null ? WFRAME[p.wk] : 0));
 const KEY = { catalog: 'rytham_catalog', cart: 'rytham_cart', favs: 'rytham_favs', orders: 'rytham_orders', promo: 'rytham_promo' };
-const SIZES = { adult: ['XS', 'S', 'M', 'L', 'XL', 'XXL'], kids: ['4Y', '6Y', '8Y', '10Y'] };
+const SIZES = { adult: ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL'], kids: ['4Y', '6Y', '8Y', '10Y'] };
 const CAT_LABEL = { mens: "Men's", womens: "Women's", kids: 'Kids' };
 
 const SEED = [
@@ -504,6 +504,7 @@ function warm(list, firstId) {
   const ordered = list.slice().sort((a, b) => (a.id === firstId ? -1 : b.id === firstId ? 1 : 0));
   ordered.forEach(p => p.colors.forEach((c, ci) => {
     if (p.src !== 'custom' || tintOn(p, c[1])) q.push([p, ci, 'g']);
+    if (p.modelImg || !hasModelShot(p)) return;
     if (p.cat === 'womens') q.push([p, ci, 'w']);
     else if (p.cat === 'mens') q.push([p, ci, 'm']);
   }));
@@ -563,8 +564,14 @@ function garmentUrl(p, ci) {
   return Promise.resolve(readyUrl(p, ci, 'g')).then(u => u || variant(p, ci, 'g'));
 }
 /* "model wearing" image for a colour: uploaded model photo, or realistic studio model composite; null for kids */
+/* an uploaded product has a model shot only if a model photo or AI try-on was saved; a lone garment
+   photo is never pasted onto the studio model, which would show someone else's styling */
+const hasModelShot = p => !!(p.modelImg || (p.src === 'custom'
+  ? (p.cat === 'womens' ? p.tryonWomensUrl : p.cat === 'mens' ? p.tryonMensUrl : '')
+  : (p.cat === 'womens' || p.cat === 'mens')));
 function modelUrl(p, ci) {
   if (p.modelImg) return Promise.resolve(p.modelImg);
+  if (!hasModelShot(p)) return Promise.resolve(null);
   if (p.cat === 'womens') return Promise.resolve(readyUrl(p, ci, 'w')).then(u => u || variant(p, ci, 'w'));
   if (p.cat === 'mens') return Promise.resolve(readyUrl(p, ci, 'm')).then(u => u || variant(p, ci, 'm'));
   return Promise.resolve(null);
@@ -581,6 +588,6 @@ w.RYTHAM = {
   isFresh: () => catalogFresh, tintOn, colorIndex,
   placeCustom, compositeOnModel, frameOf, variant, readyUrl, warm, garmentHTML, paintGarment, loadImg,
   cart, setCart, orders, setOrders, deductStock, stockInfo,
-  discountPct, fitOf, garmentUrl, modelUrl,
+  discountPct, fitOf, garmentUrl, modelUrl, hasModelShot,
 };
 })(window);
