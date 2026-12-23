@@ -690,8 +690,8 @@ details.fit[open] summary::after{content:" −"}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
-<script src="rytham-core.js?v=20261221a"></script>
-<script type="module" src="rytham-cloud.js?v=20261221a"></script>
+<script src="rytham-core.js?v=20261223a"></script>
+<script type="module" src="rytham-cloud.js?v=20261223a"></script>
 <script>
 (function () {
 'use strict';
@@ -803,7 +803,7 @@ function openApp(user) {
   /* live orders, newest first */
   unsub.push(fs.onSnapshot(fs.query(fs.collection(RC.db, 'orders'), fs.orderBy('createdAt', 'desc')), snap => {
     const prev = orders.length;
-    orders = snap.docs.map(d => Object.assign({ _id: d.id }, d.data()));
+    orders = snap.docs.map(d => { const o = d.data(); return Object.assign({ _id: d.id }, o, { items: R.itemsOf(o) }); });
     renderOrders(); renderKpis();
     if (prev && orders.length > prev) toast('New order received');
   }, err => { console.error(err); $('#orders').innerHTML = '<div class="card empty">Couldn’t load orders (' + esc(err.code) + '). Check the Firestore rules are published.</div>'; }));
@@ -1155,6 +1155,24 @@ $('#newBtn').addEventListener('click', () => fillForm(null));
 $('#addNew').addEventListener('click', () => { fillForm(null); showTab('edit'); });
 
 const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'product';
+/* stock to save = live stock + what was changed in the form, so pieces sold while the form was open stay sold.
+   opened / live / form are colour lists; a colour is matched by its number. */
+function mergeStock(opened, live, form) {
+  const byNo = list => new Map((list || []).map((c, ci) => [colorNo(c, ci), c]));
+  const was = byNo(opened), now = byNo(live);
+  if ([...now.keys()].some(no => !was.has(no))) throw new Error('A colour was added on another device. Re-open this product and try again.');
+  return form.map(f => {
+    const b = was.get(f.no), l = now.get(f.no);
+    if (!b || !l) return f;
+    if (!sized(b) || !sized(l)) {
+      if (sized(b) === sized(l) && qtyOf(b) === qtyOf(l)) return f;
+      throw new Error(f.name + ' stock changed while you were editing. Re-open this product and try again.');
+    }
+    const sizeStock = Object.fromEntries(Object.keys(f.sizeStock).map(k =>
+      [k, Math.max(0, qtyOf(l, k) + f.sizeStock[k] - qtyOf(b, k))]));
+    return Object.assign({}, f, { sizeStock, stock: sumSizes(sizeStock) });
+  });
+}
 let saving = false;
 $('#form').addEventListener('submit', async e => {
   e.preventDefault();
@@ -1173,7 +1191,7 @@ $('#form').addEventListener('submit', async e => {
   const unsplit = rows.filter(c => c.was && !c.stock);
   if (unsplit.length && !confirm(unsplit.map(c => c.name + ' had ' + c.was + ' pieces with no size').join('\n') + '.\n\nNo size quantities are entered, so saving sets its stock to 0. Save anyway?')) return;
   /* a colour keeps its number for life (its barcodes depend on it); new colours take the next unused one */
-  let nextNo = rows.reduce((m, c) => Math.max(m, c.no), 0);
+  let nextNo = Math.max(0, ...rows.map(c => c.no), ...((F.editing && F.editing.colors) || []).map(colorNo));
   const colors = rows.map(c => ({ name: c.name, hex: c.hex, no: c.no || ++nextNo, stock: c.stock, sizeStock: c.sizeStock }));
   const sprite = F.editing && F.editing.src === 'sprite' && !F.g;
   if (!sprite && !F.g) { toast('Upload a garment photo (Box 1).'); return; }
@@ -1217,7 +1235,14 @@ $('#form').addEventListener('submit', async e => {
     let id;
     if (F.editing) {
       id = F.editing.id;
-      await fs.updateDoc(fs.doc(RC.db, 'products', id), data);
+      const ref = fs.doc(RC.db, 'products', id), opened = F.editing.colors;
+      data.colors = await fs.runTransaction(RC.db, async tx => {
+        const s = await tx.get(ref);
+        if (!s.exists()) throw new Error('This product was deleted on another device.');
+        const merged = mergeStock(opened, s.data().colors, colors);
+        tx.update(ref, Object.assign({}, data, { colors: merged }));
+        return merged;
+      });
     } else {
       id = slug(name) + '-' + Math.random().toString(36).slice(2, 6);
       data.createdAt = fs.serverTimestamp();
@@ -1230,6 +1255,7 @@ $('#form').addEventListener('submit', async e => {
     $('#progress').textContent = '';
     toast((F.editing ? 'Updated ' : 'Published ') + name + ' · live in the store');
     F.editing = Object.assign({ id }, F.editing || {}, data, { createdAt: (F.editing && F.editing.createdAt) || null });
+    renderColors(data.colors);
     $('#formTitle').textContent = 'Edit Product';
     $('#formId').textContent = 'ID ' + id;
     $('#formLabels').classList.remove('hidden');
@@ -1363,7 +1389,13 @@ function renderOrders() {
   const list = filteredOrders();
   if (!orders.length) { box.innerHTML = '<div class="card empty">No orders yet. New checkouts appear here instantly.</div>'; return; }
   if (!list.length) { box.innerHTML = '<div class="card empty">No orders match this filter.</div>'; return; }
+  /* one unreadable order must not hide the others */
   box.innerHTML = list.map(o => {
+    try { return orderCard(o); }
+    catch (e) { console.error(e); return '<article class="card order" data-id="' + esc(o._id) + '"><div><h3>' + esc(o._id) + '</h3><div class="meta">This order has invalid details and can’t be shown. Don’t dispatch it.</div></div></article>'; }
+  }).join('');
+}
+function orderCard(o) {
     const c = o.customer || {}, d = o.delivery || {}, st = o.status || 'Pending Verification', pay = RC.payStatusOf(o);
     const when = RC.toDate(o.createdAt);
     const store = o.channel === 'store', pm = PM_LABEL[o.paymentMethod] || 'UPI';
@@ -1387,7 +1419,6 @@ function renderOrders() {
         '<div class="printrow"><a class="btn ghost lbl" href="invoice.html?id=' + encodeURIComponent(o.orderId) + '&print=1" target="_blank" rel="noopener">Print bill</a>' +
         '<a class="btn ghost lbl" href="invoice.html?id=' + encodeURIComponent(o.orderId) + '&size=80&print=1" target="_blank" rel="noopener">80mm</a></div>' +
         (o.invoiceNo ? '<div class="invno">Invoice ' + esc(o.invoiceNo) + '</div>' : '') + '</div></article>';
-  }).join('');
 }
 $('#oFilter').addEventListener('click', e => {
   const b = e.target.closest('[data-f]'); if (!b) return;
@@ -1460,18 +1491,42 @@ $('#oCopySheets').addEventListener('click', async () => {
     toast('Copied ' + list.length + ' order' + (list.length === 1 ? '' : 's') + ' — paste into Google Sheets (Cmd+V)');
   } catch (ex) { toast('Clipboard blocked — use Export Excel (.csv) instead'); }
 });
-/* one transaction for every order change: order + guest tracking doc (+ restock when cancelling).
+/* move an order's pieces out of stock (dir -1) or back in (dir 1) on copies of the live products.
+   Returns the lines whose product or colour no longer exists; taking out more than is left throws. */
+function moveOrderStock(items, live, dir) {
+  const missed = [];
+  items.forEach(it => {
+    if (!it.qty) return;
+    const c = (live[it.id] || []).find(k => k.name === it.color), what = it.name + ' (' + it.color + (it.size ? ' / ' + it.size : '') + ')';
+    if (dir < 0) {
+      const left = c && (!sized(c) || it.size in c.sizeStock) ? qtyOf(c, it.size) : 0;
+      if (left < it.qty) throw new Error('Only ' + left + ' left of ' + what + '. Add stock before re-opening this order.');
+    } else if (!c) { missed.push(what); return; }
+    moveStock(c, it.size || '', dir * it.qty);
+  });
+  return missed;
+}
+const pieces = o => { const n = o.items.reduce((s, x) => s + x.qty, 0); return n + (n === 1 ? ' piece' : ' pieces'); };
+/* one transaction for every order change: order + guest tracking doc (+ stock when cancelling or re-opening).
+   order.stockReturned records whether its pieces are back in stock, so they can't be returned twice.
    The live onSnapshot listener re-renders the card as soon as Firestore confirms. */
-async function applyOrder(o, { st, pay, restock }) {
+async function applyOrder(o, { st, pay }) {
   const oref = fs.doc(RC.db, 'orders', o._id), tref = fs.doc(RC.db, 'tracking', o.orderId + '_' + (o.customer && o.customer.phone));
-  await fs.runTransaction(RC.db, async tx => {
-    const adds = {};
+  return fs.runTransaction(RC.db, async tx => {
+    const live = await tx.get(oref);
+    if (!live.exists()) throw new Error('This order was deleted.');
+    const cur = live.data(), was = cur.status || 'Pending Verification';
+    if (was !== (o.status || 'Pending Verification')) throw new Error('This order was just changed to ' + was + ' on another device. Check it and try again.');
+    /* orders cancelled before stockReturned existed were always restocked */
+    const returned = 'stockReturned' in cur ? cur.stockReturned === true : was === 'Cancelled';
+    const dir = st === 'Cancelled' ? (returned ? 0 : 1) : (returned ? -1 : 0);
+    const adds = {}, items = R.itemsOf(cur);
+    let missed = [];
     /* first time an order is marked Paid it gets the next gap-free invoice number for the
        financial year (April–March), e.g. RY/2026-27/0001. Counter + order commit together. */
     let invoice = null;
     if (pay === 'Paid') {
-      const live = await tx.get(oref);
-      if (live.exists() && !live.data().invoiceNo) {
+      if (!cur.invoiceNo) {
         const now = new Date(), y = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
         const fy = y + '-' + String(y + 1).slice(2);
         const cref = fs.doc(RC.db, 'counters', 'invoices');
@@ -1481,13 +1536,14 @@ async function applyOrder(o, { st, pay, restock }) {
         invoice = { cref, fy, n, no: (R.BILL_CONFIG.invoicePrefix || 'RY') + '/' + fy + '/' + String(n).padStart(4, '0') };
       }
     }
-    if (restock) {
-      const ids = Array.from(new Set((o.items || []).map(i => i.id)));
+    if (dir) {
+      const ids = Array.from(new Set(items.map(i => i.id).filter(id => id && typeof id === 'string')));
       const snaps = await Promise.all(ids.map(id => tx.get(fs.doc(RC.db, 'products', id))));
       snaps.forEach(s => { if (s.exists()) adds[s.id] = (s.data().colors || []).map(c => Object.assign({}, c)); });
-      (o.items || []).forEach(it => { const cs = adds[it.id]; const c = cs && cs.find(k => k.name === it.color); if (c) moveStock(c, it.size || '', it.qty); });
+      missed = moveOrderStock(items, adds, dir);
     }
     const patch = { status: st, updatedAt: fs.serverTimestamp() };
+    if (dir) patch.stockReturned = dir > 0;
     if (pay) {
       patch.paymentStatus = pay;
       patch.paymentReviewedAt = fs.serverTimestamp();
@@ -1502,6 +1558,7 @@ async function applyOrder(o, { st, pay, restock }) {
     tx.update(oref, patch);
     tx.set(tref, tpatch, { merge: true });
     Object.keys(adds).forEach(id => tx.update(fs.doc(RC.db, 'products', id), { colors: adds[id], updatedAt: fs.serverTimestamp() }));
+    return !dir ? '' : dir < 0 ? ' · items taken from stock' : missed.length ? ' · NOT restocked, no longer in the store: ' + missed.join(', ') : ' · items restocked';
   });
 }
 const findOrder = el => { const card = el.closest('.order'); return card && orders.find(x => x._id === card.dataset.id); };
@@ -1513,37 +1570,34 @@ $('#orders').addEventListener('click', async e => {
   const b = e.target.closest('[data-pay]'); if (!b) return;
   const o = findOrder(b); if (!o) return;
   const pay = b.dataset.pay, prev = o.status || 'Pending Verification';
-  let st = prev, restock = false;
+  let st = prev;
   if (pay === 'Paid') {
-    if (prev === 'Cancelled' && !confirm('Order ' + o.orderId + ' is cancelled. Mark it paid and re-open it?\n\nStock is NOT deducted again automatically — adjust it in Inventory if needed.')) return;
+    if (prev === 'Cancelled' && !confirm('Order ' + o.orderId + ' is cancelled. Mark it paid and re-open it?\n\n' + pieces(o) + ' will be taken from stock again.')) return;
     if (prev === 'Pending Verification' || prev === 'Cancelled') st = 'Payment Confirmed';
   } else {
-    if (!confirm('Mark the payment for ' + o.orderId + ' as FAILED?\n\nUTR ' + utrOf(o) + '\n\nThe order will be cancelled' + (prev !== 'Cancelled' ? ' and its items returned to stock.' : '.'))) return;
+    if (!confirm('Mark the payment for ' + o.orderId + ' as FAILED?\n\nUTR ' + utrOf(o) + '\n\nThe order will be cancelled' + (prev !== 'Cancelled' ? ' and ' + pieces(o) + ' returned to stock.' : '.'))) return;
     st = 'Cancelled';
-    restock = prev !== 'Cancelled';
   }
   const btns = b.closest('.side').querySelectorAll('button, select');
   btns.forEach(x => { x.disabled = true; });
   try {
-    await applyOrder(o, { st, pay, restock });
-    toast(o.orderId + ' · payment ' + (pay === 'Paid' ? 'verified' : 'marked failed') + (restock ? ' · items restocked' : ''));
+    const moved = await applyOrder(o, { st, pay });
+    toast(o.orderId + ' · payment ' + (pay === 'Paid' ? 'verified' : 'marked failed') + moved);
   } catch (ex) { console.error(ex); toast('Update failed: ' + (ex.code || ex.message)); }
   finally { btns.forEach(x => { x.disabled = false; }); }
 });
 $('#orders').addEventListener('change', async e => {
   const sel = e.target.closest('select'); if (!sel) return;
   const o = findOrder(sel); if (!o) return;
-  const st = sel.value, prev = o.status;
-  let restock = false;
-  if (st === 'Cancelled' && prev !== 'Cancelled') restock = confirm('Cancel order ' + o.orderId + '?\n\nOK = cancel and return the items to stock\nCancel = keep the current status');
-  if (st === 'Cancelled' && !restock) { sel.value = prev; return; }
-  if (prev === 'Cancelled' && st !== 'Cancelled' && !confirm('Re-open this cancelled order? Stock is NOT deducted again automatically — adjust it in Inventory if needed.')) { sel.value = prev; return; }
+  const st = sel.value, prev = o.status || 'Pending Verification';
+  if (st === 'Cancelled' && !confirm('Cancel order ' + o.orderId + '?\n\nOK = cancel and return ' + pieces(o) + ' to stock\nCancel = keep the current status')) { sel.value = prev; return; }
+  if (prev === 'Cancelled' && st !== 'Cancelled' && !confirm('Re-open this cancelled order? ' + pieces(o) + ' will be taken from stock again.')) { sel.value = prev; return; }
   /* moving an unverified order forward means the payment was checked */
   const pay = (st !== 'Pending Verification' && st !== 'Cancelled' && RC.payStatusOf(o) !== 'Paid') ? 'Paid' : null;
   sel.disabled = true;
   try {
-    await applyOrder(o, { st, pay, restock });
-    toast(o.orderId + ' → ' + st + (pay ? ' · payment marked Paid' : '') + (restock ? ' · items restocked' : ''));
+    const moved = await applyOrder(o, { st, pay });
+    toast(o.orderId + ' → ' + st + (pay ? ' · payment marked Paid' : '') + moved);
   } catch (ex) { console.error(ex); sel.value = prev; toast('Status update failed: ' + (ex.code || ex.message)); }
   finally { sel.disabled = false; }
 });

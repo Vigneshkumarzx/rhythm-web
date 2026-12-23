@@ -1,0 +1,7 @@
+# Repository files that are not part of the shop
+/firestore.rules  /404  302
+/CLAUDE.md        /404  302
+/worker/*         /404  302
+/tests/*          /404  302
+/.claude/*        /404  302
+/.impeccable/*    /404  302

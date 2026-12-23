@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Archivo:wght@700;800;900&display=swap">
-<link rel="stylesheet" href="rytham-motion.css?v=20261221a">
+<link rel="stylesheet" href="rytham-motion.css?v=20261223a">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <style>
 :root{
@@ -101,6 +101,7 @@ h1{font-family:"Archivo",sans-serif;font-weight:900;font-size:clamp(30px,5vw,48p
 .steps li{counter-increment:s;display:flex;gap:10px;font-size:13px;line-height:1.45}
 .steps li::before{content:counter(s);flex:none;width:20px;height:20px;border-radius:50%;background:rgba(255,90,31,.14);color:var(--accent);font-weight:800;font-size:11px;display:grid;place-items:center}
 #utr{font-family:ui-monospace,Menlo,monospace;letter-spacing:.14em;font-size:17px}
+.payblock{padding:14px 16px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:13.5px;line-height:1.5}
 .utrhint{font-size:11.5px;color:var(--mute);line-height:1.5}
 
 /* summary */
@@ -211,10 +212,10 @@ html.is-phone .gpay{display:flex}
           <h2><i>1</i>Your details</h2>
           <div class="acct" id="acctBox"></div>
           <div class="row">
-            <div class="field" id="fName"><label for="cname">Full name</label><input id="cname" autocomplete="name" placeholder="Full name"><span class="err">Please enter your name.</span></div>
+            <div class="field" id="fName"><label for="cname">Full name</label><input id="cname" maxlength="80" autocomplete="name" placeholder="Full name"><span class="err">Please enter your name.</span></div>
             <div class="field" id="fPhone"><label for="cphone">Mobile (WhatsApp)</label><input id="cphone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="98765 43210"><span class="err">Enter a valid 10-digit Indian mobile number.</span></div>
           </div>
-          <div class="field" id="fEmail"><label for="cemail">Email (optional)</label><input id="cemail" type="email" autocomplete="email" placeholder="you@example.com"><span class="err">Enter a valid email or leave it empty.</span></div>
+          <div class="field" id="fEmail"><label for="cemail">Email (optional)</label><input id="cemail" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com"><span class="err">Enter a valid email or leave it empty.</span></div>
         </div>
 
         <div class="sec">
@@ -224,7 +225,7 @@ html.is-phone .gpay{display:flex}
             <label class="opt"><input type="radio" name="mode" value="Store Pickup"><span class="dot"></span><span><strong>Free Store Pickup</strong><small>RYTHAM Studio, Vellanapatti, Coimbatore</small></span></label>
           </div>
           <div class="addr" id="addrWrap">
-            <div class="field" id="fAddr"><label for="caddr">Delivery address</label><textarea id="caddr" autocomplete="street-address" placeholder="House / street, area, city"></textarea><span class="err">Please enter your full delivery address.</span></div>
+            <div class="field" id="fAddr"><label for="caddr">Delivery address</label><textarea id="caddr" maxlength="1000" autocomplete="street-address" placeholder="House / street, area, city"></textarea><span class="err">Please enter your full delivery address.</span></div>
             <div class="field" id="fPin" style="max-width:220px"><label for="cpin">PIN code</label><input id="cpin" inputmode="numeric" maxlength="6" autocomplete="postal-code" placeholder="641xxx"><span class="err">Enter a valid 6-digit PIN code.</span></div>
           </div>
           <div class="pickup hidden" id="pickupNote"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><b>RYTHAM Studio</b>, Vellanapatti, Coimbatore · We’ll WhatsApp you when your order is packed and ready to collect.</div>
@@ -233,6 +234,8 @@ html.is-phone .gpay{display:flex}
 
         <div class="sec">
           <h2><i>3</i>Pay with GPay / UPI</h2>
+          <p class="payblock hidden" id="payBlock" role="status"></p>
+          <div id="payArea">
           <div class="pay">
             <div class="qr" id="qr"><div class="ql">Generating QR…</div></div>
             <div>
@@ -254,6 +257,7 @@ html.is-phone .gpay{display:flex}
             <img class="pthumb hidden" id="proofThumb" alt="Payment screenshot preview">
             <span class="ptxt" id="proofTxt"><b>Payment screenshot</b> (optional) · helps us verify faster</span>
             <button type="button" class="prm hidden" id="proofRm">Remove</button>
+          </div>
           </div>
         </div>
       </form>
@@ -279,8 +283,8 @@ html.is-phone .gpay{display:flex}
   </div>
 </div>
 
-<script src="rytham-core.js?v=20261221a"></script>
-<script type="module" src="rytham-cloud.js?v=20261221a"></script>
+<script src="rytham-core.js?v=20261223a"></script>
+<script type="module" src="rytham-cloud.js?v=20261223a"></script>
 <script>
 (function () {
 'use strict';
@@ -291,15 +295,14 @@ const PROMOS = { RYTHAM10: 0.10 };
 document.querySelectorAll('.gs').forEach(e => { e.style.backgroundImage = 'url("' + R.GARM_URL + '")'; });
 
 let catalog = [];
-let cart = R.cart().filter(x => x && x.id && x.qty > 0);
+let cart = R.cart();
 let promo = store.get(R.KEY.promo, null);
 if (promo && !PROMOS[promo]) promo = null;
 let orderId = '';
 let placing = false;
+let offline = false;
 
 const byId = id => catalog.find(p => p.id === id);
-const colorOf = x => { const p = byId(x.id); return p ? p.colors.find(c => c[0] === x.color) || null : null; };
-const stockOf = x => { const c = colorOf(x); return c ? c[2] : 0; };
 const priceOf = x => { const p = byId(x.id); return p ? p.price : x.price; };
 const mode = () => document.querySelector('input[name="mode"]:checked').value;
 const pickup = () => mode() === 'Store Pickup';
@@ -322,9 +325,9 @@ function msg(t, cls) { const m = $('#pmsg'); m.textContent = t; m.className = 'p
 function render() {
   if (!cart.length) { show('#emptyView'); return; }
   show('#checkout');
+  const issues = R.bagIssues(cart, catalog);
   $('#items').innerHTML = cart.map((x, i) => {
-    const p = byId(x.id), left = stockOf(x);
-    const warn = !p ? 'No longer available' : left <= 0 ? 'Sold out' : x.qty > left ? 'Only ' + left + ' left' : '';
+    const p = byId(x.id), warn = issues[i];
     return '<div class="it' + (warn ? ' bad' : '') + '" data-i="' + i + '"><div class="thumb">' + R.garmentHTML() + '</div>' +
       '<div><h3>' + esc(p ? p.name : x.name) + '</h3><p>' + esc(x.color) + ' · Size ' + esc(x.size) + ' · ' + inr(priceOf(x)) +
       (warn ? ' · <span class="warn">' + warn + '</span>' : '') + '</p>' +
@@ -343,7 +346,19 @@ function render() {
   $('#delL').textContent = pickup() ? 'Store pickup' : 'Home delivery';
   $('#totT').textContent = inr(t.total);
   $('#oid').textContent = orderId || '—';
-  renderPay(t.total);
+  const why = payBlock();
+  $('#payBlock').textContent = why;
+  $('#payBlock').classList.toggle('hidden', !why);
+  $('#payArea').classList.toggle('hidden', !!why);
+  $('#place').disabled = placing || !!why;
+  if (!why) renderPay(t.total);
+}
+/* why this bag can't be paid for yet. The QR stays hidden until the live stock and prices are in and every
+   line can be ordered, because a customer pays before the order is saved. */
+function payBlock() {
+  if (!R.isFresh()) return offline ? 'Couldn’t reach the store to check stock. Check your connection and refresh this page.' : 'Checking live stock and prices…';
+  if (R.bagIssues(cart, catalog).some(Boolean)) return 'Fix the highlighted items in your bag to continue. If you have already paid, don’t pay again: WhatsApp us on +91 96007 87345 with your UTR.';
+  return R.bagTooBig(cart);
 }
 let lastQR = '';
 /* dynamic UPI QR + deep link for the exact payable total (subtotal − promo; delivery is free) */
@@ -383,8 +398,11 @@ $('#items').addEventListener('click', e => {
   const i = +row.dataset.i, x = cart[i];
   const q = e.target.closest('[data-q]');
   if (q) {
-    const nq = x.qty + Number(q.dataset.q), max = stockOf(x);
-    if (nq > max) { msg(max ? 'Only ' + max + ' in stock for ' + x.color : x.color + ' is out of stock', 'bad'); return; }
+    const nq = x.qty + Number(q.dataset.q);
+    if (nq > x.qty) {
+      const why = R.bagIssues(cart.map((y, k) => k === i ? Object.assign({}, y, { qty: nq }) : y), catalog)[i];
+      if (why) { msg(x.color + ' / ' + x.size + ': ' + why.toLowerCase(), 'bad'); return; }
+    }
     if (nq <= 0) cart.splice(i, 1); else x.qty = nq;
   } else if (e.target.closest('[data-rm]')) cart.splice(i, 1);
   else return;
@@ -507,13 +525,31 @@ function receipt(o) {
   L.push('', 'Track my order: ' + RC.trackingUrl(o.orderId, o.customer.phone));
   return 'https://wa.me/' + RC.WA + '?text=' + encodeURIComponent(L.join('\n'));
 }
+/* place the order; if an attempt fails, first check whether this or an earlier attempt was in fact saved.
+   The saved copy is filed under the phone number, so the number used last time is remembered in case it was edited. */
+async function submit(input) {
+  const KEY = 'rytham_try', phone = input.customer.phone;
+  let last = null;
+  try { last = JSON.parse(sessionStorage.getItem(KEY)); } catch (e) {}
+  if (last && last.orderId === input.orderId && last.phone !== phone) {
+    const t = await RC.lookupOrder(last.orderId, last.phone);
+    if (t) return RC.savedOrder(t, input);
+  }
+  try { sessionStorage.setItem(KEY, JSON.stringify({ orderId: input.orderId, phone })); } catch (e) {}
+  try { return await RC.placeOrder(input); }
+  catch (e) {
+    const t = await RC.lookupOrder(input.orderId, phone).catch(() => null);
+    if (t) return RC.savedOrder(t, input);
+    throw e;
+  }
+}
+const PAID = ' If you have already paid, don’t pay again: WhatsApp us on +91 96007 87345 with your UTR.';
 function formErr(t) { $('#formErr').textContent = t || ''; }
 $('#place').addEventListener('click', async () => {
   if (placing || !cart.length) return;
   formErr('');
   if (!window.RC) { formErr('Still connecting to the RYTHAM store — please try again in a moment.'); return; }
-  const bad = cart.find(x => !byId(x.id) || x.qty > stockOf(x));
-  if (bad) { formErr('Please fix the highlighted item in your bag before placing the order.'); return; }
+  if (payBlock()) { render(); return; }
   if (!validate()) return;
   placing = true;
   const btn = $('#place'); btn.disabled = true;
@@ -531,7 +567,7 @@ $('#place').addEventListener('click', async () => {
     promo, utr: $('#utr').value.trim(), screenshotUrl: proofUrl, expectedTotal: t.total,
   };
   try {
-    const order = await RC.placeOrder(input);
+    const order = await submit(input);
     if (RC.user && $('#saveAddr').checked) {
       RC.saveProfile({ name: input.customer.name, phone: input.customer.phone, savedAddress: input.delivery.address || (RC.profile && RC.profile.savedAddress) || '', savedPincode: input.delivery.pincode || (RC.profile && RC.profile.savedPincode) || '' }).catch(() => {});
     }
@@ -549,16 +585,16 @@ $('#place').addEventListener('click', async () => {
     console.error(e);
     if (e && e.code === 'stock') {
       const it = e.info, x = cart.find(c => c.id === it.id && c.color === it.color && c.size === it.size);
-      formErr(e.message + ' Your bag has been updated.');
+      formErr(e.message + ' Your bag has been updated.' + PAID);
       if (x) { if (it.left <= 0) cart = cart.filter(c => c !== x); else x.qty = Math.min(x.qty, it.left); R.setCart(cart); }
       render();
-    } else if (e && e.code === 'price') { formErr(e.message); render(); }
-    else if (e && e.code === 'gone') { formErr(e.message + ' Please remove it from your bag.'); render(); }
+    } else if (e && e.code === 'price') { formErr(e.message + PAID); render(); }
+    else if (e && e.code === 'gone') { formErr(e.message + ' Please remove it from your bag.' + PAID); render(); }
     else if (e && e.code === 'permission-denied') formErr('The order could not be saved (permission denied). Please WhatsApp us on +91 96007 87345 with your UTR.');
     else if (e && e.code === 'unavailable') formErr('You seem to be offline. Check your connection and tap Place Order again.');
     else formErr('Something went wrong placing your order. Please try again, or WhatsApp us on +91 96007 87345.');
   } finally {
-    if (cart.length) { placing = false; btn.disabled = false; btn.textContent = 'Confirm & Place Order'; }
+    if (cart.length) { placing = false; btn.textContent = 'Confirm & Place Order'; btn.disabled = !!payBlock(); }
   }
 });
 
@@ -575,6 +611,7 @@ function boot() {
   render();
 }
 R.onCloud(() => { newId(); renderAcct(); if (loaded && cart.length) render(); });
+document.addEventListener('rytham:catalog-error', () => { offline = true; if (loaded && cart.length && !placing) render(); });
 document.addEventListener('rytham:catalog', () => { if (!loaded) return; catalog = R.loadCatalog(); if (cart.length && !placing && $('#doneView').classList.contains('hidden')) render(); });
 addEventListener('storage', e => { if (e.key === R.KEY.cart && !placing && loaded) { cart = R.cart(); render(); } });
 if (!cart.length) show('#emptyView');
