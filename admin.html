@@ -440,7 +440,7 @@ details.fit[open] summary::after{content:" −"}
     <img data-src="assets/lookbook/look-08.jpg" alt="" decoding="async">
     <img data-src="assets/lookbook/look-11.jpg" alt="" decoding="async">
     <div class="gate-dots"><i class="on"></i><i></i><i></i><i></i></div>
-    <div class="gate-cap"><b>RYTHAM STUDIO</b><span>Men’s, Women’s &amp; Kids · Vellanapatti, Coimbatore</span></div>
+    <div class="gate-cap"><b>RYTHAM STUDIO</b><span>Men’s, Women’s &amp; Kids · Vellananipatti, Coimbatore</span></div>
   </div>
   <div class="card">
     <div class="k">RYTHAM STUDIO</div>
@@ -693,8 +693,8 @@ details.fit[open] summary::after{content:" −"}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
-<script src="rytham-core.js?v=20261228a"></script>
-<script type="module" src="rytham-cloud.js?v=20261228a"></script>
+<script src="rytham-core.js?v=20261228b"></script>
+<script type="module" src="rytham-cloud.js?v=20261228b"></script>
 <script>
 (function () {
 'use strict';
@@ -1376,7 +1376,7 @@ function waText(o, st) {
   const M = {
     'Pending Verification': 'we’ve received your RYTHAM order ' + id + ' (' + inr(o.total) + '). We’re verifying your UPI payment (UTR ' + o.utr + ').',
     'Payment Confirmed': 'your payment for RYTHAM order ' + id + ' is confirmed. We’re packing it now.',
-    Dispatched: pick ? 'your RYTHAM order ' + id + ' is ready for pickup at our Vellanapatti studio.' : 'your RYTHAM order ' + id + ' has been dispatched.',
+    Dispatched: pick ? 'your RYTHAM order ' + id + ' is ready for pickup at our Vellananipatti studio.' : 'your RYTHAM order ' + id + ' has been dispatched.',
     Delivered: 'your RYTHAM order ' + id + ' is delivered. Thank you for shopping with RYTHAM.',
     Cancelled: 'your RYTHAM order ' + id + ' has been cancelled. Any payment made will be refunded to your UPI account.',
   };
@@ -1406,7 +1406,7 @@ function orderCard(o) {
     return '<article class="card order" data-id="' + esc(o._id) + '">' +
       '<div><h3>' + esc(o.orderId) + '</h3><div class="meta">' + (when ? esc(when.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })) : 'Just now') + (store ? ' · store sale' + (o.soldBy ? ' by ' + esc(o.soldBy.split('@')[0]) : '') : o.userId ? ' · signed-in customer' : ' · guest') + '</div>' +
         '<div class="who"><b>' + esc(c.name) + '</b>' + (c.phone ? '<span class="ln2">' + ic('phone') + '+91 ' + esc(c.phone) + '</span>' : '') + (c.email ? '<span class="ln2">' + ic('mail') + esc(c.email) + '</span>' : '') + (c.gstin ? '<span class="ln2">GSTIN ' + esc(c.gstin) + '</span>' : '') + '</div>' +
-        '<div class="addr">' + (store ? ic('bag') + '<b>In-store sale</b> — RYTHAM Studio' + (c.address ? '<br>' + esc(c.address).replace(/\n/g, '<br>') : '') : d.mode === 'Store Pickup' ? ic('store') + '<b>Free Store Pickup</b> — Vellanapatti' : ic('truck') + '<b>Home Delivery</b><br>' + esc(d.address).replace(/\n/g, '<br>') + (d.pincode ? ' — ' + esc(d.pincode) : '')) + '</div>' +
+        '<div class="addr">' + (store ? ic('bag') + '<b>In-store sale</b> — RYTHAM Studio' + (c.address ? '<br>' + esc(c.address).replace(/\n/g, '<br>') : '') : d.mode === 'Store Pickup' ? ic('store') + '<b>Free Store Pickup</b> — Vellananipatti' : ic('truck') + '<b>Home Delivery</b><br>' + esc(d.address).replace(/\n/g, '<br>') + (d.pincode ? ' — ' + esc(d.pincode) : '')) + '</div>' +
         (utrOf(o) ? '<div class="utr">UTR ' + esc(utrOf(o)) + '<button type="button" data-copy="' + esc(utrOf(o)) + '">Copy</button></div>'
           : store ? '<div class="utr">' + esc(pm) + (o.paymentRef ? ' · ' + esc(o.paymentRef) : '') + (o.paymentMethod === 'CASH' && o.cashReceived > o.total ? ' · received ' + inr(o.cashReceived) : '') + '</div>' : '') +
         (store ? '' : proofOf(o) ? '<a class="proof-link" href="' + esc(proofOf(o)) + '" target="_blank" rel="noopener noreferrer">' + ic('receipt') + 'View payment screenshot ↗</a>' : '<div class="noproof">No screenshot uploaded</div>') + '</div>' +
@@ -1453,7 +1453,7 @@ function orderRows(list, forSheets) {
       digits(c.phone),
       safe(c.email),
       safe(d.mode),
-      safe(d.mode === 'Store Pickup' ? 'Free Store Pickup — Vellanapatti' : d.address || c.address),
+      safe(d.mode === 'Store Pickup' ? 'Free Store Pickup — Vellananipatti' : d.address || c.address),
       safe(d.pincode),
       safe(itemsText),
       qty,

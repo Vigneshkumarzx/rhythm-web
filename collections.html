@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Shop RYTHAM — Men's, Women's &amp; Kids Fashion | Coimbatore</title>
-<meta name="description" content="Shop RYTHAM streetwear — oversized tees, linen overshirts, fleece and heavyweight hoodies. Studio in Vellanapatti, Coimbatore.">
+<meta name="description" content="Shop RYTHAM streetwear — oversized tees, linen overshirts, fleece and heavyweight hoodies. Studio in Vellananipatti, Coimbatore.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Archivo:wght@700;800;900&display=swap">
-<link rel="stylesheet" href="rytham-motion.css?v=20261228a">
+<link rel="stylesheet" href="rytham-motion.css?v=20261228b">
 <style>
 :root{
   --bg:#fafafa;--white:#ffffff;--ink:#0b0b0b;--mute:#6b6b6b;--line:rgba(11,11,11,.09);
@@ -170,7 +170,7 @@ main{max-width:1320px;margin:0 auto;padding:22px 24px 70px}
 </head>
 <body>
 
-<div class="promo">Free store pickup at Vellanapatti, Coimbatore · Use <b>RYTHAM10</b> for 10% off</div>
+<div class="promo">Free store pickup at Vellananipatti, Coimbatore · Use <b>RYTHAM10</b> for 10% off</div>
 
 <div class="hdr-sentinel" aria-hidden="true"></div>
 <header class="hdr">
@@ -216,19 +216,19 @@ main{max-width:1320px;margin:0 auto;padding:22px 24px 70px}
 
 <main>
   <div class="head">
-    <div><h1 id="title">All Products</h1><p id="sub">RYTHAM Studio · Vellanapatti, Coimbatore</p></div>
+    <div><h1 id="title">All Products</h1><p id="sub">RYTHAM Studio · Vellananipatti, Coimbatore</p></div>
     <a class="tryon lbl" href="tryon.html" hidden>3D Virtual Try-On ↗</a>
   </div>
   <section id="view" aria-live="polite"></section>
 </main>
 
 <footer class="foot">
-  © 2026 RYTHAM Clothing · Vellanapatti, Coimbatore · <a href="https://wa.me/919600787345" target="_blank" rel="noopener">WhatsApp +91 96007 87345 ↗</a>
+  © 2026 RYTHAM Clothing · Vellananipatti, Coimbatore · <a href="https://wa.me/919943307979" target="_blank" rel="noopener">WhatsApp +91 99433 07979 ↗</a>
 </footer>
 
-<script src="rytham-core.js?v=20261228a"></script>
-<script src="rytham-shop.js?v=20261228a"></script>
-<script type="module" src="rytham-cloud.js?v=20261228a"></script>
+<script src="rytham-core.js?v=20261228b"></script>
+<script src="rytham-shop.js?v=20261228b"></script>
+<script type="module" src="rytham-cloud.js?v=20261228b"></script>
 <script>
 (function () {
 'use strict';
@@ -377,14 +377,14 @@ function render() {
   const list = filtered();
   if (state.cat === 'kids' && !P.some(p => p.cat === 'kids')) {
     $('#sub').textContent = 'New little drops are on the way';
-    view.innerHTML = '<div class="soon"><div class="txt"><div class="k">RYTHAM STUDIO · VELLANAPATTI</div>' +
+    view.innerHTML = '<div class="soon"><div class="txt"><div class="k">RYTHAM STUDIO · VELLANANIPATTI</div>' +
       '<h2>RYTHAM KIDS —<br><em>Coming Soon</em></h2>' +
       '<p>Our Kids collection is being finished in the studio. Get a WhatsApp ping the moment it drops.</p>' +
-      '<a class="lbl" href="https://wa.me/919600787345?text=Hi%20RYTHAM%2C%20notify%20me%20when%20the%20Kids%20collection%20launches!" target="_blank" rel="noopener">Notify Me on WhatsApp ↗</a></div>' +
+      '<a class="lbl" href="https://wa.me/919943307979?text=Hi%20RYTHAM%2C%20notify%20me%20when%20the%20Kids%20collection%20launches!" target="_blank" rel="noopener">Notify Me on WhatsApp ↗</a></div>' +
       '<div class="art" aria-hidden="true">KIDS</div></div>';
     return;
   }
-  $('#sub').textContent = list.length + ' product' + (list.length === 1 ? '' : 's') + ' · RYTHAM Studio · Vellanapatti, Coimbatore';
+  $('#sub').textContent = list.length + ' product' + (list.length === 1 ? '' : 's') + ' · RYTHAM Studio · Vellananipatti, Coimbatore';
   if (!list.length) {
     view.innerHTML = '<div class="empty"><b>No products found</b>Try another search or browse <a href="#" data-reset style="color:var(--accent);font-weight:700">all products</a>.</div>';
     return;
@@ -462,7 +462,7 @@ if (R.catalogCached()) boot();
 else {
   skeleton();
   R.whenCatalog(boot, () => {
-    $('#sub').textContent = 'RYTHAM Studio · Vellanapatti, Coimbatore';
+    $('#sub').textContent = 'RYTHAM Studio · Vellananipatti, Coimbatore';
     $('#view').innerHTML = '<div class="loaderr"><b>Couldn’t reach the RYTHAM store</b>Check your internet connection and try again.<br><button type="button" onclick="location.reload()">Retry</button></div>';
   });
 }

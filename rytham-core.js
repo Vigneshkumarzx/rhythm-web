@@ -3,7 +3,7 @@
 (function (w) {
 'use strict';
 
-const WA = '919600787345';
+const WA = '919943307979';
 
 /* ---------- merchant UPI (the one place to change where customers pay) ----------
    upiId: the RYTHAM business VPA that receives payments, e.g. 'heyrytham@ybl'.
@@ -20,8 +20,8 @@ const UPI_CONFIG = Object.freeze({
 const BILL_CONFIG = Object.freeze({
   businessName: 'RYTHAM',
   legalName: 'RYTHAM Studio',
-  address: ['Vellanapatti, Coimbatore', 'Tamil Nadu, India'],
-  phone: '+91 96007 87345',
+  address: ['Manirathanam Tex, Vellananipatti', 'Coimbatore - 641 048, Tamil Nadu'],
+  phone: '+91 99433 07979',
   site: 'heyrytham.in',
   gstin: '',
   gstRate: 5,
