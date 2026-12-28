@@ -446,7 +446,7 @@ const upiLink = (total, orderId) => (window.RYTHAM && window.RYTHAM.upiIntent)
 const proofOk = u => typeof u === 'string' && /^https:\/\/res\.cloudinary\.com\/u0to6onr\/image\/upload\/[^\s"'<>]+$/.test(u);
 const trackingUrl = (orderId, phone) => SITE + '/orders.html?id=' + encodeURIComponent(orderId) + (phone ? '&phone=' + phone : '');
 /* atomic checkout: re-reads every product, checks + decrements colour stock, writes orders/{id} and tracking/{id}_{phone}.
-   input: { orderId, customer:{name, phone, email}, delivery:{mode, address, pincode}, items:[{id, color, size, qty}], promo, utr, screenshotUrl?, expectedTotal } */
+   input: { orderId, customer:{name, phone, email, gstin?}, delivery:{mode, address, pincode}, items:[{id, color, size, qty}], promo, utr, screenshotUrl?, expectedTotal } */
 async function placeOrder(o) {
   const user = auth.currentUser;
   const orderRef = doc(db, 'orders', o.orderId);
@@ -480,10 +480,11 @@ async function placeOrder(o) {
     const total = sub - disc;
     if (total !== o.expectedTotal) throw new OrderError('price', 'Prices were just updated. The new total is ₹' + total.toLocaleString('en-IN') + '.', { total });
     ids.forEach(id => tx.update(doc(db, 'products', id), { colors: prods[id].colors, lastOrder: o.orderId }));
+    const gstin = o.customer.gstin ? { gstin: o.customer.gstin } : {};
     const order = {
       orderId: o.orderId,
       userId: user ? user.uid : null,
-      customer: { name: o.customer.name, phone: o.customer.phone, email: o.customer.email || (user && user.email) || '' },
+      customer: Object.assign({ name: o.customer.name, phone: o.customer.phone, email: o.customer.email || (user && user.email) || '' }, gstin),
       delivery: { mode: o.delivery.mode, address: o.delivery.address || '', pincode: o.delivery.pincode || '' },
       items, subtotal: sub, discount: disc, promo: disc ? o.promo : null, total,
       utr: o.utr, payment: 'UPI', status: 'Pending Verification',
@@ -494,13 +495,13 @@ async function placeOrder(o) {
       createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
     };
     tx.set(orderRef, order);
-    tx.set(trackRef, {
+    tx.set(trackRef, Object.assign({
       orderId: o.orderId, phone: o.customer.phone, status: 'Pending Verification', total, mode: o.delivery.mode,
       paymentMethod: 'UPI_QR', paymentStatus: 'Pending Verification', utrNumber: o.utr,
       customerName: order.customer.name, subtotal: sub, discount: disc, promo: disc ? o.promo : null, /* for the printable bill; no address here */
       items: items.map(i => ({ name: i.name, color: i.color, hex: i.hex, size: i.size, qty: i.qty, price: i.price, img: i.img })),
       createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
-    });
+    }, gstin));
     return order;
   });
 }
@@ -508,7 +509,7 @@ async function placeOrder(o) {
 function savedOrder(t, o) {
   return {
     orderId: t.orderId,
-    customer: { name: t.customerName, phone: t.phone, email: o.customer.email || '' },
+    customer: { name: t.customerName, phone: t.phone, email: o.customer.email || '', gstin: t.gstin || '' },
     delivery: { mode: t.mode, address: o.delivery.address || '', pincode: o.delivery.pincode || '' },
     items: t.items, subtotal: t.subtotal, discount: t.discount, promo: t.promo, total: t.total, amount: t.total,
     utr: t.utrNumber, utrNumber: t.utrNumber, paymentScreenshotUrl: proofOk(o.screenshotUrl) ? o.screenshotUrl : null,

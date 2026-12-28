@@ -35,6 +35,12 @@ test('bag limits', () => {
   assert.match(R.bagTooBig(n(6, i => bag('C' + i % 2, 'S' + i, 1))), /mix colours/);
 });
 
+test('GSTIN clean-up and format', () => {
+  assert.equal(R.cleanGstin(' 33 abcde1234f1z5 '), '33ABCDE1234F1Z5');
+  assert.ok(R.gstinOk('33ABCDE1234F1Z5'));
+  for (const bad of ['', '33ABCDE1234F1Z', '3XABCDE1234F1Z5', 'ABCDE1234F1Z533']) assert.ok(!R.gstinOk(bad), bad);
+});
+
 const evil = { orderId: 'RYT-1', items: [null, 'x', { name: 'Tee', color: 'Bone', size: 'M', price: 1, qty: '<img src=x onerror=alert(1)>' }] };
 test('customer page: hostile order lines cannot inject HTML', () => {
   const src = between(orders, 'const STEPS', 'let unLk');

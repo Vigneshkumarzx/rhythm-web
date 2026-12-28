@@ -288,6 +288,7 @@ details.fit[open] summary::after{content:" −"}
 .row2s{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .row2s .field{margin:0}
 .pos-side .field input,.tl input{height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:#f5f5f5;font-size:14px;outline:none;width:100%}
+.pos-side .field textarea{min-height:58px;font-size:14px}
 .pos-side .field input:focus,.tl input:focus{border-color:var(--ink);background:#fff}
 .tl{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;font-variant-numeric:tabular-nums}
 .tl label{font-size:13px;color:var(--mute)}
@@ -658,6 +659,8 @@ details.fit[open] summary::after{content:" −"}
           <div class="field"><label for="posName">Customer</label><input id="posName" placeholder="Walk-in (optional)"></div>
           <div class="field"><label for="posPhone">Mobile</label><input id="posPhone" inputmode="numeric" maxlength="10" placeholder="Optional"></div>
         </div>
+        <div class="field" style="margin:0"><label for="posGstin">Customer GSTIN (optional)</label><input id="posGstin" maxlength="15" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="15 characters"></div>
+        <div class="field" style="margin:0"><label for="posAddr">Address (optional)</label><textarea id="posAddr" maxlength="500" rows="2" placeholder="Street, area, city, PIN"></textarea></div>
         <div class="tl"><span>Items (<span id="posN">0</span>)</span><span id="posSub">₹0</span></div>
         <div class="tl"><label for="posDisc">Discount ₹</label><input id="posDisc" inputmode="numeric" value="0" aria-label="Discount in rupees"></div>
         <div class="tl grand"><span>Total</span><span id="posTot">₹0</span></div>
@@ -690,8 +693,8 @@ details.fit[open] summary::after{content:" −"}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
-<script src="rytham-core.js?v=20261223a"></script>
-<script type="module" src="rytham-cloud.js?v=20261223a"></script>
+<script src="rytham-core.js?v=20261228a"></script>
+<script type="module" src="rytham-cloud.js?v=20261228a"></script>
 <script>
 (function () {
 'use strict';
@@ -1402,8 +1405,8 @@ function orderCard(o) {
     const wa = c.phone ? 'https://wa.me/91' + c.phone + '?text=' + encodeURIComponent(waText(o, st)) : '';
     return '<article class="card order" data-id="' + esc(o._id) + '">' +
       '<div><h3>' + esc(o.orderId) + '</h3><div class="meta">' + (when ? esc(when.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })) : 'Just now') + (store ? ' · store sale' + (o.soldBy ? ' by ' + esc(o.soldBy.split('@')[0]) : '') : o.userId ? ' · signed-in customer' : ' · guest') + '</div>' +
-        '<div class="who"><b>' + esc(c.name) + '</b>' + (c.phone ? '<span class="ln2">' + ic('phone') + '+91 ' + esc(c.phone) + '</span>' : '') + (c.email ? '<span class="ln2">' + ic('mail') + esc(c.email) + '</span>' : '') + '</div>' +
-        '<div class="addr">' + (store ? ic('bag') + '<b>In-store sale</b> — RYTHAM Studio' : d.mode === 'Store Pickup' ? ic('store') + '<b>Free Store Pickup</b> — Vellanapatti' : ic('truck') + '<b>Home Delivery</b><br>' + esc(d.address).replace(/\n/g, '<br>') + (d.pincode ? ' — ' + esc(d.pincode) : '')) + '</div>' +
+        '<div class="who"><b>' + esc(c.name) + '</b>' + (c.phone ? '<span class="ln2">' + ic('phone') + '+91 ' + esc(c.phone) + '</span>' : '') + (c.email ? '<span class="ln2">' + ic('mail') + esc(c.email) + '</span>' : '') + (c.gstin ? '<span class="ln2">GSTIN ' + esc(c.gstin) + '</span>' : '') + '</div>' +
+        '<div class="addr">' + (store ? ic('bag') + '<b>In-store sale</b> — RYTHAM Studio' + (c.address ? '<br>' + esc(c.address).replace(/\n/g, '<br>') : '') : d.mode === 'Store Pickup' ? ic('store') + '<b>Free Store Pickup</b> — Vellanapatti' : ic('truck') + '<b>Home Delivery</b><br>' + esc(d.address).replace(/\n/g, '<br>') + (d.pincode ? ' — ' + esc(d.pincode) : '')) + '</div>' +
         (utrOf(o) ? '<div class="utr">UTR ' + esc(utrOf(o)) + '<button type="button" data-copy="' + esc(utrOf(o)) + '">Copy</button></div>'
           : store ? '<div class="utr">' + esc(pm) + (o.paymentRef ? ' · ' + esc(o.paymentRef) : '') + (o.paymentMethod === 'CASH' && o.cashReceived > o.total ? ' · received ' + inr(o.cashReceived) : '') + '</div>' : '') +
         (store ? '' : proofOf(o) ? '<a class="proof-link" href="' + esc(proofOf(o)) + '" target="_blank" rel="noopener noreferrer">' + ic('receipt') + 'View payment screenshot ↗</a>' : '<div class="noproof">No screenshot uploaded</div>') + '</div>' +
@@ -1426,7 +1429,7 @@ $('#oFilter').addEventListener('click', e => {
 });
 $('#oSearch').addEventListener('input', renderOrders);
 function orderRows(list, forSheets) {
-  const HEAD = ['Order ID', 'Date', 'Status', 'Customer Name', 'Phone', 'Email', 'Delivery Mode', 'Address', 'Pincode', 'Items', 'Qty', 'Promo', 'Discount (INR)', 'Total (INR)', 'Payment', 'Payment Status', 'UTR', 'Account', 'Payment Screenshot'];
+  const HEAD = ['Order ID', 'Date', 'Status', 'Customer Name', 'Phone', 'Email', 'Delivery Mode', 'Address', 'Pincode', 'Items', 'Qty', 'Promo', 'Discount (INR)', 'Total (INR)', 'Payment', 'Payment Status', 'UTR', 'Account', 'Payment Screenshot', 'Customer GSTIN'];
   const safe = v => {
     let s = String(v == null ? '' : v).replace(/[\r\n]+/g, ', ').trim();
     if (/^[=+\-@\t]/.test(s)) s = "'" + s;
@@ -1450,7 +1453,7 @@ function orderRows(list, forSheets) {
       digits(c.phone),
       safe(c.email),
       safe(d.mode),
-      safe(d.mode === 'Store Pickup' ? 'Free Store Pickup — Vellanapatti' : d.address),
+      safe(d.mode === 'Store Pickup' ? 'Free Store Pickup — Vellanapatti' : d.address || c.address),
       safe(d.pincode),
       safe(itemsText),
       qty,
@@ -1462,6 +1465,7 @@ function orderRows(list, forSheets) {
       digits(utrOf(o)),
       o.userId ? 'Signed-in' : 'Guest',
       safe(proofOf(o)),
+      safe(c.gstin),
     ];
   });
   return [HEAD].concat(rows);
@@ -1869,9 +1873,10 @@ $$('.seg3 button').forEach(b => b.addEventListener('click', () => {
 }));
 ['#posDisc', '#posCash'].forEach(s => $(s).addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); renderPos(); }));
 ['#posPhone', '#posUtr'].forEach(s => $(s).addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); }));
+$('#posGstin').addEventListener('change', e => { e.target.value = R.cleanGstin(e.target.value); });
 function posReset() {
   PS.lines = []; PS.orderId = null; qrKey = '';
-  ['#posName', '#posPhone', '#posCash', '#posUtr', '#posCard'].forEach(s => { $(s).value = ''; });
+  ['#posName', '#posPhone', '#posGstin', '#posAddr', '#posCash', '#posUtr', '#posCard'].forEach(s => { $(s).value = ''; });
   $('#posDisc').value = '0'; $('#posErr').textContent = ''; $('#posQr').innerHTML = '';
   scanMsg('');
   renderPos();
@@ -1892,6 +1897,8 @@ $('#posDone').addEventListener('click', async () => {
   err('');
   const phone = $('#posPhone').value.trim();
   if (phone && !/^[6-9]\d{9}$/.test(phone)) { err('Enter a valid 10-digit mobile, or leave it empty.'); return; }
+  const gstin = R.cleanGstin($('#posGstin').value), address = $('#posAddr').value.trim();
+  if (gstin && !R.gstinOk(gstin)) { err('Enter a valid 15-character GSTIN, or leave it empty.'); return; }
   const t = posTotals();
   const cash = Math.floor(Number($('#posCash').value) || 0);
   if (PS.pm === 'CASH' && $('#posCash').value && cash < t.total) { err('Cash received is less than the total.'); return; }
@@ -1937,7 +1944,7 @@ $('#posDone').addEventListener('click', async () => {
       tx.set(cref, { fy, next: n + 1, last: no, updatedAt: fs.serverTimestamp() });
       tx.set(fs.doc(RC.db, 'orders', orderId), {
         orderId, userId: null, channel: 'store', soldBy: (RC.user && RC.user.email) || 'admin',
-        customer: { name: $('#posName').value.trim() || 'Walk-in customer', phone, email: '' },
+        customer: Object.assign({ name: $('#posName').value.trim() || 'Walk-in customer', phone, email: '' }, gstin && { gstin }, address && { address }),
         delivery: { mode: 'In-Store', address: '', pincode: '' },
         items, subtotal: sub, discount: disc, promo: null, total, amount: total,
         payment: PS.pm, paymentMethod: PS.pm, paymentStatus: 'Paid', status: 'Delivered',

@@ -584,6 +584,9 @@ function bagIssues(bag, products) {
 /* order lines come from customers' browsers: keep only real lines, with numeric quantity and price */
 const itemsOf = o => (o && Array.isArray(o.items) ? o.items : []).filter(x => x && typeof x === 'object')
   .map(x => Object.assign({}, x, { qty: Math.max(0, Math.floor(Number(x.qty)) || 0), price: Number(x.price) || 0 }));
+/* a customer's own GSTIN, optional on every bill. Keep the pattern in step with firestore.rules */
+const cleanGstin = v => String(v || '').toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 15);
+const gstinOk = v => /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]{3}$/.test(v);
 const discountPct = p => (p.mrp > p.price ? Math.round((p.mrp - p.price) / p.mrp * 100) : 0);
 /* fit label from the fabric line, e.g. "… · Oversized fit · …" → "OVERSIZED FIT" */
 function fitOf(p) {
@@ -616,7 +619,7 @@ function stockInfo(n) {
 
 w.RYTHAM = {
   WA, UPI_CONFIG, upiIntent, BILL_CONFIG, KEY, SIZES, CAT_LABEL, SEED, STUDIO_MODEL, WOMEN_BASE, WSHEET, WDEMO, GARM_URL, MODEL_URL, ANCHOR, REGION, hasWomenSheet, womenFrame,
-  clamp, inr, esc, store, uid, hexOk, sizeLeft, BAG_LIMIT, bagTooBig, bagIssues, itemsOf, normalize, seedCatalog, loadCatalog, saveCatalog, catalogCached, whenCatalog, cdn, onCloud,
+  clamp, inr, esc, store, uid, hexOk, sizeLeft, BAG_LIMIT, bagTooBig, bagIssues, itemsOf, cleanGstin, gstinOk, normalize, seedCatalog, loadCatalog, saveCatalog, catalogCached, whenCatalog, cdn, onCloud,
   isFresh: () => catalogFresh, tintOn, colorIndex,
   placeCustom, compositeOnModel, frameOf, variant, readyUrl, warm, garmentHTML, paintGarment, loadImg,
   cart, setCart, orders, setOrders, deductStock, stockInfo,
