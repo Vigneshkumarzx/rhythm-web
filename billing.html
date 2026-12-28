@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Archivo:wght@700;800;900&display=swap">
-<link rel="stylesheet" href="rytham-motion.css?v=20261223a">
+<link rel="stylesheet" href="rytham-motion.css?v=20261228a">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <style>
 :root{
@@ -216,6 +216,7 @@ html.is-phone .gpay{display:flex}
             <div class="field" id="fPhone"><label for="cphone">Mobile (WhatsApp)</label><input id="cphone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="98765 43210"><span class="err">Enter a valid 10-digit Indian mobile number.</span></div>
           </div>
           <div class="field" id="fEmail"><label for="cemail">Email (optional)</label><input id="cemail" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com"><span class="err">Enter a valid email or leave it empty.</span></div>
+          <div class="field" id="fGstin"><label for="cgstin">Your GSTIN (optional)</label><input id="cgstin" maxlength="15" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="15 characters, printed on your bill"><span class="err">Enter a valid 15-character GSTIN or leave it empty.</span></div>
         </div>
 
         <div class="sec">
@@ -283,8 +284,8 @@ html.is-phone .gpay{display:flex}
   </div>
 </div>
 
-<script src="rytham-core.js?v=20261223a"></script>
-<script type="module" src="rytham-cloud.js?v=20261223a"></script>
+<script src="rytham-core.js?v=20261228a"></script>
+<script type="module" src="rytham-cloud.js?v=20261228a"></script>
 <script>
 (function () {
 'use strict';
@@ -472,7 +473,8 @@ $('#proofFile').addEventListener('change', e => {
 $('#proofRm').addEventListener('click', () => { proofSeq++; proofUrl = null; proofJob = null; proofState('', PROOF_IDLE); });
 $('#utr').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 12); });
 $('#cpin').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); });
-['#cname', '#cphone', '#cemail', '#caddr', '#cpin', '#utr'].forEach(id => $(id).addEventListener('input', e => e.target.closest('.field').classList.remove('bad')));
+$('#cgstin').addEventListener('change', e => { e.target.value = R.cleanGstin(e.target.value); });
+['#cname', '#cphone', '#cemail', '#cgstin', '#caddr', '#cpin', '#utr'].forEach(id => $(id).addEventListener('input', e => e.target.closest('.field').classList.remove('bad')));
 
 function renderAcct() {
   const box = $('#acctBox');
@@ -498,6 +500,8 @@ function validate() {
   set('#fPhone', !/^[6-9]\d{9}$/.test(phoneDigits($('#cphone').value)), $('#cphone'));
   const em = $('#cemail').value.trim();
   set('#fEmail', !!em && !/^\S+@\S+\.\S+$/.test(em), $('#cemail'));
+  const gstin = R.cleanGstin($('#cgstin').value);
+  set('#fGstin', !!gstin && !R.gstinOk(gstin), $('#cgstin'));
   if (!pickup()) {
     set('#fAddr', $('#caddr').value.trim().length < 10, $('#caddr'));
     set('#fPin', !/^[1-9]\d{5}$/.test($('#cpin').value.trim()), $('#cpin'));
@@ -516,6 +520,7 @@ function receipt(o) {
     'Delivery: ' + (o.delivery.mode === 'Store Pickup' ? 'Free Store Pickup — Vellanapatti, Coimbatore' : 'Home Delivery'),
   ];
   if (o.delivery.mode !== 'Store Pickup') L.push('Address: ' + o.delivery.address.replace(/\s*\n\s*/g, ', ') + ' — ' + o.delivery.pincode);
+  if (o.customer.gstin) L.push('GSTIN: ' + o.customer.gstin);
   L.push('', 'Items:');
   o.items.forEach((x, i) => L.push((i + 1) + '. ' + x.name + ' — ' + x.color + ' / ' + x.size + ' × ' + x.qty + ' = ' + inr(x.price * x.qty)));
   L.push('', 'Subtotal: ' + inr(o.subtotal));
@@ -561,7 +566,7 @@ $('#place').addEventListener('click', async () => {
   const t = totals();
   const input = {
     orderId,
-    customer: { name: $('#cname').value.trim(), phone: phoneDigits($('#cphone').value), email: $('#cemail').value.trim() },
+    customer: { name: $('#cname').value.trim(), phone: phoneDigits($('#cphone').value), email: $('#cemail').value.trim(), gstin: R.cleanGstin($('#cgstin').value) },
     delivery: { mode: mode(), address: pickup() ? '' : $('#caddr').value.trim(), pincode: pickup() ? '' : $('#cpin').value.trim() },
     items: cart.map(x => ({ id: x.id, color: x.color, size: x.size, qty: x.qty })),
     promo, utr: $('#utr').value.trim(), screenshotUrl: proofUrl, expectedTotal: t.total,

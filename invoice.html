@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Archivo:wght@800;900&display=swap">
-<link rel="stylesheet" href="rytham-motion.css?v=20261223a">
+<link rel="stylesheet" href="rytham-motion.css?v=20261228a">
 <style id="pageSize">@page{size:A4;margin:12mm}</style>
 <style>
 :root{
@@ -99,15 +99,44 @@ html[data-size="80"] .pay{grid-template-columns:1fr}
 html[data-size="80"] .wm{font-size:34px}
 html[data-size="80"] .foot{flex-direction:column;align-items:center;text-align:center}
 
+html[data-size="80"] .a4,html[data-size="a4"] .receipt{display:none}
+.a4{border:1.5px solid var(--ink);font-size:12px;line-height:1.5;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.a4-head{display:grid;grid-template-columns:1fr minmax(0,1.6fr) 1fr;gap:12px;align-items:center;padding:12px;text-align:center}
+.a4-head .brand{text-align:left}
+.a4-head h1{font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;text-decoration:underline;text-underline-offset:3px}
+.a4-head h2{font-size:18px;font-weight:800;margin-top:4px}
+.a4-head .stamp{justify-self:end;margin:0;text-align:center;border-radius:4px}
+.a4-two{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--ink)}
+.a4-two>*{padding:8px 12px}
+.a4-two>*+*,.a4-end>*+*{border-left:1px solid var(--ink)}
+.a4 h3{font-size:12px;font-weight:800}
+.a4 dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px}
+.a4 dt{font-weight:600}
+.a4 dd{font-weight:700;font-variant-numeric:tabular-nums}
+.a4 table{margin:0;font-size:12px;border-top:1px solid var(--ink)}
+.a4 th{color:var(--ink);letter-spacing:.02em;text-transform:none;font-size:11.5px;border-bottom:1px solid var(--ink);white-space:nowrap}
+.a4 th,.a4 td{padding:6px 8px}
+.a4 th+th,.a4 td+td{border-left:1px solid var(--ink)}
+.a4 td{border-bottom:0}
+.a4 th.c{text-align:center}
+.a4 th.num{text-align:right}
+.a4 .total td{border-top:1px solid var(--ink);font-weight:800}
+.a4-end{display:grid;grid-template-columns:1fr minmax(0,42%);border-top:1px solid var(--ink)}
+.a4-end>*{padding:8px 12px}
+.a4-end .tot .grand{margin:4px -12px -8px;padding:8px 12px;border-top:1px solid var(--ink)}
+.a4 .tax{margin:0;padding:8px 12px;border-top:1px solid var(--ink)}
+.a4-sign{display:flex;flex-direction:column;justify-content:space-between;min-height:26mm;text-align:right}
+
 @media (max-width:640px){
   .wrap{padding:14px 10px 40px}
-  html[data-size="a4"] .paper{padding:20px 16px}
-  html[data-size="a4"] .top{flex-direction:column}
-  html[data-size="a4"] .doc{text-align:left}
-  html[data-size="a4"] .doc dl{justify-content:start}
-  html[data-size="a4"] .doc dt,html[data-size="a4"] .doc dd{text-align:left}
-  html[data-size="a4"] .parties,html[data-size="a4"] .sum{grid-template-columns:1fr}
-  html[data-size="a4"] th.hsn,html[data-size="a4"] td.hsn{display:none}
+  html[data-size="a4"] .paper{padding:12px}
+  .a4-head{grid-template-columns:1fr}
+  .a4-head .stamp{justify-self:center}
+  .a4-two,.a4-end{grid-template-columns:1fr}
+  .a4-two>*+*,.a4-end>*+*{border-left:0;border-top:1px solid var(--ink)}
+  .a4 table{font-size:11px}
+  .a4 th,.a4 td{padding-left:4px;padding-right:4px}
+  .a4 th.rate,.a4 td.rate,.a4 th.hsn,.a4 td.hsn{display:none}
   .bar .seg{order:3;width:100%;justify-content:center}
 }
 
@@ -119,7 +148,8 @@ html[data-size="80"] .foot{flex-direction:column;align-items:center;text-align:c
   html[data-size="80"] .paper{width:auto;padding:0}
   .pay{background:none;border:1px solid var(--line)}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  tr,.sum,.pay,.foot{break-inside:avoid}
+  tr,.sum,.pay,.foot,.a4-two,.a4-end{break-inside:avoid}
+  .a4-end+.a4-end,.a4 .tax,.a4 .tax+.a4-end{break-before:avoid}
 }
 </style>
 </head>
@@ -139,8 +169,8 @@ html[data-size="80"] .foot{flex-direction:column;align-items:center;text-align:c
   <article class="paper hidden" id="paper" aria-label="Bill"></article>
 </main>
 
-<script src="rytham-core.js?v=20261223a"></script>
-<script type="module" src="rytham-cloud.js?v=20261223a"></script>
+<script src="rytham-core.js?v=20261228a"></script>
+<script type="module" src="rytham-cloud.js?v=20261228a"></script>
 <script>
 (function () {
 'use strict';
@@ -209,6 +239,7 @@ function model(o, full, RC) {
     placed: RC.toDate(o.createdAt), invoiced: RC.toDate(o.invoiceDate),
     status: o.status || 'Pending Verification', pay: RC.payStatusOf(o),
     name: c.name || o.customerName || '', phone: c.phone || o.phone || '', email: c.email || '',
+    gstin: c.gstin || o.gstin || '', billAddress: c.address || (d.address ? d.address + (d.pincode ? ' — ' + d.pincode : '') : ''),
     mode, address: d.address || '', pincode: d.pincode || '',
     items, sub, disc, promo: o.promo || '', total,
     method: ({ UPI_QR: 'UPI (QR code)', UPI: 'UPI', CASH: 'Cash', CARD: 'Card' })[o.paymentMethod] || 'UPI',
@@ -218,6 +249,8 @@ function model(o, full, RC) {
 /* place of supply for the GST split: pickup and Tamil Nadu PIN codes (60xxxx–66xxxx) are intra-state */
 const intraState = m => m.mode === 'Store Pickup' || !m.pincode || /^6[0-6]/.test(m.pincode);
 const fmt = d => d && !isNaN(d) ? d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+
+const lines = t => esc(t).replace(/\n/g, '<br>');
 
 function render(m) {
   const gst = !!B.gstin;
@@ -245,14 +278,45 @@ function render(m) {
       '<tbody><tr><td>' + rs(taxable) + '</td>' + (intra ? '<td class="num">' + rs(tax / 2) + '</td><td class="num">' + rs(tax / 2) + '</td>' : '<td class="num">' + rs(tax) + '</td>') + '<td class="num">' + rs(tax) + '</td></tr></tbody></table></div>';
   }
 
-  const billTo = '<b>' + esc(m.name || (m.store ? 'Walk-in customer' : 'Customer')) + '</b><br>' + (m.phone ? '+91 ' + esc(m.phone) + '<br>' : '') + (m.email ? esc(m.email) + '<br>' : '');
+  const billTo = '<b>' + esc(m.name || (m.store ? 'Walk-in customer' : 'Customer')) + '</b><br>' + (m.phone ? '+91 ' + esc(m.phone) + '<br>' : '') + (m.email ? esc(m.email) + '<br>' : '') +
+    (m.store && m.billAddress ? lines(m.billAddress) + '<br>' : '') + (m.gstin ? 'GSTIN <b>' + esc(m.gstin) + '</b><br>' : '');
   const shipTo = m.store
     ? '<b>In-store purchase</b><br>' + esc(B.legalName) + ', ' + esc(B.address[0])
     : m.mode === 'Store Pickup'
     ? '<b>Free store pickup</b><br>' + esc(B.legalName) + ', ' + esc(B.address[0])
     : '<b>Home delivery</b><br>' + (m.full && m.address ? esc(m.address).replace(/\n/g, '<br>') + (m.pincode ? ' — ' + esc(m.pincode) : '') : '<span style="color:var(--mute)">Address on file with RYTHAM</span>');
 
-  $('#paper').innerHTML = wm +
+  const pcs = m.items.reduce((n, x) => n + x.qty, 0);
+  const a4Rows = m.items.map((x, i) =>
+    '<tr><td class="c">' + (i + 1) + '</td><td>' + esc(x.name) + '<small>' + [x.category, x.color].filter(Boolean).map(esc).join(' · ') + '</small></td>' +
+    (gst ? '<td class="hsn c">' + esc(B.hsn) + '</td>' : '') +
+    '<td class="c">' + esc(x.size || '—') + '</td><td class="c">' + x.qty + '</td><td class="num rate">' + rs(x.price) + '</td><td class="num">' + rs(x.price * x.qty) + '</td></tr>').join('');
+  const blank = '<td></td><td></td>' + (gst ? '<td class="hsn"></td>' : '') + '<td></td><td></td><td class="rate"></td><td></td>';
+  /* keeps a short bill from looking cut off; long bills need no filler */
+  const filler = m.items.length < 6 ? '<tr aria-hidden="true" style="height:' + (6 - m.items.length) * 11 + 'mm">' + blank + '</tr>' : '';
+  const a4BillTo = '<b>' + esc(m.name || (m.store ? 'Walk-in customer' : 'Customer')) + '</b><br>' + (m.billAddress ? lines(m.billAddress) + '<br>' : '') +
+    (m.phone ? 'Ph: +91 ' + esc(m.phone) + '<br>' : '') + (m.email ? esc(m.email) + '<br>' : '') + (m.gstin ? 'GSTIN: <b>' + esc(m.gstin) + '</b>' : '');
+  const a4 = '<div class="a4">' +
+    '<header class="a4-head"><div class="brand">' + esc(B.businessName) + '</div>' +
+      '<div><h1>' + title + '</h1><h2>' + esc(B.legalName) + '</h2>' + B.address.map(esc).join(', ') + '<br>' + esc(B.phone) + ' · ' + esc(B.site) +
+      (gst ? '<br>GSTIN: <b>' + esc(B.gstin) + '</b>' : '') + '</div>' + stamp + '</header>' +
+    '<section class="a4-two"><dl>' + (final
+        ? '<dt>Invoice no.</dt><dd>' + esc(m.invoiceNo) + '</dd><dt>Invoice date</dt><dd>' + fmt(m.invoiced || m.placed) + '</dd></dl><dl><dt>Order ID</dt><dd>' + esc(m.orderId) + '</dd><dt>Order date</dt><dd>' + fmt(m.placed) + '</dd>'
+        : '<dt>Order ID</dt><dd>' + esc(m.orderId) + '</dd></dl><dl><dt>Order date</dt><dd>' + fmt(m.placed) + '</dd>') + '</dl></section>' +
+    '<section class="a4-two"><div><h3>Bill to</h3>' + a4BillTo + '</div><div><h3>Deliver to</h3>' + shipTo + '</div></section>' +
+    '<table><thead><tr><th class="c">S.No.</th><th style="width:99%">Particulars</th>' + (gst ? '<th class="hsn c">HSN</th>' : '') + '<th class="c">Size</th><th class="c">Pcs</th><th class="num rate">Rate</th><th class="num">Amount</th></tr></thead><tbody>' +
+      a4Rows + filler +
+      '<tr class="total"><td></td><td class="num">Total</td>' + (gst ? '<td class="hsn"></td>' : '') + '<td></td><td class="c">' + pcs + '</td><td class="rate"></td><td class="num">' + rs(m.sub) + '</td></tr></tbody></table>' +
+    '<section class="a4-end"><div>Amount in words<br><b>' + esc(inWords(m.total)) + '</b></div>' +
+      '<div class="tot">' + (m.disc ? '<div><span>Discount' + (m.promo ? ' (' + esc(m.promo) + ')' : '') + '</span><span>−' + rs(m.disc) + '</span></div>' : '') +
+        '<div><span>Delivery</span><span>Free</span></div><div class="grand"><span>Net total</span><span>' + rs(m.total) + '</span></div></div></section>' +
+    taxBlock +
+    '<section class="a4-end"><div><dl><dt>Payment method</dt><dd>' + esc(m.method) + '</dd>' +
+        (m.utr ? '<dt>UPI ref (UTR)</dt><dd>' + esc(m.utr) + '</dd>' : m.ref ? '<dt>Payment ref</dt><dd>' + esc(m.ref) + '</dd>' : '') +
+        '<dt>Payment status</dt><dd>' + esc(m.pay) + '</dd></dl><p style="margin-top:8px">Prices are inclusive of all taxes.</p></div>' +
+      '<div class="a4-sign"><b>For ' + esc(B.legalName) + '</b><span>Authorised signature</span></div></section></div>';
+
+  $('#paper').innerHTML = wm + a4 + '<div class="receipt">' +
     '<header class="top"><div><div class="brand">' + esc(B.businessName) + '</div>' +
       '<div class="from"><b>' + esc(B.legalName) + '</b><br>' + B.address.map(esc).join('<br>') + '<br>' + esc(B.phone) + ' · ' + esc(B.site) +
       (gst ? '<br>GSTIN <b>' + esc(B.gstin) + '</b>' : '') + '</div></div>' +
@@ -273,7 +337,7 @@ function render(m) {
         : m.ref ? '<div><span>Payment reference</span><b>' + esc(m.ref) + '</b></div>' : '') +
       '<div><span>Payment status</span><b>' + esc(m.pay) + '</b></div></section>' +
     '<footer class="foot"><span>Thank you for shopping with <b>RYTHAM</b>. Prices are inclusive of all taxes.</span>' +
-      '<span>Computer-generated bill · no signature required</span></footer>';
+      '<span>Computer-generated bill · no signature required</span></footer></div>';
 
   $('#msg').classList.add('hidden');
   $('#paper').classList.remove('hidden');

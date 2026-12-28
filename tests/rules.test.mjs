@@ -39,8 +39,9 @@ const input = (items, total, extra) => Object.assign({
   orderId: newId(), customer: { name: 'Meena Rajan', phone: '9876543210', email: '' }, delivery: { mode: 'Store Pickup' },
   items, utr: '412345678901', expectedTotal: total,
 }, extra);
-/* the order that costs the rules the most to check: signed in, promo, screenshot, home delivery */
+/* the order that costs the rules the most to check: signed in, promo, screenshot, home delivery, GSTIN */
 const placeFull = lines => placeSignedIn(input(lines, 90 * lines.length, {
+  customer: { name: 'Meena Rajan', phone: '9876543210', email: '', gstin: '33ABCDE1234F1Z5' },
   promo: 'RYTHAM10', screenshotUrl: 'https://res.cloudinary.com/u0to6onr/image/upload/v1/proof.webp',
   delivery: { mode: 'Home Delivery', address: '14 Avinashi Road, Peelamedu', pincode: '641004' },
 }));
@@ -89,6 +90,16 @@ test('promo rounding matches the browser', async () => {
   }
 });
 
+test('GSTIN is saved on the order and the guest copy, and left out when empty', async () => {
+  await seed({ p: product(1, 1) });
+  for (const gstin of ['33ABCDE1234F1Z5', '']) {
+    const o = input([line('p', 0, 'XS')], 100, { customer: { name: 'Meena Rajan', phone: '9876543210', email: '', gstin } });
+    await placeOrder(o);
+    assert.equal((await load('orders/' + o.orderId)).customer.gstin, gstin || undefined);
+    assert.equal((await load('tracking/' + o.orderId + '_9876543210')).gstin, gstin || undefined);
+  }
+});
+
 test('retrying a saved order returns it and takes stock once', async () => {
   await seed({ p: product(1, 1, 1) });
   const o = input([line('p', 0, 'XS')], 100);
@@ -131,6 +142,8 @@ const forgeries = {
   'invoice number set by customer': { order: { invoiceNo: 'RY/2026-27/0001' }, colour: sell },
   'posing as a store sale': { order: { channel: 'store' }, colour: sell },
   'HTML in the tracking copy': { tItems: [{ name: 'Tee', color: 'C0', hex: '#000000', size: 'S', qty: '<img src=x>', price: 100, img: '' }], colour: sell },
+  'HTML as GSTIN': { order: { customer: { name: 'Meena Rajan', phone: '9876543210', email: '', gstin: '<img src=x>' } }, tracking: { gstin: '<img src=x>' }, colour: sell },
+  'GSTIN only in the tracking copy': { tracking: { gstin: '33ABCDE1234F1Z5' }, colour: sell },
   'extra tracking field': { tracking: { invoiceNo: 'FAKE' }, colour: sell },
   'tracking without an order': { trackOnly: true },
 };
