@@ -79,6 +79,8 @@ function fromDoc(id, d) {
 function syncCatalog() {
   if (!R || ROLE === 'admin') return;
   onSnapshot(collection(db, 'products'), snap => {
+    /* offline, Firestore reports an empty cached list: keep the saved catalogue instead of emptying the shop */
+    if (snap.empty && snap.metadata.fromCache) { ev('rytham:catalog-error', { code: 'unavailable' }); return; }
     const list = snap.docs.map(s => fromDoc(s.id, s.data())).sort((a, b) => b.created - a.created);
     R.store.set(R.KEY.catalog, { v: 2, cloud: true, updated: Date.now(), products: list });
     ev('rytham:catalog', { products: list, fromCache: snap.metadata.fromCache });
@@ -92,7 +94,10 @@ function syncCatalog() {
 const state = { user: null, profile: null, ready: false };
 const subs = new Set();
 let pendingProfile = null;          /* name/phone typed in Create Account, used when the profile doc is created */
-let lastWl = null, wlT = 0;
+let lastWl = R ? JSON.stringify(R.store.get(R.KEY.favs, [])) : null, wlT = 0;
+/* whose wishlist this browser holds: { uid, dirty }, dirty while a change hasn't reached the account; null for a guest */
+const WL_KEY = 'rytham_favs_owner';
+const wlOwner = () => (R ? R.store.get(WL_KEY, null) : null);
 
 function onUser(cb) { subs.add(cb); if (state.ready) cb(state.user, state.profile); return () => subs.delete(cb); }
 function emitUser() {
@@ -103,7 +108,8 @@ function emitUser() {
 async function ensureProfile(user) {
   const ref = doc(db, 'users', user.uid);
   const snap = await getDoc(ref);
-  const local = R ? R.store.get(R.KEY.favs, []) : [];
+  const local = R ? R.store.get(R.KEY.favs, []) : [], own = wlOwner();
+  const mine = !own || own.uid === user.uid;
   let data;
   if (!snap.exists()) {
     data = {
@@ -111,16 +117,17 @@ async function ensureProfile(user) {
       email: user.email || '',
       phone: (pendingProfile && pendingProfile.phone) || '',
       savedAddress: '',
-      wishlist: local,
+      wishlist: mine ? local : [],
       createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
     };
     await setDoc(ref, data, { merge: true });
   } else {
     data = snap.data();
     const remote = Array.isArray(data.wishlist) ? data.wishlist : [];
-    const wl = Array.from(new Set(remote.concat(local)));
+    /* guest picks are added once, at sign-in; after that the account's list wins unless this browser has unsent changes */
+    const wl = !own ? Array.from(new Set(remote.concat(local))) : mine && own.dirty ? local : remote;
     const patch = {};
-    if (wl.length !== remote.length) patch.wishlist = wl;
+    if (JSON.stringify(wl) !== JSON.stringify(remote)) patch.wishlist = wl;
     if (!data.email && user.email) patch.email = user.email;
     const nm = (pendingProfile && pendingProfile.name) || user.displayName;
     if (!data.name && nm) patch.name = nm;
@@ -131,6 +138,7 @@ async function ensureProfile(user) {
   pendingProfile = null;
   if (R) {
     R.store.set(R.KEY.favs, data.wishlist || []);
+    R.store.set(WL_KEY, { uid: user.uid, dirty: false });
     lastWl = JSON.stringify(data.wishlist || []);
     if (R.shop) R.shop.refresh();
   }
@@ -145,22 +153,38 @@ async function saveProfile(patch) {
 }
 /* wishlist → users/{uid}.wishlist (rytham-shop.js fires 'rytham:change' on every bag/wishlist change) */
 document.addEventListener('rytham:change', () => {
-  if (!R || !state.user || ROLE === 'admin') return;
+  if (!R || ROLE === 'admin') return;
   const wl = R.store.get(R.KEY.favs, []), s = JSON.stringify(wl);
   if (s === lastWl) return;
   lastWl = s;
+  const own = wlOwner();
+  if (own) R.store.set(WL_KEY, { uid: own.uid, dirty: true });
+  if (!state.user) return;
   clearTimeout(wlT);
-  wlT = setTimeout(() => {
-    if (!state.user) return;
-    setDoc(doc(db, 'users', state.user.uid), { wishlist: wl, updatedAt: serverTimestamp() }, { merge: true })
-      .then(() => { if (state.profile) state.profile.wishlist = wl; })
-      .catch(e => console.warn('[RYTHAM] wishlist sync', e));
-  }, 600);
+  wlT = setTimeout(pushWishlist, 600);
 });
+function pushWishlist() {
+  clearTimeout(wlT);
+  const own = wlOwner(), u = state.user;
+  if (!u || !own || own.uid !== u.uid || !own.dirty) return Promise.resolve();
+  const wl = R.store.get(R.KEY.favs, []), s = JSON.stringify(wl);
+  return setDoc(doc(db, 'users', u.uid), { wishlist: wl, updatedAt: serverTimestamp() }, { merge: true })
+    .then(() => {
+      if (state.profile) state.profile.wishlist = wl;
+      if (lastWl === s) R.store.set(WL_KEY, { uid: u.uid, dirty: false });
+    })
+    .catch(e => console.warn('[RYTHAM] wishlist sync', e));
+}
 
 onAuthStateChanged(auth, async user => {
   state.user = user;
   state.profile = null;
+  /* signed out: the account's wishlist must not stay for the next person on this browser */
+  if (!user && ROLE !== 'admin' && wlOwner()) {
+    R.store.set(WL_KEY, null); R.store.set(R.KEY.favs, []);
+    lastWl = '[]';
+    if (R.shop) R.shop.refresh();
+  }
   if (user && ROLE !== 'admin') {
     try { state.profile = await ensureProfile(user); } catch (e) { console.warn('[RYTHAM] profile', e); }
   }
@@ -185,7 +209,8 @@ async function signUpEmail(name, phone, email, pw) {
   return cred;
 }
 const resetPassword = email => sendPasswordResetEmail(auth, String(email).trim());
-const logOut = () => signOut(auth);
+/* send a last wishlist change first, but never let a dead connection block signing out */
+const logOut = () => Promise.race([pushWishlist(), new Promise(r => setTimeout(r, 1500))]).then(() => signOut(auth));
 function authMessage(e) {
   const c = (e && e.code) || '';
   const M = {
@@ -427,6 +452,9 @@ async function placeOrder(o) {
   const orderRef = doc(db, 'orders', o.orderId);
   const trackRef = doc(db, 'tracking', o.orderId + '_' + o.customer.phone);
   return runTransaction(db, async tx => {
+    /* already saved by an earlier attempt whose reply was lost: hand it back instead of selling twice */
+    const saved = await tx.get(trackRef);
+    if (saved.exists()) return savedOrder(saved.data(), o);
     const ids = Array.from(new Set(o.items.map(i => i.id)));
     const snaps = await Promise.all(ids.map(id => tx.get(doc(db, 'products', id))));
     const prods = {};
@@ -450,7 +478,7 @@ async function placeOrder(o) {
     });
     const disc = PROMOS[o.promo] ? Math.round(sub * PROMOS[o.promo]) : 0;
     const total = sub - disc;
-    if (total !== o.expectedTotal) throw new OrderError('price', 'Prices were just updated — your new total is ₹' + total.toLocaleString('en-IN') + '. Please pay the updated amount.', { total });
+    if (total !== o.expectedTotal) throw new OrderError('price', 'Prices were just updated. The new total is ₹' + total.toLocaleString('en-IN') + '.', { total });
     ids.forEach(id => tx.update(doc(db, 'products', id), { colors: prods[id].colors, lastOrder: o.orderId }));
     const order = {
       orderId: o.orderId,
@@ -475,6 +503,16 @@ async function placeOrder(o) {
     });
     return order;
   });
+}
+/* the guest tracking copy has no address or email, so those come from the form being resubmitted */
+function savedOrder(t, o) {
+  return {
+    orderId: t.orderId,
+    customer: { name: t.customerName, phone: t.phone, email: o.customer.email || '' },
+    delivery: { mode: t.mode, address: o.delivery.address || '', pincode: o.delivery.pincode || '' },
+    items: t.items, subtotal: t.subtotal, discount: t.discount, promo: t.promo, total: t.total, amount: t.total,
+    utr: t.utrNumber, utrNumber: t.utrNumber, paymentScreenshotUrl: proofOk(o.screenshotUrl) ? o.screenshotUrl : null,
+  };
 }
 function watchMyOrders(uid, cb, onErr) {
   return onSnapshot(query(collection(db, 'orders'), where('userId', '==', uid)), snap => {
@@ -522,7 +560,7 @@ async function runTryOn({ endpoint, modelImage, garmentImage, category, garmentD
 }
 
 const RC = {
-  app, auth, db, firebaseConfig, ADMIN_EMAIL, SITE, WA, UPI, STATUSES, PAY_STATUSES, payStatusOf, PROMOS, CAT_IN, CAT_OUT,
+  app, auth, db, firebaseConfig, ADMIN_EMAIL, SITE, WA, UPI, STATUSES, PAY_STATUSES, payStatusOf, PROMOS, savedOrder, CAT_IN, CAT_OUT,
   fs: { collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, query, where, orderBy, runTransaction, serverTimestamp, writeBatch },
   authFns: { onAuthStateChanged, signInWithEmailAndPassword, signOut, sendEmailVerification },
   get user() { return state.user; }, get profile() { return state.profile; }, get ready() { return state.ready; },

@@ -17,79 +17,171 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function orderPath(id) { return /databases/$(database)/documents/orders/$(id); }
 
-    // one size of a colour may only lose stock (sizes from rytham-core.js SIZES)
-    function sizeOk(b, a, k) {
-      return a.get(k, 0) is int && a.get(k, 0) >= 0 && a.get(k, 0) <= b.get(k, 0);
-    }
+    // Firestore stops evaluating a rule after 1,000 expressions, and a refused order is one the
+    // customer has already paid for. Unchanged colours and sizes are therefore skipped early.
+    // tests/rules.test.mjs measures the largest bag that fits; keep BAG_LIMIT in rytham-core.js in step.
+
+    // a colour's sizes may only lose stock (sizes from rytham-core.js SIZES)
+    // (no 'is int' here: comparing text with a number already fails, and colourOk checks the total)
     function sizesOk(b, a) {
-      return a.keys().hasOnly(['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '4Y', '6Y', '8Y', '10Y'])
-        && sizeOk(b, a, 'XS') && sizeOk(b, a, 'S') && sizeOk(b, a, 'M') && sizeOk(b, a, 'L')
-        && sizeOk(b, a, 'XL') && sizeOk(b, a, 'XXL') && sizeOk(b, a, '3XL') && sizeOk(b, a, '4XL')
-        && sizeOk(b, a, '4Y') && sizeOk(b, a, '6Y')
-        && sizeOk(b, a, '8Y') && sizeOk(b, a, '10Y');
+      let m = a.diff(b);
+      let d = m.changedKeys();
+      return m.affectedKeys() == d   // no size added or removed
+        && (!d.hasAny(['XS', 'S', 'M', 'L']) || (
+          (!('XS' in d) || (a['XS'] >= 0 && a['XS'] < b['XS']))
+          && (!('S' in d) || (a['S'] >= 0 && a['S'] < b['S']))
+          && (!('M' in d) || (a['M'] >= 0 && a['M'] < b['M']))
+          && (!('L' in d) || (a['L'] >= 0 && a['L'] < b['L']))))
+        && (!d.hasAny(['XL', 'XXL', '3XL', '4XL']) || (
+          (!('XL' in d) || (a['XL'] >= 0 && a['XL'] < b['XL']))
+          && (!('XXL' in d) || (a['XXL'] >= 0 && a['XXL'] < b['XXL']))
+          && (!('3XL' in d) || (a['3XL'] >= 0 && a['3XL'] < b['3XL']))
+          && (!('4XL' in d) || (a['4XL'] >= 0 && a['4XL'] < b['4XL']))))
+        && (!d.hasAny(['4Y', '6Y', '8Y', '10Y']) || (
+          (!('4Y' in d) || (a['4Y'] >= 0 && a['4Y'] < b['4Y']))
+          && (!('6Y' in d) || (a['6Y'] >= 0 && a['6Y'] < b['6Y']))
+          && (!('8Y' in d) || (a['8Y'] >= 0 && a['8Y'] < b['8Y']))
+          && (!('10Y' in d) || (a['10Y'] >= 0 && a['10Y'] < b['10Y']))));
     }
 
-    // one colour entry may only lose stock: same name + hex, stock (and each size) a whole number >= 0 and <= before
-    function colourOk(b, a, i) {
-      return i >= b.size() || (
-        a[i].name == b[i].name
-        && a[i].hex == b[i].hex
-        && a[i].stock is int
-        && a[i].stock >= 0
-        && a[i].stock <= b[i].stock
-        && (!('sizeStock' in b[i]) || ('sizeStock' in a[i] && sizesOk(b[i].sizeStock, a[i].sizeStock)))
-        && (('sizeStock' in b[i]) || !('sizeStock' in a[i]))
+    // one colour entry may only lose stock; its name, swatch and barcode number stay as they are.
+    // Counting the changed fields is enough: stock (and sizeStock) are already known to have changed.
+    function colourOk(b, a) {
+      return a == b || (
+        a.stock is int && a.stock >= 0 && a.stock < b.stock
+        && ('sizeStock' in b
+          ? a.diff(b).affectedKeys().size() == 2 && sizesOk(b.sizeStock, a.sizeStock)
+          : a.diff(b).affectedKeys().size() == 1)
       );
     }
+    function coloursOk(b, a) {
+      return a is list && a.size() == b.size() && b.size() <= 10
+        && (b.size() <= 0 || colourOk(b[0], a[0]))
+          && (b.size() <= 1 || colourOk(b[1], a[1]))
+          && (b.size() <= 2 || colourOk(b[2], a[2]))
+          && (b.size() <= 3 || colourOk(b[3], a[3]))
+          && (b.size() <= 4 || colourOk(b[4], a[4]))
+        && (b.size() <= 5 || (
+          (b.size() <= 5 || colourOk(b[5], a[5]))
+          && (b.size() <= 6 || colourOk(b[6], a[6]))
+          && (b.size() <= 7 || colourOk(b[7], a[7]))
+          && (b.size() <= 8 || colourOk(b[8], a[8]))
+          && (b.size() <= 9 || colourOk(b[9], a[9]))));
+    }
 
-    // public checkout: decrement colour stock, only inside the same transaction
-    // that creates a brand-new order (lastOrder = that order's ID)
-    function isCheckoutDecrement() {
+    // pieces that left a product, and pieces of it on the order
+    function taken(b, a) {
+      return (b.size() <= 0 ? 0 : b[0].stock - a[0].stock) + (b.size() <= 1 ? 0 : b[1].stock - a[1].stock) + (b.size() <= 2 ? 0 : b[2].stock - a[2].stock) + (b.size() <= 3 ? 0 : b[3].stock - a[3].stock) + (b.size() <= 4 ? 0 : b[4].stock - a[4].stock)
+        + (b.size() <= 5 ? 0 :
+          (b.size() <= 5 ? 0 : b[5].stock - a[5].stock) + (b.size() <= 6 ? 0 : b[6].stock - a[6].stock) + (b.size() <= 7 ? 0 : b[7].stock - a[7].stock) + (b.size() <= 8 ? 0 : b[8].stock - a[8].stock) + (b.size() <= 9 ? 0 : b[9].stock - a[9].stock));
+    }
+    function ordered(l, id) {
+      return (l.size() <= 0 || l[0].id != id ? 0 : l[0].qty) + (l.size() <= 1 || l[1].id != id ? 0 : l[1].qty) + (l.size() <= 2 || l[2].id != id ? 0 : l[2].qty) + (l.size() <= 3 || l[3].id != id ? 0 : l[3].qty)
+        + (l.size() <= 4 ? 0 :
+          (l.size() <= 4 || l[4].id != id ? 0 : l[4].qty) + (l.size() <= 5 || l[5].id != id ? 0 : l[5].qty) + (l.size() <= 6 || l[6].id != id ? 0 : l[6].qty) + (l.size() <= 7 || l[7].id != id ? 0 : l[7].qty));
+    }
+
+    // public checkout: a product loses exactly the pieces on the brand-new order written in the
+    // same transaction (lastOrder = that order's ID)
+    function isCheckoutDecrement(productId) {
       let b = resource.data;
       let a = request.resource.data;
+      let o = getAfter(orderPath(a.lastOrder)).data;
       return a.diff(b).affectedKeys().hasOnly(['colors', 'lastOrder'])
-        && a.lastOrder is string
         && a.lastOrder != b.get('lastOrder', '')
-        && !exists(orderPath(a.lastOrder))
-        && existsAfter(orderPath(a.lastOrder))
-        && a.colors is list
-        && a.colors.size() == b.colors.size()
-        && b.colors.size() <= 10
-        && colourOk(b.colors, a.colors, 0) && colourOk(b.colors, a.colors, 1)
-        && colourOk(b.colors, a.colors, 2) && colourOk(b.colors, a.colors, 3)
-        && colourOk(b.colors, a.colors, 4) && colourOk(b.colors, a.colors, 5)
-        && colourOk(b.colors, a.colors, 6) && colourOk(b.colors, a.colors, 7)
-        && colourOk(b.colors, a.colors, 8) && colourOk(b.colors, a.colors, 9);
+        && o.createdAt == request.time
+        && coloursOk(b.colors, a.colors)
+        && taken(b.colors, a.colors) == ordered(o.items, productId);
+    }
+
+    // an order line: whole pieces at the catalogue price, of a product whose stock this order took
+    function lineOk(x, orderId) {
+      let p = getAfter(/databases/$(database)/documents/products/$(x.id)).data;
+      return x.size() == 9   // id, name, category, color, hex, size, qty, price, img
+        && x.qty is int && x.qty >= 1
+        && x.price == p.price && x.name == p.name && p.lastOrder == orderId;
+    }
+    function linesOk(l, orderId) {
+      return l is list && l.size() >= 1 && l.size() <= 8
+        && (l.size() <= 0 || lineOk(l[0], orderId))
+        && (l.size() <= 1 || lineOk(l[1], orderId))
+        && (l.size() <= 2 || lineOk(l[2], orderId))
+        && (l.size() <= 3 || lineOk(l[3], orderId))
+        && (l.size() <= 4 || lineOk(l[4], orderId))
+        && (l.size() <= 5 || lineOk(l[5], orderId))
+        && (l.size() <= 6 || lineOk(l[6], orderId))
+        && (l.size() <= 7 || lineOk(l[7], orderId));
+    }
+    function linesTotal(l) {
+      return (l.size() <= 0 ? 0 : l[0].qty * l[0].price) + (l.size() <= 1 ? 0 : l[1].qty * l[1].price) + (l.size() <= 2 ? 0 : l[2].qty * l[2].price) + (l.size() <= 3 ? 0 : l[3].qty * l[3].price)
+        + (l.size() <= 4 ? 0 :
+          (l.size() <= 4 ? 0 : l[4].qty * l[4].price) + (l.size() <= 5 ? 0 : l[5].qty * l[5].price) + (l.size() <= 6 ? 0 : l[6].qty * l[6].price) + (l.size() <= 7 ? 0 : l[7].qty * l[7].price));
     }
 
     function validOrder(orderId) {
       let o = request.resource.data;
-      return o.orderId == orderId
+      return o.keys().hasOnly(['orderId', 'userId', 'customer', 'delivery', 'items', 'subtotal', 'discount', 'promo',
+          'total', 'utr', 'payment', 'status', 'paymentMethod', 'paymentStatus', 'utrNumber', 'paymentScreenshotUrl',
+          'amount', 'upiId', 'createdAt', 'updatedAt'])
+        && o.orderId == orderId
         && o.status == 'Pending Verification'
         && o.utr is string && o.utr.matches('^[0-9]{12}$')
         // UPI QR payment record: a customer can only ever create it as unverified
-        && o.get('paymentMethod', 'UPI_QR') == 'UPI_QR'
-        && o.get('paymentStatus', 'Pending Verification') == 'Pending Verification'
-        && o.get('utrNumber', o.utr) == o.utr
-        && o.get('amount', o.total) == o.total
+        && o.paymentMethod == 'UPI_QR'
+        && o.paymentStatus == 'Pending Verification'
+        && o.utrNumber == o.utr
+        && o.amount == o.total
         && (o.get('paymentScreenshotUrl', null) == null
             || (o.paymentScreenshotUrl is string
                 && o.paymentScreenshotUrl.size() <= 500
                 && o.paymentScreenshotUrl.matches('^https://res[.]cloudinary[.]com/u0to6onr/image/upload/.+$')))
+        && o.customer.keys().hasOnly(['name', 'phone', 'email'])
         && o.customer.name is string && o.customer.name.size() >= 2 && o.customer.name.size() <= 80
         && o.customer.phone is string && o.customer.phone.matches('^[6-9][0-9]{9}$')
+        && o.customer.email is string && o.customer.email.size() <= 254
+        && o.delivery.keys().hasOnly(['mode', 'address', 'pincode'])
         && o.delivery.mode in ['Home Delivery', 'Store Pickup']
-        && o.items is list && o.items.size() >= 1 && o.items.size() <= 30
-        && o.total is number && o.total > 0
+        && o.delivery.address is string && o.delivery.address.size() <= 1000
+        && o.delivery.pincode is string && o.delivery.pincode.size() <= 6
+        && linesOk(o.items, orderId)
+        && o.subtotal == linesTotal(o.items)
+        // promo codes: keep in step with PROMOS in rytham-cloud.js
+        && (o.promo == null ? o.discount == 0 : (o.promo == 'RYTHAM10' && o.discount == math.round(o.subtotal * 0.1)))
+        && o.total == o.subtotal - o.discount && o.total > 0
         && o.createdAt == request.time
         && (o.userId == null || (signedIn() && o.userId == request.auth.uid));
+    }
+
+    // the guest copy repeats the order's lines, minus the product id and category
+    function sameLine(x, t) { return x.diff(t).affectedKeys().hasOnly(['id', 'category']); }
+    function validTracking(key) {
+      let t = request.resource.data;
+      let o = getAfter(orderPath(t.orderId)).data;
+      return key == t.orderId + '_' + t.phone
+        && t.keys().hasOnly(['orderId', 'phone', 'status', 'total', 'mode', 'paymentMethod', 'paymentStatus', 'utrNumber',
+          'customerName', 'subtotal', 'discount', 'promo', 'items', 'createdAt', 'updatedAt'])
+        && o.createdAt == request.time
+        && t.phone == o.customer.phone && t.customerName == o.customer.name
+        && t.status == o.status && t.paymentStatus == o.paymentStatus && t.paymentMethod == o.paymentMethod
+        && t.utrNumber == o.utr && t.mode == o.delivery.mode
+        && t.total == o.total && t.subtotal == o.subtotal && t.discount == o.discount && t.promo == o.promo
+        && t.createdAt == request.time
+        && t.items is list && t.items.size() == o.items.size() && t.items.size() <= 8
+        && (t.items.size() <= 0 || sameLine(o.items[0], t.items[0]))
+        && (t.items.size() <= 1 || sameLine(o.items[1], t.items[1]))
+        && (t.items.size() <= 2 || sameLine(o.items[2], t.items[2]))
+        && (t.items.size() <= 3 || sameLine(o.items[3], t.items[3]))
+        && (t.items.size() <= 4 || sameLine(o.items[4], t.items[4]))
+        && (t.items.size() <= 5 || sameLine(o.items[5], t.items[5]))
+        && (t.items.size() <= 6 || sameLine(o.items[6], t.items[6]))
+        && (t.items.size() <= 7 || sameLine(o.items[7], t.items[7]));
     }
 
     // ---------- products: public catalogue ----------
     match /products/{productId} {
       allow read: if true;
       allow create, delete: if isAdmin();
-      allow update: if isAdmin() || isCheckoutDecrement();
+      allow update: if isAdmin() || isCheckoutDecrement(productId);
     }
 
     // ---------- customer profiles: owner only ----------
@@ -115,15 +207,7 @@ service cloud.firestore {
     match /tracking/{key} {
       allow get: if true;                 // needs both the order ID and the phone number
       allow list: if isAdmin();
-      allow create: if isAdmin() || (
-        request.resource.data.orderId is string
-        && request.resource.data.phone is string
-        && key == request.resource.data.orderId + '_' + request.resource.data.phone
-        && request.resource.data.status == 'Pending Verification'
-        && request.resource.data.get('paymentStatus', 'Pending Verification') == 'Pending Verification'
-        && !exists(orderPath(request.resource.data.orderId))
-        && existsAfter(orderPath(request.resource.data.orderId))
-      );
+      allow create: if isAdmin() || validTracking(key);
       allow update, delete: if isAdmin();
     }
   }

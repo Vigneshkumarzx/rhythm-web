@@ -532,7 +532,7 @@ function paintGarment(gv, p, hex) {
   variant(p, ci, 'g').then(u => { if (gv.dataset.want === key) { im.src = u; im.classList.add('on'); } }).catch(() => {});
 }
 
-const cart = () => store.get(KEY.cart, []).filter(x => x && x.id && x.qty > 0);
+const cart = () => store.get(KEY.cart, []).filter(x => x && x.id && Number.isInteger(x.qty) && x.qty > 0);
 const setCart = a => store.set(KEY.cart, a);
 const orders = () => store.get(KEY.orders, []);
 const setOrders = a => store.set(KEY.orders, a);
@@ -552,6 +552,38 @@ function deductStock(items) {
 }
 /* pieces left of colour c ([name, hex, stock, sizeStock?]) in one size; colours without per-size stock share their total */
 const sizeLeft = (c, size) => (c && c[3] ? Math.max(0, Number(c[3][size]) || 0) : Math.max(0, Number(c && c[2]) || 0));
+/* the largest order firestore.rules can check: lines per order, colours of any one product, and lines of a
+   product bought in more than one colour.
+   Raise these only after tests/rules.test.mjs passes with the new numbers. */
+const BAG_LIMIT = { lines: 7, colours: 2, mixed: 5 };
+/* what to change when a bag is over the limit, or '' */
+function bagTooBig(bag) {
+  if (bag.length > BAG_LIMIT.lines) return 'One order can hold ' + BAG_LIMIT.lines + ' different items and yours has ' + bag.length + '. Remove ' + (bag.length - BAG_LIMIT.lines) + ' and place a second order for the rest.';
+  const colours = new Map(), lines = new Map();
+  for (const x of bag) {
+    lines.set(x.id, (lines.get(x.id) || 0) + 1);
+    const set = colours.get(x.id) || new Set();
+    colours.set(x.id, set.add(x.color));
+    if (set.size > BAG_LIMIT.colours) return 'One order can hold ' + BAG_LIMIT.colours + ' colours of the same product. Remove a colour of ' + x.name + ' and place a second order for it.';
+    if (set.size > 1 && lines.get(x.id) > BAG_LIMIT.mixed) return 'One order can hold ' + BAG_LIMIT.mixed + ' colour and size choices of the same product when you mix colours. Move some of ' + x.name + ' to a second order.';
+  }
+  return '';
+}
+/* why each bag line can't be ordered ('' when it can); lines of a colour without per-size stock share its total */
+function bagIssues(bag, products) {
+  const used = new Map();
+  return bag.map(x => {
+    const p = products.find(q => q.id === x.id), c = p && p.colors.find(k => k[0] === x.color);
+    if (!c) return 'No longer available';
+    const key = JSON.stringify([p.id, c[0], c[3] ? x.size : '']), before = used.get(key) || 0;
+    const left = Math.max(0, sizeLeft(c, x.size) - before);
+    used.set(key, before + x.qty);
+    return x.qty <= left ? '' : left ? 'Only ' + left + ' left' : 'Sold out';
+  });
+}
+/* order lines come from customers' browsers: keep only real lines, with numeric quantity and price */
+const itemsOf = o => (o && Array.isArray(o.items) ? o.items : []).filter(x => x && typeof x === 'object')
+  .map(x => Object.assign({}, x, { qty: Math.max(0, Math.floor(Number(x.qty)) || 0), price: Number(x.price) || 0 }));
 const discountPct = p => (p.mrp > p.price ? Math.round((p.mrp - p.price) / p.mrp * 100) : 0);
 /* fit label from the fabric line, e.g. "… · Oversized fit · …" → "OVERSIZED FIT" */
 function fitOf(p) {
@@ -584,7 +616,7 @@ function stockInfo(n) {
 
 w.RYTHAM = {
   WA, UPI_CONFIG, upiIntent, BILL_CONFIG, KEY, SIZES, CAT_LABEL, SEED, STUDIO_MODEL, WOMEN_BASE, WSHEET, WDEMO, GARM_URL, MODEL_URL, ANCHOR, REGION, hasWomenSheet, womenFrame,
-  clamp, inr, esc, store, uid, hexOk, sizeLeft, normalize, seedCatalog, loadCatalog, saveCatalog, catalogCached, whenCatalog, cdn, onCloud,
+  clamp, inr, esc, store, uid, hexOk, sizeLeft, BAG_LIMIT, bagTooBig, bagIssues, itemsOf, normalize, seedCatalog, loadCatalog, saveCatalog, catalogCached, whenCatalog, cdn, onCloud,
   isFresh: () => catalogFresh, tintOn, colorIndex,
   placeCustom, compositeOnModel, frameOf, variant, readyUrl, warm, garmentHTML, paintGarment, loadImg,
   cart, setCart, orders, setOrders, deductStock, stockInfo,
