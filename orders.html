@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>My Orders &amp; Track Order · RYTHAM</title>
-<meta name="description" content="Track your RYTHAM order — payment verification, dispatch and delivery status. Vellanapatti, Coimbatore.">
+<meta name="description" content="Track your RYTHAM order — payment verification, dispatch and delivery status. Vellananipatti, Coimbatore.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Archivo:wght@700;800;900&display=swap">
-<link rel="stylesheet" href="rytham-motion.css?v=20261228a">
+<link rel="stylesheet" href="rytham-motion.css?v=20261228b">
 <style>
 :root{
   --bg:#fafafa;--white:#ffffff;--ink:#0b0b0b;--mute:#6b6b6b;--line:rgba(11,11,11,.1);
@@ -119,7 +119,7 @@ h2{font-family:"Archivo",sans-serif;font-weight:900;font-size:16px;text-transfor
 
 <main class="wrap">
   <h1>My Orders &amp; Track Order</h1>
-  <p class="lead">Live status from the RYTHAM studio · Vellanapatti, Coimbatore</p>
+  <p class="lead">Live status from the RYTHAM studio · Vellananipatti, Coimbatore</p>
   <div id="placedBox" role="status" aria-live="polite"></div>
 
   <section class="card lookup" aria-labelledby="lkH">
@@ -140,8 +140,8 @@ h2{font-family:"Archivo",sans-serif;font-weight:900;font-size:16px;text-transfor
   </section>
 </main>
 
-<script src="rytham-core.js?v=20261228a"></script>
-<script type="module" src="rytham-cloud.js?v=20261228a"></script>
+<script src="rytham-core.js?v=20261228b"></script>
+<script type="module" src="rytham-cloud.js?v=20261228b"></script>
 <script>
 (function () {
 'use strict';
@@ -172,14 +172,14 @@ function orderHTML(o) {
     '<div class="it"><div class="th">' + (x.img ? '<img src="' + esc(R.cdn(x.img, 200)) + '" alt="" loading="lazy">' : '<span style="background:' + esc(x.hex || '#ddd') + '"></span>') + '</div>' +
     '<div><b>' + esc(x.name) + '</b><p>' + esc(x.color) + ' · Size ' + esc(x.size) + ' · Qty ' + x.qty + '</p></div><div>' + inr((x.price || 0) * x.qty) + '</div></div>').join('');
   const phone = o.phone || (o.customer && o.customer.phone) || '';
-  const help = 'https://wa.me/' + (window.RC ? RC.WA : '919600787345') + '?text=' + encodeURIComponent('Hi RYTHAM, I have a question about my order ' + o.orderId + '.');
+  const help = 'https://wa.me/' + (window.RC ? RC.WA : '919943307979') + '?text=' + encodeURIComponent('Hi RYTHAM, I have a question about my order ' + o.orderId + '.');
   const pay = payStatus(o), utr = o.utrNumber || o.utr || '';
   const payNote = pay === 'Pending Verification'
     ? '<div class="paynote p0">We’re matching your UTR with our bank statement. This usually takes a few hours during studio hours.</div>'
     : pay === 'Rejected'
       ? '<div class="paynote p2">We couldn’t find this payment. Please WhatsApp us your payment screenshot so we can check it.</div>'
       : '';
-  return '<article class="card ord"><div class="ord-top"><div><b>' + esc(o.orderId) + '</b><small>Placed ' + esc(fmtDate(o.createdAt)) + ' · ' + esc(pickup ? 'Free Store Pickup, Vellanapatti' : 'Home Delivery') + '</small></div>' +
+  return '<article class="card ord"><div class="ord-top"><div><b>' + esc(o.orderId) + '</b><small>Placed ' + esc(fmtDate(o.createdAt)) + ' · ' + esc(pickup ? 'Free Store Pickup, Vellananipatti' : 'Home Delivery') + '</small></div>' +
     '<div class="badges"><span class="pbadge ' + (PCLS[pay] || 'p0') + '" title="Payment status">Payment: ' + esc(pay) + '</span>' +
     '<span class="badge ' + (CLS[st] || 's0') + '" title="Order status">' + esc(st) + '</span></div></div>' + steps + payNote +
     '<div class="items">' + items + '</div>' +

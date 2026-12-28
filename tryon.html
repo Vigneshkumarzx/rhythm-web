@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RYTHAM — 3D Virtual Try-On</title>
-<meta name="description" content="Try on RYTHAM Men's & Women's collections in a spatial 3D fitting room. Vellanapatti, Coimbatore.">
+<meta name="description" content="Try on RYTHAM Men's & Women's collections in a spatial 3D fitting room. Vellananipatti, Coimbatore.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Archivo:wght@700;800;900&display=swap">
@@ -346,10 +346,10 @@ body.is-soon .buy{opacity:0;pointer-events:none;transform:translate(-50%,20px)}
 
 <!-- coming soon -->
 <section class="soon glass" id="soon" aria-live="polite">
-  <div class="k lbl">RYTHAM STUDIO · VELLANAPATTI</div>
+  <div class="k lbl">RYTHAM STUDIO · VELLANANIPATTI</div>
   <h2 id="soonTitle">RYTHAM KIDS —<br><em>Coming Soon</em></h2>
   <p id="soonText">Our Kids collection is being finished in the studio. Get a WhatsApp ping the moment it drops.</p>
-  <a class="lbl" id="soonLink" href="https://wa.me/919600787345?text=Hi%20RYTHAM%2C%20notify%20me%20when%20the%20Kids%20collection%20launches!" target="_blank" rel="noopener">Notify Me on WhatsApp ↗</a>
+  <a class="lbl" id="soonLink" href="https://wa.me/919943307979?text=Hi%20RYTHAM%2C%20notify%20me%20when%20the%20Kids%20collection%20launches!" target="_blank" rel="noopener">Notify Me on WhatsApp ↗</a>
 </section>
 
 <!-- buy card -->
@@ -395,8 +395,8 @@ body.is-soon .buy{opacity:0;pointer-events:none;transform:translate(-50%,20px)}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="rytham-core.js?v=20261228a"></script>
-<script type="module" src="rytham-cloud.js?v=20261228a"></script>
+<script src="rytham-core.js?v=20261228b"></script>
+<script type="module" src="rytham-cloud.js?v=20261228b"></script>
 <script>
 (function () {
 'use strict';
@@ -688,7 +688,7 @@ function showSoon(tab) {
     ? 'Our Kids collection is being finished in the studio. Get a WhatsApp ping the moment it drops.'
     : 'Fresh ' + label + ' pieces are being restocked in the studio. Get a WhatsApp ping the moment they drop.';
   $('#soonLink').href = tab === 'kids'
-    ? 'https://wa.me/919600787345?text=Hi%20RYTHAM%2C%20notify%20me%20when%20the%20Kids%20collection%20launches!'
+    ? 'https://wa.me/919943307979?text=Hi%20RYTHAM%2C%20notify%20me%20when%20the%20Kids%20collection%20launches!'
     : 'https://wa.me/' + R.WA + '?text=' + encodeURIComponent('Hi RYTHAM, notify me when the ' + label + ' collection drops!');
   document.body.classList.add('is-soon');
   cursor.classList.remove('show');

@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Checkout · RYTHAM</title>
-<meta name="description" content="RYTHAM secure checkout — pay with GPay / any UPI app and track your order. Vellanapatti, Coimbatore.">
+<meta name="description" content="RYTHAM secure checkout — pay with GPay / any UPI app and track your order. Vellananipatti, Coimbatore.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Archivo:wght@700;800;900&display=swap">
-<link rel="stylesheet" href="rytham-motion.css?v=20261228a">
+<link rel="stylesheet" href="rytham-motion.css?v=20261228b">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <style>
 :root{
@@ -197,7 +197,7 @@ html.is-phone .gpay{display:flex}
     <p>We’ve received your order and UPI reference. The RYTHAM studio will verify your payment and confirm on WhatsApp. Please tap <b>Send</b> on the WhatsApp receipt so we have it instantly.</p>
     <div class="oid"><span>Order ID</span><b id="doneId">—</b></div>
     <div class="acts">
-      <a class="btn alt lbl" id="doneWa" href="https://wa.me/919600787345" target="_blank" rel="noopener">Send Receipt on WhatsApp ↗</a>
+      <a class="btn alt lbl" id="doneWa" href="https://wa.me/919943307979" target="_blank" rel="noopener">Send Receipt on WhatsApp ↗</a>
       <a class="btn lbl" id="doneTrack" href="orders.html">Track Order</a>
       <a class="btn ghost lbl" href="collections.html">Continue Shopping</a>
     </div>
@@ -205,7 +205,7 @@ html.is-phone .gpay{display:flex}
 
   <div id="checkout" class="hidden">
     <h1>Checkout</h1>
-    <p class="lead">RYTHAM · Men's, Women's &amp; Kids Fashion · Vellanapatti, Coimbatore</p>
+    <p class="lead">RYTHAM · Men's, Women's &amp; Kids Fashion · Vellananipatti, Coimbatore</p>
     <div class="grid">
       <form class="card panel" id="form" novalidate>
         <div class="sec">
@@ -223,13 +223,13 @@ html.is-phone .gpay{display:flex}
           <h2><i>2</i>Delivery</h2>
           <div class="opts">
             <label class="opt"><input type="radio" name="mode" value="Home Delivery" checked><span class="dot"></span><span><strong>Home Delivery</strong><small>Free · 2–4 days in Coimbatore &amp; Tamil Nadu, 4–7 days rest of India</small></span></label>
-            <label class="opt"><input type="radio" name="mode" value="Store Pickup"><span class="dot"></span><span><strong>Free Store Pickup</strong><small>RYTHAM Studio, Vellanapatti, Coimbatore</small></span></label>
+            <label class="opt"><input type="radio" name="mode" value="Store Pickup"><span class="dot"></span><span><strong>Free Store Pickup</strong><small>Manirathanam Tex, Vellananipatti, Coimbatore - 641 048</small></span></label>
           </div>
           <div class="addr" id="addrWrap">
             <div class="field" id="fAddr"><label for="caddr">Delivery address</label><textarea id="caddr" maxlength="1000" autocomplete="street-address" placeholder="House / street, area, city"></textarea><span class="err">Please enter your full delivery address.</span></div>
             <div class="field" id="fPin" style="max-width:220px"><label for="cpin">PIN code</label><input id="cpin" inputmode="numeric" maxlength="6" autocomplete="postal-code" placeholder="641xxx"><span class="err">Enter a valid 6-digit PIN code.</span></div>
           </div>
-          <div class="pickup hidden" id="pickupNote"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><b>RYTHAM Studio</b>, Vellanapatti, Coimbatore · We’ll WhatsApp you when your order is packed and ready to collect.</div>
+          <div class="pickup hidden" id="pickupNote"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><b>RYTHAM Studio</b>, Manirathanam Tex, Vellananipatti, Coimbatore - 641 048 · We’ll WhatsApp you when your order is packed and ready to collect.</div>
           <label class="save hidden" id="saveRow"><input type="checkbox" id="saveAddr" checked> Save name, phone &amp; address to my account</label>
         </div>
 
@@ -277,15 +277,15 @@ html.is-phone .gpay{display:flex}
           <div class="oid"><span>Order ID</span><b id="oid">—</b></div>
           <button type="button" class="place lbl" id="place">Confirm &amp; Place Order</button>
           <div class="formerr" id="formErr" role="alert"></div>
-          <p class="fine">Your order is saved instantly and you’ll see it on My Orders; the receipt also opens in WhatsApp (+91 96007 87345). Payment is verified by the RYTHAM studio against your UTR.</p>
+          <p class="fine">Your order is saved instantly and you’ll see it on My Orders; the receipt also opens in WhatsApp (+91 99433 07979). Payment is verified by the RYTHAM studio against your UTR.</p>
         </div>
       </aside>
     </div>
   </div>
 </div>
 
-<script src="rytham-core.js?v=20261228a"></script>
-<script type="module" src="rytham-cloud.js?v=20261228a"></script>
+<script src="rytham-core.js?v=20261228b"></script>
+<script type="module" src="rytham-cloud.js?v=20261228b"></script>
 <script>
 (function () {
 'use strict';
@@ -358,7 +358,7 @@ function render() {
    line can be ordered, because a customer pays before the order is saved. */
 function payBlock() {
   if (!R.isFresh()) return offline ? 'Couldn’t reach the store to check stock. Check your connection and refresh this page.' : 'Checking live stock and prices…';
-  if (R.bagIssues(cart, catalog).some(Boolean)) return 'Fix the highlighted items in your bag to continue. If you have already paid, don’t pay again: WhatsApp us on +91 96007 87345 with your UTR.';
+  if (R.bagIssues(cart, catalog).some(Boolean)) return 'Fix the highlighted items in your bag to continue. If you have already paid, don’t pay again: WhatsApp us on +91 99433 07979 with your UTR.';
   return R.bagTooBig(cart);
 }
 let lastQR = '';
@@ -517,7 +517,7 @@ function receipt(o) {
     'Order ID: ' + o.orderId,
     'Name: ' + o.customer.name,
     'Phone: +91 ' + o.customer.phone,
-    'Delivery: ' + (o.delivery.mode === 'Store Pickup' ? 'Free Store Pickup — Vellanapatti, Coimbatore' : 'Home Delivery'),
+    'Delivery: ' + (o.delivery.mode === 'Store Pickup' ? 'Free Store Pickup — Vellananipatti, Coimbatore' : 'Home Delivery'),
   ];
   if (o.delivery.mode !== 'Store Pickup') L.push('Address: ' + o.delivery.address.replace(/\s*\n\s*/g, ', ') + ' — ' + o.delivery.pincode);
   if (o.customer.gstin) L.push('GSTIN: ' + o.customer.gstin);
@@ -548,7 +548,7 @@ async function submit(input) {
     throw e;
   }
 }
-const PAID = ' If you have already paid, don’t pay again: WhatsApp us on +91 96007 87345 with your UTR.';
+const PAID = ' If you have already paid, don’t pay again: WhatsApp us on +91 99433 07979 with your UTR.';
 function formErr(t) { $('#formErr').textContent = t || ''; }
 $('#place').addEventListener('click', async () => {
   if (placing || !cart.length) return;
@@ -595,9 +595,9 @@ $('#place').addEventListener('click', async () => {
       render();
     } else if (e && e.code === 'price') { formErr(e.message + PAID); render(); }
     else if (e && e.code === 'gone') { formErr(e.message + ' Please remove it from your bag.' + PAID); render(); }
-    else if (e && e.code === 'permission-denied') formErr('The order could not be saved (permission denied). Please WhatsApp us on +91 96007 87345 with your UTR.');
+    else if (e && e.code === 'permission-denied') formErr('The order could not be saved (permission denied). Please WhatsApp us on +91 99433 07979 with your UTR.');
     else if (e && e.code === 'unavailable') formErr('You seem to be offline. Check your connection and tap Place Order again.');
-    else formErr('Something went wrong placing your order. Please try again, or WhatsApp us on +91 96007 87345.');
+    else formErr('Something went wrong placing your order. Please try again, or WhatsApp us on +91 99433 07979.');
   } finally {
     if (cart.length) { placing = false; btn.textContent = 'Confirm & Place Order'; btn.disabled = !!payBlock(); }
   }
